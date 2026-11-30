@@ -8,18 +8,19 @@ import {DocumentComponent} from "@/components/object_components/document";
 import {AuditComponent} from "@/components/object_components/audit";
 import {NotesComponent} from "@/components/object_components/notes";
 import {LinkObjects} from "@/components/object_components/link_objects";
-import {SprintLinks} from "@/components/object_components/sprint_links";
 import type {TabHeaderInterface} from "whelk-ui";
 import {WlkCard, WlkTabs} from "whelk-ui";
 import {onMounted} from "vue";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {useI18n} from "petite-vue-i18n";
+import RequirementItemList from "@/components/requirement/requirement_item_list/RequirementItemList.vue";
 
 // Define i18n
 const {t} = useI18n()
 
 // Define variables
 const tabList: TabHeaderInterface[] = [
+	{label: t("requirement_page.requirement_item_list"), for: "requirement_item_list"},
 	{label: t("requirement_page.linked_objects"), for: "link_objects"},
 	{label: t("requirement_page.documentation"), for: "documentation"},
 	{label: t("requirement_page.notes"), for: "notes"},
@@ -42,6 +43,9 @@ onMounted(() => {
 			<PropertiesComponent/>
 			<WlkCard class="extra-information">
 				<WlkTabs :tabList="tabList">
+					<template #requirement_item_list>
+						<RequirementItemList/>
+					</template>
 					<template #link_objects>
 						<LinkObjects/>
 					</template>

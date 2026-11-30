@@ -236,6 +236,7 @@
   "relationship_link.relationship_updating": "優先度を更新中",
   "requirement_page.documentation": "文書",
   "requirement_page.linked_objects": "リンクされたオブジェクト",
+  "requirement_page.requirement_item_list": "項目",
   "requirement_page.activity": "アクティビティ",
   "requirement_page.loading_documents": "ドキュメントの読み込み",
   "requirement_page.loading_misc": "その他を読み込んでいます",
