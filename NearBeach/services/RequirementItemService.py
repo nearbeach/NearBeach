@@ -33,11 +33,6 @@ class RequirementItemService(ObjectServiceAbstraction):
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
 
-        # Check that there are groups
-        group_list = serializer.validated_data.get("group_list", [])
-        if not check_group_list(request.user, group_list):
-            return "No Access to groups provided", status.HTTP_400_BAD_REQUEST
-
         # Create the requirement_item - and its audit entry in the same transaction
         with transaction.atomic():
             created_requirement_item = serializer.save(
@@ -126,26 +121,17 @@ class RequirementItemService(ObjectServiceAbstraction):
         # Get assigned object
         object_assignments = ObjectAssignment.objects.filter(
             is_deleted=False,
-            requirement_item_id=pk,
+            requirement_id=self.location_id,
         )
 
         # Define groups list
         # group_list and user_list are extra attributes the serializer reads
-        requirement_item_results.group_list = Group.objects.filter(
+        requirement_item_results.parent_group_list = Group.objects.filter(
             is_deleted=False,
             id__in=object_assignments.filter(
                 group_id__isnull=False,
             ).values("group_id"),
         )
-
-        # Define user list
-        requirement_item_results.user_list = User.objects.filter(
-            pk__in=object_assignments.filter(
-                assigned_user__isnull=False,
-            ).values("assigned_user_id"),
-        ).annotate(profile_picture=F("userprofilepicture__document_id__key"))
-
-        # Append extra data
 
         # Create the serializer
         serializer = RequirementItemSerializer(

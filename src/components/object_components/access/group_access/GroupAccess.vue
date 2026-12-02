@@ -10,6 +10,7 @@ import {safeFetch} from "@/composables/safeFetch.ts";
 import {WlkRenderErrorMessage} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -59,7 +60,7 @@ async function addGroup() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/groups/`,
+		getObjectUrl("groups"),
 		{
 			method: "POST",
 			headers: {
@@ -103,7 +104,7 @@ async function removeGroup(group_id: number) {
 
 	// Tell backend to remove data
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/groups/${group_id}/`,
+		getObjectUrl("groups", group_id),
 		{
 			method: "DELETE",
 			headers: {

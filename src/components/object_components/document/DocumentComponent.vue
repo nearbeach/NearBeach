@@ -9,6 +9,7 @@ import {safeFetch} from "@/composables/safeFetch.ts";
 import type {FileSystemInterface} from "@/utils/interfaces/documents/FileSystemInterface.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define stores
 const documentationStore = useDocumentationStore();
@@ -42,7 +43,7 @@ async function loadData() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/documents/`,
+		getObjectUrl("documents"),
 		{
 			method: "GET",
 			headers: {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {GeneralDetailComponent} from '@/components/object_components/general_detail';
-import {PropertiesComponent} from '@/components/object_components/properties_component';
 import {AccessComponent} from "@/components/object_components/access";
 import {PublicLinks} from "@/components/object_components/public_links";
 import {StakeholderComponent} from "@/components/object_components/stakeholder";
@@ -14,6 +13,7 @@ import {onMounted} from "vue";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {useI18n} from "petite-vue-i18n";
 import RequirementItemList from "@/components/requirement/requirement_item_list/RequirementItemList.vue";
+import {RequirementProperties} from "@/components/requirement/requirement_properties";
 
 // Define i18n
 const {t} = useI18n()
@@ -40,7 +40,7 @@ onMounted(() => {
 	<div class="requirement-information">
 		<div class="container">
 			<GeneralDetailComponent/>
-			<PropertiesComponent/>
+			<RequirementProperties/>
 			<WlkCard class="extra-information">
 				<WlkTabs :tabList="tabList">
 					<template #requirement_item_list>
@@ -65,7 +65,7 @@ onMounted(() => {
 			</WlkCard>
 		</div>
 		<div class="properties">
-			<PropertiesComponent/>
+			<RequirementProperties/>
 			<AccessComponent/>
 			<StakeholderComponent/>
 		</div>

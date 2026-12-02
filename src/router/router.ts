@@ -33,9 +33,10 @@ const SearchPage = () => import("@/components/search/SearchPage.vue");
 const SearchOrganisationPage = () => import("@/components/organisation/search_organisation/SearchOrganisationPage.vue");
 const TaskPage = () => import("@/components/task/TaskPage.vue");
 const RequirementPage = () => import("@/components/requirement/RequirementPage.vue");
-const RequirementItemPage = () => import("@/components/requirement_item/RequirementItemPage.vue");
+const RequirementItemPage = () => import("../components/requirement_item/requirement_item_page/RequirementItemPage.vue");
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
+const NewRequirementItem = () => import("@/components/requirement_item/new_requirement_item/NewRequirementItem.vue");
 
 // Define functions
 async function fetchObjectMetaData(): Promise<boolean> {
@@ -184,14 +185,14 @@ const routes = [
                 title: (router: RouteLocationNormalized) => `Organisation ${router.params.id}`,
             },
 			{
-                path: ":id/customer/new",
+                path: ":parentId/customer/new",
                 component: NewCustomer,
                 name: "NewCustomer",
                 props: true,
                 title: "New Customer",
             },
 			{
-                path: ":id/customer/:customerId",
+                path: ":parentId/customer/:id",
                 component: CustomerPage,
                 name: "Customer",
                 props: true,
@@ -224,8 +225,8 @@ const routes = [
                 title: (router: RouteLocationNormalized) => `Kanban Board ${router.params.id}`,
             },
 			{
-                path: ":id/kanban_card/:kanbanCardId",
-                component: KanbanBoardPage,
+                path: ":parentId/kanban_card/:id",
+                component: KanbanBoardPage, // TODO - change this to a separate page for kanban card page
                 name: "KanbanCard",
                 props: true,
                 title: (router: RouteLocationNormalized) => `Kanban Card ${router.params.kanbanCardId}`,
@@ -257,11 +258,21 @@ const routes = [
                 title: (router: RouteLocationNormalized) => `Requirement ${router.params.id}`,
             },
 			{
-				path: ":id/requirement_item/:requirementItemId",
+				path: ":parentId/requirement_item/new",
+				component: NewRequirementItem,
+				name: "NewRequirementItem",
+				props: true,
+				title: () => 'New Requirement Item'
+			},
+			{
+				path: ":parentId/requirement_item/:id",
 				component: RequirementItemPage,
+				meta: {
+					destination: "requirement_item",
+				},
 				name: "RequirementItem",
 				props: true,
-                title: (router: RouteLocationNormalized) => `Requirement Item ${router.params.requirementItemId}`,
+                title: (router: RouteLocationNormalized) => `Requirement Item ${router.params.id}`,
 			},
 		],
 	},

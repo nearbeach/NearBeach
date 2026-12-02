@@ -6,6 +6,7 @@ import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -102,7 +103,7 @@ async function updateRelationship(): Promise<void> {
 
 	// Save data
 	const response = await fetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/link_list/${props.objectAssignmentId}/`,
+		getObjectUrl("link_list", props.objectAssignmentId),
 		{
 			method: "PATCH",
 			body: JSON.stringify({

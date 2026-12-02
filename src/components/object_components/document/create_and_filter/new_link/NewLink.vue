@@ -8,6 +8,7 @@ import {useObjectStore} from "@/stores/object/object.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import type {DocumentItemInterface} from "@/utils/interfaces/documents/DocumentItemInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -43,7 +44,7 @@ async function createNewLink() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/documents/`,
+		getObjectUrl("documents"),
 		{
 			method: "POST",
 			headers: {

@@ -8,6 +8,7 @@ import {WlkButton, WlkRenderErrorMessage} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import PublicLinkRow from "@/components/object_components/public_links/public_link_row/PublicLinkRow.vue";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n()
@@ -42,7 +43,7 @@ onMounted(async () => {
 // Define functions
 async function createPublicLink() {
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/public_link/`,
+		getObjectUrl("public_link"),
 		{
 			method: "POST",
 			headers: {
@@ -78,7 +79,7 @@ async function deleteLink(data: { id: string }) {
 
 	// Tell the backend to delete the link
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/public_link/${data.id}/`,
+		getObjectUrl("public_link", data.id),
 		{
 			method: "DELETE",
 			headers: {
@@ -104,7 +105,7 @@ async function deleteLink(data: { id: string }) {
 
 async function loadData() {
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/public_link/`,
+		getObjectUrl("public_link"),
 		{
 			method: "GET",
 			headers: {
@@ -157,7 +158,7 @@ async function updateActive(data: { id: string, index: number }) {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/public_link/${data.id}/`,
+		getObjectUrl("public_link", data.id),
 		{
 			method: "PATCH",
 			headers: {

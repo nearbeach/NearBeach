@@ -25,10 +25,11 @@ const objectStore = useObjectStore();
 const permissionStore = usePermissionStore();
 
 // Define data
-const fieldValidation: Record<string, boolean> = {
-	descriptionModel: false,
-	titleModel: false,
-};
+const parentDestination: Record<string, string> = {
+	"change_task": "request_for_change",
+	"kanban_card": "kanban_board",
+	"requirement_item": "requirement",
+}
 
 // Define onMount
 onMounted(async () => {
@@ -37,6 +38,7 @@ onMounted(async () => {
 
 	// Get the object id
 	const id: string | string[] | undefined = route.params.id;
+	const parent_id: string | string[] | number = route.params.parentId ?? 0;
 	const destination: unknown = route.meta.destination;
 	if (typeof (id) !== 'string' || isNaN(parseInt(id))) {
 		errorStore.setError("Invalid id");
@@ -55,9 +57,16 @@ onMounted(async () => {
 		return;
 	}
 
+	// Check to see if we are a child object
+	const parent_destination: string = parentDestination[destination] ?? "";
+	const url = parent_destination === ""
+		? `/api/v1/${destination}/${id}/`
+		: `/api/v1/${parent_destination}/${parent_id}/${destination}/${id}/`;
+
+	// Fetch the object
 	try {
 		const response = await fetch(
-			`/api/v1/${destination}/${id}/`,
+			url,
 			{
 				method: "GET",
 				headers: {
@@ -73,12 +82,15 @@ onMounted(async () => {
 				const data: ObjectInterface = await response.json();
 				data.destination = destination;
 				data.is_loaded = true;
+				data.parent_destination = parent_destination;
+				data.parent_id = isNaN(parseInt(parent_id.toString())) ? 0 : parseInt(parent_id.toString());
 
 				// Patch
 				objectStore.$patch(data);
 
 				// Calculate permissions
-				const current_group_ids = new Set(data.group_list.map(x => x.id));
+				const group_list = data.group_list ?? data.parent_group_list ?? [];
+				const current_group_ids = new Set(group_list.map(x => x.id));
 				permissionStore.SetCurrentObjectPermissions(destination, current_group_ids);
 				break;
 			}

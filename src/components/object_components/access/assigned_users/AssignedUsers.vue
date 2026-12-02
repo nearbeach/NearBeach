@@ -11,6 +11,7 @@ import ProfilePicture from "@/components/prefab/profile_picture/ProfilePicture.v
 import {WlkRenderErrorMessage} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -94,8 +95,9 @@ async function addUser() {
 }
 
 async function fetchPotentialUsers() {
+	// Fetch data
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/groups/`,
+		getObjectUrl("groups"),
 		{
 			method: "GET",
 			headers: {

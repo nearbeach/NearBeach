@@ -3,15 +3,18 @@ from rest_framework import serializers
 from NearBeach.models.requirement.requirement_item import ListOfRequirementItemStatus, RequirementItem, ListOfRequirementItemType
 from NearBeach.serializers.abstraction.base_object_serializer import BaseObjectSerializer
 from NearBeach.serializers.abstraction.date_fields_serializer import DateFieldsSerializer
-from NearBeach.serializers.group_serializer import GroupSerializer
 from NearBeach.serializers.object_data.status.requirement_item_status_serializer import RequirementItemStatusSerializer
-from NearBeach.serializers.user.user_serializer import UserSerializer
-from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
+from serializers.group_serializer import GroupSerializer
 
 
 class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerializer, DateFieldsSerializer):
     """Class containing serializer base for all objects"""
 
+    parent_group_list = GroupSerializer(
+        many=True,
+        read_only=True,
+        allow_null=True,
+    )
     status = RequirementItemStatusSerializer(
         many=False,
         read_only=False,
@@ -27,8 +30,6 @@ class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerialize
 
     def create(self, validated_data):
         """Method for creating a requirement_item"""
-        group_list = validated_data.pop("group_list", [])
-
         # Extract data we need
         validated_data["status"] = ListOfRequirementItemStatus.objects.filter(
             is_deleted=False
@@ -45,16 +46,6 @@ class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerialize
         # Create the requirement_item
         requirement_item = RequirementItem.objects.create(**validated_data)
 
-        # Create the group list
-        for single_group in group_list:
-            # Save the group against the new requirement_item
-            submit_object_assignment = ObjectAssignment(
-                group=single_group,
-                requirement_item=requirement_item,
-                change_user=validated_data["change_user"],
-            )
-            submit_object_assignment.save()
-
         return requirement_item
 
     def get_fields(self):
@@ -62,25 +53,16 @@ class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerialize
 
         # PATCH
         method = self.context.get("method", None)
-        if method == "PATCH":
-            fields.pop("group_list", None)
+        if method in ["PATCH", "POST"]:
             fields["status"] = serializers.PrimaryKeyRelatedField(
                 queryset=ListOfRequirementItemStatus.objects.filter(
                     is_deleted=False,
                 ),
             )
-
-        if method == "GET":
-            fields["group_list"] = GroupSerializer(
-                many=True,
-                read_only=True,
-                required=False,
-            )
-
-            fields["user_list"] = UserSerializer(
-                many=True,
-                read_only=True,
-                required=False,
+            fields["type"] = serializers.PrimaryKeyRelatedField(
+                queryset=ListOfRequirementItemType.objects.filter(
+                    is_deleted=False,
+                ),
             )
 
         return fields
@@ -93,8 +75,7 @@ class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerialize
             "description",
             "status",
             "type",
-            "group_list",
-            "user_list",
+            "parent_group_list",
             "date_created",
             "date_modified",
         ]

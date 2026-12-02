@@ -11,7 +11,7 @@ import {
     WlkTextInput
 } from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
-import {onMounted, ref} from "vue";
+import {ref} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import type {CustomerInterface} from "@/utils/interfaces/stores/CustomerInterface.ts";
 import router from "@/router/router.ts";
@@ -23,8 +23,7 @@ const {t} = useI18n();
 
 // Define props
 const props = defineProps({
-    // The organisation id
-    id: {
+    parentId: {
         type: String,
         required: true,
     },
@@ -61,7 +60,7 @@ async function createCustomer() {
     }
 
     const response = await fetch(
-        `/api/v1/organisation/${props.id}/customer/`,
+        `/api/v1/organisation/${props.parentId}/customer/`,
         {
             method: "POST",
             headers: {
@@ -78,7 +77,7 @@ async function createCustomer() {
             const data: CustomerInterface = await response.json();
 
             // Customer has been created
-            await router.push(`/organisation/${props.id}/customer/${data.id}/`);
+            await router.push(`/organisation/${props.parentId}/customer/${data.id}/`);
             break;
         }
         case 403: {
@@ -145,7 +144,7 @@ function updateValidation(field: string, value: boolean): void {
 
         <WlkCardFooter class="customer-footer">
             <RouterLink
-                :to="`/organisation/${props.id}/`"
+                :to="`/organisation/${props.parentId}/`"
             >
                 <WlkButton class="danger">
                     {{ t("customer.cancel") }}

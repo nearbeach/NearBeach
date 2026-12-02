@@ -10,6 +10,7 @@ import type {OrganisationLinkInterface} from "@/utils/interfaces/stores/Organisa
 import {WlkRenderErrorMessage} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -37,7 +38,7 @@ async function addOrganisation() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/organisation/`,
+		getObjectUrl("organisation"),
 		{
 			method: "POST",
 			headers: {
@@ -82,7 +83,7 @@ async function removeOrganisation() {
 	objectStore.organisation = null;
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/organisation/`,
+		getObjectUrl("organisation"),
 		{
 			method: "DELETE",
 			headers: {
