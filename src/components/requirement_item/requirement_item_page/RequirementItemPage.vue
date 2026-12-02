@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import {GeneralDetailComponent} from '@/components/object_components/general_detail';
-import {AccessComponent} from "@/components/object_components/access";
 import {PublicLinks} from "@/components/object_components/public_links";
-import {StakeholderComponent} from "@/components/object_components/stakeholder";
 import {DocumentComponent} from "@/components/object_components/document";
 import {AuditComponent} from "@/components/object_components/audit";
 import {NotesComponent} from "@/components/object_components/notes";
@@ -91,7 +89,7 @@ onMounted(() => {
 			margin-right: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-item-properties {
 			@media (--large-screen) {
 				display: none;
 			}
@@ -124,7 +122,7 @@ onMounted(() => {
 			margin-left: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-item-properties {
 			display: none;
 
 			@media (--large-screen) {

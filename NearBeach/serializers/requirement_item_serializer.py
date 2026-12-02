@@ -4,7 +4,7 @@ from NearBeach.models.requirement.requirement_item import ListOfRequirementItemS
 from NearBeach.serializers.abstraction.base_object_serializer import BaseObjectSerializer
 from NearBeach.serializers.abstraction.date_fields_serializer import DateFieldsSerializer
 from NearBeach.serializers.object_data.status.requirement_item_status_serializer import RequirementItemStatusSerializer
-from serializers.group_serializer import GroupSerializer
+from NearBeach.serializers.group_serializer import GroupSerializer
 
 
 class RequirementItemSerializer(serializers.ModelSerializer, BaseObjectSerializer, DateFieldsSerializer):

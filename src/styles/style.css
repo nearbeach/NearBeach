@@ -66,7 +66,7 @@ p, label, button {
     }
 }
 
-input, textarea {
+input, textarea, select {
     font-family: "Roboto", sans-serif;
     font-size: 1.5rem;
     line-height: 1.75rem;

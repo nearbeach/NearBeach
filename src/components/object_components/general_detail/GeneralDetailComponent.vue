@@ -9,6 +9,7 @@ import router from "@/router/router.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import type {ObjectInterface} from "@/utils/interfaces/stores/ObjectInterface.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n()
@@ -25,6 +26,10 @@ const objectStore = useObjectStore();
 const permissionStore = usePermissionStore();
 
 // Define data
+const fieldValidation: Record<string, boolean> = {
+	"titleModel": false,
+};
+
 const parentDestination: Record<string, string> = {
 	"change_task": "request_for_change",
 	"kanban_card": "kanban_board",
@@ -91,7 +96,10 @@ onMounted(async () => {
 				// Calculate permissions
 				const group_list = data.group_list ?? data.parent_group_list ?? [];
 				const current_group_ids = new Set(group_list.map(x => x.id));
-				permissionStore.SetCurrentObjectPermissions(destination, current_group_ids);
+				permissionStore.SetCurrentObjectPermissions(
+					parent_destination === "" ? destination : parent_destination,
+					current_group_ids
+				);
 				break;
 			}
 			case 403:
@@ -139,7 +147,7 @@ async function updateData() {
 
 	try {
 		const response = await fetch(
-			`/api/v1/${objectStore.destination}/${objectStore.id}/`,
+			getObjectUrl(""),
 			{
 				method: "PATCH",
 				body: JSON.stringify({
@@ -204,7 +212,13 @@ async function updateData() {
 	<WlkCard class="general-details">
 		<WlkCardHeader>
 			<h1 id="main-title">{{ t(`general_detail_component.${objectStore.destination}_details`) }}</h1>
-			<p class="sub-text">{{ t(`general_detail_component.${objectStore.destination}_sub_text`) }}</p>
+			<p class="sub-text">
+				{{ t(`general_detail_component.${objectStore.destination}_sub_text`) }}
+				<br/>
+				<RouterLink :to="`/requirement/${objectStore.parent_id}/`">
+					Back to requirement
+				</RouterLink>
+			</p>
 		</WlkCardHeader>
 		<WlkTextInput
 			v-model="objectStore.title"
@@ -246,5 +260,10 @@ async function updateData() {
 	> button {
 		margin: 1rem 0 0.75rem 0;
 	}
+}
+
+.sub-text > a {
+	font-size: 0.875rem;
+	color: var(--info);
 }
 </style>

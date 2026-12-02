@@ -33,6 +33,10 @@ export const useObjectStore = defineStore('object', {
         },
         story_point: 0,
         title: "",
+        type: {
+            id: 0,
+            type: "",
+        },
         user_list: [] as UserInterface[],
     }),
     actions: {
@@ -77,6 +81,10 @@ export const useObjectStore = defineStore('object', {
             };
             this.story_point = 0;
             this.title = "";
+            this.type = {
+                id: 0,
+                type: "",
+            };
             this.user_list = [];
         }
     },
