@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {WlkCard} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
+import {ObjectStatus} from "@/components/object_components/object_status";
+import {ObjectType} from "@/components/object_components/object_type";
 
 // Define i18n
 const {t} = useI18n();
@@ -10,7 +12,8 @@ const {t} = useI18n();
 	<WlkCard class="requirement-properties">
 		<h3>{{ t("properties_component.properties") }}</h3>
 
-		<p>IMPLEMENT OTHER PROPERTIES FIELDS FOR THE REQUIREMENT!!!</p>
+		<ObjectStatus/>
+		<ObjectType/>
 	</WlkCard>
 </template>
 

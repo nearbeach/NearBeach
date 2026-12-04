@@ -33,6 +33,7 @@ const objectMetaDataStore = useObjectMetaDataStore();
 
 onMounted(() => {
 	objectMetaDataStore.updateObjectStatus("requirement");
+	objectMetaDataStore.updateObjectTypes("requirement");
 });
 </script>
 
@@ -95,7 +96,7 @@ onMounted(() => {
 			margin-right: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-properties {
 			@media (--large-screen) {
 				display: none;
 			}
@@ -128,7 +129,7 @@ onMounted(() => {
 			margin-left: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-properties {
 			display: none;
 
 			@media (--large-screen) {

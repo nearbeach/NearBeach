@@ -69,6 +69,11 @@ class RequirementSerializer(serializers.ModelSerializer, BaseObjectSerializer, D
                     is_deleted=False,
                 ),
             )
+            fields["type"] = serializers.PrimaryKeyRelatedField(
+                queryset=ListOfRequirementType.objects.filter(
+                    is_deleted=False,
+                ),
+            )
 
         if method == "GET":
             fields["group_list"] = GroupSerializer(
