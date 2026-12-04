@@ -104,7 +104,7 @@ describe("ObjectType", () => {
 describe("ObjectType - no status chosen", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    useObjectMetaDataStore().status = [non_specific, functional];
+    useObjectMetaDataStore().type = [non_specific, functional];
   });
 
   afterEach(() => {
