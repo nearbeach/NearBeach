@@ -6,6 +6,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { routes } from "@/router/router.ts";
 import { nextTick } from "vue";
 import { WlkCard, WlkCardHeader } from "whelk-ui";
+import i18n from "@/i18n.ts";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,7 +21,7 @@ describe("ForbiddenPage", () => {
   test("renders Forbidden title", async () => {
     const wrapper = mount(ForbiddenPage, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -36,7 +37,7 @@ describe("ForbiddenPage", () => {
   test("renders permission message", async () => {
     const wrapper = mount(ForbiddenPage, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -46,13 +47,13 @@ describe("ForbiddenPage", () => {
 
     // Check the permission message is rendered correctly
     const message = wrapper.find("p");
-    expect(message.text()).toBe("Sorry, you do not have permission to view that object");
+    expect(message.text()).toBe("You do not have permission to access this page");
   });
 
   test("uses WlkCard component", async () => {
     const wrapper = mount(ForbiddenPage, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -68,7 +69,7 @@ describe("ForbiddenPage", () => {
   test("uses WlkCardHeader component", async () => {
     const wrapper = mount(ForbiddenPage, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 

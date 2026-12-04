@@ -215,7 +215,9 @@ async function updateData() {
 			<p class="sub-text">
 				{{ t(`general_detail_component.${objectStore.destination}_sub_text`) }}
 				<br/>
-				<RouterLink :to="`/requirement/${objectStore.parent_id}/`">
+				<RouterLink v-if="objectStore.destination === 'requirement_item'"
+					:to="`/requirement/${objectStore.parent_id}/`"
+				>
 					Back to requirement
 				</RouterLink>
 			</p>
@@ -264,6 +266,7 @@ async function updateData() {
 
 .sub-text > a {
 	font-size: 0.875rem;
-	color: var(--info);
+	font-weight: bold;
+	color: var(--secondary);
 }
 </style>

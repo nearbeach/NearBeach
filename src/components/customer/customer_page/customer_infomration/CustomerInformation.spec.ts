@@ -36,7 +36,7 @@ function mockFetch(status: number, body: unknown = {}, statusText = "") {
 async function mountLoaded() {
   const fetchSpy = mockFetch(200, customer);
   const wrapper = mount(CustomerPage, {
-    props: { id: "3", customerId: "9" },
+    props: { parentId: "3", id: "9" },
     global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
   });
   await flushPromises();
@@ -60,7 +60,7 @@ describe("CustomerPage", () => {
     test("fetches the customer and fills in the form", async () => {
       const fetchSpy = mockFetch(200, customer);
       const wrapper = mount(CustomerPage, {
-        props: { id: "3", customerId: "9" },
+        props: { parentId: "3", id: "9" },
         global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
       });
       await flushPromises();
@@ -85,7 +85,7 @@ describe("CustomerPage", () => {
     test("a 404 redirects to the not found page", async () => {
       mockFetch(404);
       mount(CustomerPage, {
-        props: { id: "3", customerId: "9" },
+        props: { parentId: "3", id: "9" },
         global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
       });
       await flushPromises();
@@ -96,7 +96,7 @@ describe("CustomerPage", () => {
     test("any other failure records the error and redirects to the server error page", async () => {
       mockFetch(500);
       mount(CustomerPage, {
-        props: { id: "3", customerId: "9" },
+        props: { parentId: "3", id: "9" },
         global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
       });
       await flushPromises();

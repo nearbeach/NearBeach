@@ -39,28 +39,30 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass):
             # CREATE
             #########
             self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
+                "/api/v1/requirement/1/requirement_item/",
                 {
+                    "status": 1,
                     "title": "API RequirementItem",
-                    "group_list": [1, 2],
+                    "type": 1,
                 },
-                201,
+                403,
                 "POST"
             ),
             self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
+                "/api/v1/requirement/1/requirement_item/",
                 {
                     "title": "API RequirementItem",
                     "group_list": [1],
                 },
-                400,
+                403,
                 "POST"
             ),
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {
+                    "status": 1,
                     "title": "API RequirementItem",
-                    "group_list": [2],
+                    "type": 1,
                 },
                 201,
                 "POST"

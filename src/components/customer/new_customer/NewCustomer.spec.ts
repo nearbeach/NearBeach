@@ -26,7 +26,7 @@ function mockFetch(status: number, body: unknown = {}, statusText = "") {
 
 function mountForm() {
   return mount(NewCustomer, {
-    props: { id: "3" },
+    props: { parentId: "3" },
     global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
   });
 }

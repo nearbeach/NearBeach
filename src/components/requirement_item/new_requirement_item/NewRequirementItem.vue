@@ -145,6 +145,7 @@ onMounted(async () => {
 		</WlkCardHeader>
 
 		<WlkTextInput
+			class="title"
 			v-model="titleModel"
 			:label="t('new_object.input_label')"
 			:placeholderText="t(`new_object.placeholder_${route.meta.destination}`)"
@@ -152,26 +153,30 @@ onMounted(async () => {
 			v-on:change="(event: { isValid: boolean }) => (updateValidation('titleModel', event.isValid))"
 		/>
 
-		<WlkSelect
-			optionsLabel="status"
-			optionsValue="id"
-			:label="t('requirement_page.status')"
-			:options="objectMetaDataStore.status"
-			:validationRules="[required()]"
-			v-model="statusModel"
-			v-on:change="(event: { isValid: boolean }) => (updateValidation('statusModel', event.isValid))"
-		/>
+		<div class="group-status-and-type">
+			<WlkSelect
+				class="status"
+				optionsLabel="status"
+				optionsValue="id"
+				:label="t('requirement_page.status')"
+				:options="objectMetaDataStore.status"
+				:validationRules="[required()]"
+				v-model="statusModel"
+				v-on:change="(event: { isValid: boolean }) => (updateValidation('statusModel', event.isValid))"
+			/>
 
-		<WlkSelect
-			optionsLabel="type"
-			optionsValue="id"
-			:label="t('requirement_page.type')"
-			:options="objectMetaDataStore.type"
-			:validationRules="[required()]"
-			ref="group-ref"
-			v-model="typeModel"
-			v-on:change="(event: { isValid: boolean }) => (updateValidation('typeModel', event.isValid))"
-		/>
+			<WlkSelect
+				class="type"
+				optionsLabel="type"
+				optionsValue="id"
+				:label="t('requirement_page.type')"
+				:options="objectMetaDataStore.type"
+				:validationRules="[required()]"
+				ref="group-ref"
+				v-model="typeModel"
+				v-on:change="(event: { isValid: boolean }) => (updateValidation('typeModel', event.isValid))"
+			/>
+		</div>
 
 		<WlkCardFooter class="footer">
 			<WlkButton
@@ -216,6 +221,20 @@ onMounted(async () => {
 
 	@media (--large-screen) {
 		padding: 1rem 2rem;
+	}
+
+	> .group-status-and-type {
+		display: flex;
+		flex-direction: column;
+
+		@media (--small-screen) {
+			flex-direction: row;
+			justify-content: space-between;
+
+			> div {
+				width: calc(50% - 0.5rem);
+			}
+		}
 	}
 
 	> .footer {

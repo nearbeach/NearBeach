@@ -3,6 +3,7 @@ import { mount, flushPromises } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import {BadRequestPage} from ".";
 import { useErrorStore } from "@/stores/error/error.ts";
+import i18n from "@/i18n.ts";
 
 describe("BadRequestPage", () => {
   beforeEach(() => {
@@ -13,7 +14,12 @@ describe("BadRequestPage", () => {
     const errorStore = useErrorStore();
     errorStore.message = "Something went wrong!";
 
-    const wrapper = mount(BadRequestPage, {});
+    const wrapper = mount(BadRequestPage,
+        {
+          global: {
+            plugins: [i18n],
+          },
+        });
 
     await flushPromises();
 
@@ -22,7 +28,11 @@ describe("BadRequestPage", () => {
   });
 
   test("displays the correct title", async () => {
-    const wrapper = mount(BadRequestPage, {});
+    const wrapper = mount(BadRequestPage,{
+      global: {
+        plugins: [i18n],
+      },
+    });
 
     await flushPromises();
 

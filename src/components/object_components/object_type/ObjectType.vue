@@ -12,9 +12,9 @@ import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 const {t} = useI18n()
 
 // Define ref
+const statusMessage = ref<string>("");
 const typeClass = ref<string>("");
 const typeModel = ref<string>("0");
-const typeMessage = ref<string>("");
 
 // Define store
 const objectMetaDataStore = useObjectMetaDataStore();
@@ -47,7 +47,7 @@ watch(typeModel, async (new_value) => {
 	const type = objectMetaDataStore.fetchType(parseInt(new_value));
 	if (type.length === 0) {
 		// We have an issue
-		typeMessage.value = "Error Updating";
+		statusMessage.value = "Error Updating";
 		typeClass.value = "error";
 		return;
 	}
@@ -56,7 +56,7 @@ watch(typeModel, async (new_value) => {
 		type: type[0],
 	});
 
-	typeMessage.value = t("object_type.type_updating");
+	statusMessage.value = t("object_type.type_updating");
 	typeClass.value = "info";
 
 	// Save data
@@ -76,19 +76,19 @@ watch(typeModel, async (new_value) => {
 
 	switch (response.status) {
 		case 200:
-			typeMessage.value = t("object_type.type_success");
+			statusMessage.value = t("object_type.type_success");
 			typeClass.value = "success";
 
 			setTimeout(() => {
-				typeMessage.value = "";
+				statusMessage.value = "";
 			}, 5000);
 			break;
 		case 403:
-			typeMessage.value = t("general_detail_component.error_forbidden");
+			statusMessage.value = t("general_detail_component.error_forbidden");
 			typeClass.value = "error";
 			break;
 		default:
-			typeMessage.value = response.statusText;
+			statusMessage.value = response.statusText;
 			typeClass.value = "error";
 			break;
 	}
@@ -100,9 +100,9 @@ watch(typeModel, async (new_value) => {
 		class="type compact"
 		optionsLabel="type"
 		optionsValue="id"
-		:label="t('object_type.label')"
+		:label="t('requirement_page.type')"
 		:options="objectMetaDataStore.type"
-		:type="typeMessage"
+		:status="statusMessage"
 		:validationRules="[required()]"
 		v-model="typeModel"
 	/>

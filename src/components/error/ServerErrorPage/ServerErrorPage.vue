@@ -14,7 +14,7 @@ const errorStore = useErrorStore();
 <template>
     <WlkCard class="server-error-page">
         <WlkCardHeader>
-            <h1 id="main-title">{{t("error.server_error_text")}}</h1>
+            <h1 id="main-title">{{t("error.server_error_title")}}</h1>
         </WlkCardHeader>
         <p>{{errorStore.message}}</p>
     </WlkCard>
