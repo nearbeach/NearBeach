@@ -19,7 +19,7 @@ class RequirementItemCrudBase(BaseApiClass):
     password = "Test1234$"
 
     def _create(self, url=QA_REQUIREMENT_URL, **overrides):
-        body = {"title": "Leader item", "group_list": [QA_GROUP], **overrides}
+        body = {"title": "Leader item", "status": 1, "type": 1, **overrides}
         return self.client.post(url, body, format="json")
 
     def _create_item(self):

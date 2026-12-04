@@ -3,10 +3,15 @@ import { describe, test, expect } from "vitest";
 import {NotFoundPage} from ".";
 import { flushPromises, mount } from "@vue/test-utils";
 import DashboardPage from "@/components/dashboard/dashboard_page/DashboardPage.vue";
+import i18n from "@/i18n.ts";
 
 describe("NotFound", () => {
   // Mount the wrapper
-  const wrapper = mount(NotFoundPage, {});
+  const wrapper = mount(NotFoundPage, {
+    global: {
+      plugins: [i18n],
+    },
+  });
 
   test("mount component", () => {
     // App exists
@@ -22,7 +27,12 @@ describe("NotFound", () => {
 describe("NotFound - A11Y checks", () => {
   test("main title exists on page", async () => {
     // Mount the component
-    const wrapper = mount(DashboardPage, {});
+    const wrapper = mount(DashboardPage,
+      {
+        global: {
+          plugins: [i18n],
+        },
+      });
 
     // Wait for all promises to be completed
     await flushPromises();
@@ -39,7 +49,11 @@ describe("NotFound - A11Y checks", () => {
 
   test("main title contains text", async () => {
     // Mount the component
-    const wrapper = mount(DashboardPage, {});
+    const wrapper = mount(DashboardPage, {
+      global: {
+        plugins: [i18n],
+      },
+    });
 
     // Wait for all promises to be completed
     await flushPromises();

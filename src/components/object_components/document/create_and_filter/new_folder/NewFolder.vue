@@ -8,6 +8,7 @@ import {safeFetch} from "@/composables/safeFetch.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import type {FolderItemInterface} from "@/utils/interfaces/documents/FolderItemInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -51,7 +52,7 @@ async function createNewFolder() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/documents/`,
+		getObjectUrl("documents"),
 		{
 			method: "POST",
 			headers: {

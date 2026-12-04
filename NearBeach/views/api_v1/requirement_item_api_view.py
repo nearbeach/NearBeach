@@ -27,17 +27,6 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "delete"]
     parser_classes = (MultiPartParser, JSONParser, FormParser)
 
-    @staticmethod
-    @object_permission(min_permission_level=3)
-    def create(request: AuthenticatedRequest, requirement_id, *args, **kwargs) -> Response:
-        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
-        data, http_status = requirement_item_service.create(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
     @object_permission(min_permission_level=1)
     @action(
         methods=["GET"],
@@ -54,6 +43,17 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         return Response(
             data={"Issue with pagination of object"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    @staticmethod
+    @object_permission(min_permission_level=3)
+    def create(request: AuthenticatedRequest, requirement_id, *args, **kwargs) -> Response:
+        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
+        data, http_status = requirement_item_service.create(request)
+
+        return Response(
+            data=data,
+            status=http_status,
         )
 
     @staticmethod

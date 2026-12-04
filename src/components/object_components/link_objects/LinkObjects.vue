@@ -10,6 +10,7 @@ import {AddRelationship} from "@/components/object_components/link_objects/add_r
 import {LinkObjectsTable} from "@/components/object_components/link_objects/link_objects_table";
 import {WlkRenderErrorMessage} from "whelk-ui";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -68,8 +69,10 @@ async function createObjectLink(event: { relationshipModel: string, objectSelect
 		object_relation: event.relationshipModel,
 	};
 
+	console.log("LINK LIST URL: ", getObjectUrl("link_list"));
+
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/link_list/`,
+		getObjectUrl("link_list"),
 		{
 			method: "POST",
 			headers: {
@@ -107,7 +110,7 @@ async function deleteObjectLink(event: { object_assignment_id: number, index: nu
 
 	// Update backend
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/link_list/${event.object_assignment_id}/`,
+		getObjectUrl("link_list", event.object_assignment_id),
 		{
 			method: "DELETE",
 			headers: {
@@ -134,7 +137,7 @@ async function deleteObjectLink(event: { object_assignment_id: number, index: nu
 async function fetchLinkList() {
 	// Fetch the required data
 	const response = await fetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/link_list/`,
+		getObjectUrl("link_list"),
 		{
 			method: "GET",
 			headers: {

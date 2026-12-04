@@ -16,12 +16,12 @@ const tabList: TabHeaderInterface[] = [
 
 // Define props
 defineProps({
-    customerId: {
+    id: {
         type: String,
         required: true,
     },
     // The organisation id
-    id: {
+    parentId: {
         type: String,
         required: true,
     },
@@ -38,8 +38,9 @@ onMounted(() => {
 <template>
 	<div class="organisation-information">
 		<div class="container">
-			<CustomerInformation :customer-id="customerId"
-								 :id="id"
+			<CustomerInformation
+				:customer-id="id"
+				:id="parentId"
 			/>
 
 			<WlkCard class="extra-information">

@@ -9,6 +9,7 @@ import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -78,7 +79,7 @@ async function createNote(): Promise<void> {
 	};
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/notes/`,
+		getObjectUrl("notes"),
 		{
 			method: "POST",
 			headers: {
@@ -114,7 +115,7 @@ async function createNote(): Promise<void> {
 
 async function deleteNote(note_id: number) {
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/notes/${note_id}/`,
+		getObjectUrl("notes", note_id),
 		{
 			method: "DELETE",
 			headers: {
@@ -165,7 +166,7 @@ function editNote(index: number): void {
 
 async function loadData(): Promise<void> {
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/notes/`,
+		getObjectUrl("notes"),
 		{
 			method: "GET",
 			headers: {
@@ -219,7 +220,7 @@ async function updateNote() {
 	};
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/notes/${modelId.value}/`,
+		getObjectUrl("notes", modelId.value ?? 0),
 		{
 			method: "PATCH",
 			headers: {

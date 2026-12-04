@@ -13,6 +13,7 @@ import {useI18n} from "petite-vue-i18n";
 import {nextTick, ref} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n()
@@ -35,7 +36,7 @@ async function datesUpdated() {
 	}
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/`,
+		getObjectUrl(""),
 		{
 			method: "PATCH",
 			headers: {

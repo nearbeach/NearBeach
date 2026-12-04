@@ -101,7 +101,12 @@ export const usePermissionStore = defineStore('permissions', {
         },
         SetCurrentObjectPermissions(destination: string, current_group_ids: Set<number>): void {
             // Making sure the destination exists in the maximum permissions
-            const allowed_destinations = ["kanban_board", "project", "requirement", "task"];
+            const allowed_destinations = [
+                "kanban_board",
+                "project",
+                "requirement",
+                "task"
+            ];
 
             // If the destination is not allowed, return
             if (allowed_destinations.indexOf(destination) < 0) {

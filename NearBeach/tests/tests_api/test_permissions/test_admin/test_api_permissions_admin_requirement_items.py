@@ -49,8 +49,9 @@ class ApiAdminPermissionTests(RequirementRelatedFixtures, BaseApiClass):
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {
+                    "status": 1,
                     "title": "API RequirementItem",
-                    "group_list": [1, 2],
+                    "type": 1,
                 },
                 201,
                 "POST"
@@ -58,8 +59,9 @@ class ApiAdminPermissionTests(RequirementRelatedFixtures, BaseApiClass):
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {
+                    "status": 1,
                     "title": "API RequirementItem",
-                    "group_list": [1],
+                    "type": 2,
                 },
                 201,
                 "POST"
@@ -67,22 +69,13 @@ class ApiAdminPermissionTests(RequirementRelatedFixtures, BaseApiClass):
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {
+                    "status": 1,
                     "title": "API RequirementItem",
-                    "group_list": [2],
+                    "type": 1
                 },
                 201,
                 "POST"
             ),
-            self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
-                {
-                    "title": "API RequirementItem",
-                    "group_list": [3],
-                },
-                400,
-                "POST"
-            ),
-            # Missing group_list must be a 400, not a 500
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {

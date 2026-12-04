@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
-import {RequirementItemPage} from ".";
+import {RequirementItemPage} from "./index.ts";
 import { createPinia, setActivePinia } from "pinia";
 import { createRouter, createWebHistory } from "vue-router";
 import { routes } from "@/router/router.ts";
@@ -32,7 +32,7 @@ describe("RequirementItemPage", () => {
     expect(generalDetailComponent.exists()).toBe(true);
   });
 
-  test("renders PropertiesComponent twice", async () => {
+  test("renders RequirementItemProperties twice", async () => {
     const wrapper = mount(RequirementItemPage, {
       global: {
         plugins: [router, i18n],
@@ -42,7 +42,7 @@ describe("RequirementItemPage", () => {
     await flushPromises();
     await nextTick();
 
-    const propertiesComponents = wrapper.findAllComponents({ name: "PropertiesComponent" });
+    const propertiesComponents = wrapper.findAllComponents({ name: "RequirementItemProperties" });
     expect(propertiesComponents.length).toBe(2);
   });
 
@@ -146,8 +146,5 @@ describe("RequirementItemPage", () => {
 
     const publicLinksComponent = wrapper.findComponent({ name: "PublicLinks" });
     expect(publicLinksComponent.exists()).toBe(true);
-
-    const stakeholderComponent = wrapper.findComponent({ name: "StakeholderComponent" });
-    expect(stakeholderComponent.exists()).toBe(true);
   });
 });

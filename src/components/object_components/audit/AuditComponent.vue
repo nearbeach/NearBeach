@@ -6,6 +6,7 @@ import type {AuditLogItemInterface, AuditLogPageInterface} from "@/utils/interfa
 import {useObjectStore} from "@/stores/object/object.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -62,7 +63,7 @@ async function loadData(): Promise<void> {
 	isLoading.value = true;
 
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/audit/?page=${nextPage.value}`,
+		getObjectUrl("audit", "", `?page=${nextPage.value}`),
 		{
 			method: "GET",
 			headers: {

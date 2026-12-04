@@ -9,6 +9,7 @@ import {onMounted, ref, watch} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
+import {getObjectUrl} from "@/composables/getObjectUrl.ts";
 
 // Define stores
 const objectStore = useObjectStore();
@@ -40,7 +41,7 @@ onMounted(async () => {
 async function loadData() {
 	// Fetch the required data
 	const response = await safeFetch(
-		`/api/v1/${objectStore.destination}/${objectStore.id}/organisation/`,
+		getObjectUrl("organisation"),
 		{
 			method: "GET",
 			headers: {

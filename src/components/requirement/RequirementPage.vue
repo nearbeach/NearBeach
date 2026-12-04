@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {GeneralDetailComponent} from '@/components/object_components/general_detail';
-import {PropertiesComponent} from '@/components/object_components/properties_component';
 import {AccessComponent} from "@/components/object_components/access";
 import {PublicLinks} from "@/components/object_components/public_links";
 import {StakeholderComponent} from "@/components/object_components/stakeholder";
@@ -8,18 +7,20 @@ import {DocumentComponent} from "@/components/object_components/document";
 import {AuditComponent} from "@/components/object_components/audit";
 import {NotesComponent} from "@/components/object_components/notes";
 import {LinkObjects} from "@/components/object_components/link_objects";
-import {SprintLinks} from "@/components/object_components/sprint_links";
 import type {TabHeaderInterface} from "whelk-ui";
 import {WlkCard, WlkTabs} from "whelk-ui";
 import {onMounted} from "vue";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {useI18n} from "petite-vue-i18n";
+import RequirementItemList from "@/components/requirement/requirement_item_list/RequirementItemList.vue";
+import {RequirementProperties} from "@/components/requirement/requirement_properties";
 
 // Define i18n
 const {t} = useI18n()
 
 // Define variables
 const tabList: TabHeaderInterface[] = [
+	{label: t("requirement_page.requirement_item_list"), for: "requirement_item_list"},
 	{label: t("requirement_page.linked_objects"), for: "link_objects"},
 	{label: t("requirement_page.documentation"), for: "documentation"},
 	{label: t("requirement_page.notes"), for: "notes"},
@@ -32,6 +33,7 @@ const objectMetaDataStore = useObjectMetaDataStore();
 
 onMounted(() => {
 	objectMetaDataStore.updateObjectStatus("requirement");
+	objectMetaDataStore.updateObjectTypes("requirement");
 });
 </script>
 
@@ -39,9 +41,12 @@ onMounted(() => {
 	<div class="requirement-information">
 		<div class="container">
 			<GeneralDetailComponent/>
-			<PropertiesComponent/>
+			<RequirementProperties/>
 			<WlkCard class="extra-information">
 				<WlkTabs :tabList="tabList">
+					<template #requirement_item_list>
+						<RequirementItemList/>
+					</template>
 					<template #link_objects>
 						<LinkObjects/>
 					</template>
@@ -61,7 +66,7 @@ onMounted(() => {
 			</WlkCard>
 		</div>
 		<div class="properties">
-			<PropertiesComponent/>
+			<RequirementProperties/>
 			<AccessComponent/>
 			<StakeholderComponent/>
 		</div>
@@ -91,7 +96,7 @@ onMounted(() => {
 			margin-right: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-properties {
 			@media (--large-screen) {
 				display: none;
 			}
@@ -124,7 +129,7 @@ onMounted(() => {
 			margin-left: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-properties {
 			display: none;
 
 			@media (--large-screen) {

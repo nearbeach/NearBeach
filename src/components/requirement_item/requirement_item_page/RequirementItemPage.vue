@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import {GeneralDetailComponent} from '@/components/object_components/general_detail';
-import {PropertiesComponent} from '@/components/object_components/properties_component';
-import {AccessComponent} from "@/components/object_components/access";
 import {PublicLinks} from "@/components/object_components/public_links";
-import {StakeholderComponent} from "@/components/object_components/stakeholder";
 import {DocumentComponent} from "@/components/object_components/document";
 import {AuditComponent} from "@/components/object_components/audit";
 import {NotesComponent} from "@/components/object_components/notes";
 import {LinkObjects} from "@/components/object_components/link_objects";
-import {SprintLinks} from "@/components/object_components/sprint_links";
 import type {TabHeaderInterface} from "whelk-ui";
 import {WlkCard, WlkTabs} from "whelk-ui";
 import {onMounted} from "vue";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {useI18n} from "petite-vue-i18n";
+import {
+	RequirementItemProperties
+} from "@/components/requirement_item/requirement_item_page/requirement_item_properties";
 
 // Define i18n
 const {t} = useI18n()
@@ -32,6 +31,7 @@ const objectMetaDataStore = useObjectMetaDataStore();
 
 onMounted(() => {
 	objectMetaDataStore.updateObjectStatus("requirement_item");
+	objectMetaDataStore.updateObjectTypes("requirement_item");
 });
 </script>
 
@@ -39,7 +39,7 @@ onMounted(() => {
 	<div class="requirement_item-information">
 		<div class="container">
 			<GeneralDetailComponent/>
-			<PropertiesComponent/>
+			<RequirementItemProperties/>
 			<WlkCard class="extra-information">
 				<WlkTabs :tabList="tabList">
 					<template #link_objects>
@@ -61,9 +61,7 @@ onMounted(() => {
 			</WlkCard>
 		</div>
 		<div class="properties">
-			<PropertiesComponent/>
-			<AccessComponent/>
-			<StakeholderComponent/>
+			<RequirementItemProperties/>
 		</div>
 	</div>
 </template>
@@ -91,7 +89,7 @@ onMounted(() => {
 			margin-right: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-item-properties {
 			@media (--large-screen) {
 				display: none;
 			}
@@ -124,7 +122,7 @@ onMounted(() => {
 			margin-left: 0.25rem;
 		}
 
-		> .properties-component {
+		> .requirement-item-properties {
 			display: none;
 
 			@media (--large-screen) {

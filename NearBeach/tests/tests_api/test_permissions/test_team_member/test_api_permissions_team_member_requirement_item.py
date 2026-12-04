@@ -39,42 +39,33 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass):
             # CREATE
             #########
             self.URLTest(
+                "/api/v1/requirement/1/requirement_item/",
+                {
+                    "title": "API RequirementItem",
+                    "status": 1,
+                    "type": 1,
+                },
+                403,
+                "POST"
+            ),
+            self.URLTest(
+                "/api/v1/requirement/1/requirement_item/",
+                {
+                    "title": "API RequirementItem",
+                },
+                403,
+                "POST"
+            ),
+            self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {
                     "title": "API RequirementItem",
-                    "group_list": [1, 2],
+                    "status": 1,
+                    "type": 1,
                 },
                 201,
                 "POST"
             ),
-            self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
-                {
-                    "title": "API RequirementItem",
-                    "group_list": [1],
-                },
-                400,
-                "POST"
-            ),
-            self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
-                {
-                    "title": "API RequirementItem",
-                    "group_list": [2],
-                },
-                201,
-                "POST"
-            ),
-            self.URLTest(
-                "/api/v1/requirement/2/requirement_item/",
-                {
-                    "title": "API RequirementItem",
-                    "group_list": [3],
-                },
-                400,
-                "POST"
-            ),
-            # Missing group_list must be a 400, not a 500
             self.URLTest(
                 "/api/v1/requirement/2/requirement_item/",
                 {

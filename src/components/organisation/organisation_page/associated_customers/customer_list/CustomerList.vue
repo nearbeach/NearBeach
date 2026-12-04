@@ -6,6 +6,7 @@ import {onMounted, ref, watch} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {WlkRenderErrorMessage} from "whelk-ui";
 import type {ResponseInterface} from "@/utils/interfaces/ResponseInterface.ts";
+import type {CustomerInterface} from "@/utils/interfaces/stores/CustomerInterface.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -48,7 +49,7 @@ async function fetchCustomerList() {
 
             // Patch
             objectStore.$patch({
-                customers: data.results ?? [],
+				customers: data.results as CustomerInterface[] ?? [],
             });
             break;
         }

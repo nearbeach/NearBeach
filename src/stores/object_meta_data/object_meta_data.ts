@@ -38,6 +38,9 @@ export const useObjectMetaDataStore = defineStore('object_meta_data', {
         fetchStatus(id: number) {
             return this.status.filter(row => row.id === id);
         },
+        fetchType(id: number) {
+            return this.type.filter(row => row.id === id);
+        },
         updateObjectStatus(destination: string) {
             this.status = this.object_status[destination as keyof ObjectStatusInterface] ?? [];
         },

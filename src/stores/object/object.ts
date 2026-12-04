@@ -15,6 +15,8 @@ export const useObjectStore = defineStore('object', {
         id: 0,
         is_loaded: false,
         organisation: {} as OrganisationInterface | null,
+        parent_destination: "" as string,
+        parent_id: 0,
         potential_user_list: [] as UserInterface[],
         priority: {
             value: 0,
@@ -31,6 +33,10 @@ export const useObjectStore = defineStore('object', {
         },
         story_point: 0,
         title: "",
+        type: {
+            id: 0,
+            type: "",
+        },
         user_list: [] as UserInterface[],
     }),
     actions: {
@@ -58,6 +64,8 @@ export const useObjectStore = defineStore('object', {
             this.id = 0;
             this.is_loaded = false;
             this.organisation = null;
+            this.parent_destination = "";
+            this.parent_id = 0;
             this.priority = {
                 value: 0,
                 label: "",
@@ -73,6 +81,10 @@ export const useObjectStore = defineStore('object', {
             };
             this.story_point = 0;
             this.title = "";
+            this.type = {
+                id: 0,
+                type: "",
+            };
             this.user_list = [];
         }
     },
