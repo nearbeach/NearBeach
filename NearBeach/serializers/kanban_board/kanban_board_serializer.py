@@ -1,5 +1,7 @@
 from NearBeach.models import KanbanBoard
 from NearBeach.serializers.kanban_board.kanban_card_serializer import KanbanCardSerializer
+from NearBeach.serializers.kanban_board.kanban_column_serializer import KanbanColumnSerializer
+from NearBeach.serializers.kanban_board.kanban_level_serializer import KanbanLevelSerializer
 from NearBeach.utils.enums.kanban_board_enums import KanbanBoardStatusChoice
 from rest_framework import serializers
 from NearBeach.serializers.abstraction.meta_data_serializer_mixin import MetaDataSerializerMixin
@@ -17,6 +19,16 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
     kanban_card = KanbanCardSerializer(
         read_only=True,
         many=True,
+    )
+    kanban_column = KanbanColumnSerializer(
+        allow_null=True,
+        many=True,
+        read_only=True,
+    )
+    kanban_level = KanbanLevelSerializer(
+        allow_null=True,
+        many=True,
+        read_only=True,
     )
     status = EnumField(
         enum=KanbanBoardStatusChoice,
@@ -73,6 +85,8 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
             "title",
             "status",
             "kanban_card",
+            "kanban_column",
+            "kanban_level",
             "group_list",
             "user_list",
             "date_modified",

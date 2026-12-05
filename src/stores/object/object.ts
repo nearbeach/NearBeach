@@ -4,6 +4,10 @@ import type {GroupInterface} from "@/utils/interfaces/stores/GroupInterface.ts";
 import type {UserInterface} from "@/utils/interfaces/stores/UserInterface.ts";
 import type {OrganisationInterface} from "@/utils/interfaces/stores/OrganisationInterface.ts";
 import type {CustomerInterface} from "@/utils/interfaces/stores/CustomerInterface.ts";
+import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanColumnLevelInterface.ts";
+import type {StatusInterface} from "@/utils/interfaces/stores/StatusInterface.ts";
+import type {KanbanStatusInterface} from "@/utils/interfaces/stores/KanbanStatusInterface.ts";
+import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 
 export const useObjectStore = defineStore('object', {
     state: () => ({
@@ -14,6 +18,9 @@ export const useObjectStore = defineStore('object', {
         group_list: [] as GroupInterface[],
         id: 0,
         is_loaded: false,
+        kanban_card: [] as KanbanCardInterface[],
+        kanban_column: [] as KanbanColumnLevelInterface[] | null,
+        kanban_level: [] as KanbanColumnLevelInterface[] | null,
         organisation: {} as OrganisationInterface | null,
         parent_destination: "" as string,
         parent_id: 0,
@@ -30,7 +37,7 @@ export const useObjectStore = defineStore('object', {
                 value: "",
                 label: "",
             }
-        },
+        } as StatusInterface | KanbanStatusInterface,
         story_point: 0,
         title: "",
         type: {
@@ -63,6 +70,9 @@ export const useObjectStore = defineStore('object', {
             this.group_list = [];
             this.id = 0;
             this.is_loaded = false;
+            this.kanban_card = [];
+            this.kanban_column = [];
+            this.kanban_level = [];
             this.organisation = null;
             this.parent_destination = "";
             this.parent_id = 0;

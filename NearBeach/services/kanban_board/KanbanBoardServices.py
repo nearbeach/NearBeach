@@ -1,3 +1,4 @@
+from NearBeach.models import KanbanCard
 from NearBeach.utils.enums.kanban_board_enums import KanbanBoardStatusChoice
 from rest_framework import status
 
@@ -6,7 +7,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, QuerySet, Q, F
 from django.utils import timezone
 
-from NearBeach.models.kanban_board.kanban_board import KanbanBoard
+from NearBeach.models.kanban_board.kanban_board import KanbanBoard, KanbanColumn, KanbanLevel
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.user import UserGroup, Group
 from NearBeach.serializers.kanban_board.kanban_board_serializer import KanbanBoardSerializer
@@ -141,6 +142,21 @@ class KanbanBoardService(ObjectServiceAbstraction):
         ).annotate(profile_picture=F("userprofilepicture__document_id__key"))
 
         # Append extra data
+        kanban_board_results.kanban_column = KanbanColumn.objects.filter(
+            is_deleted=False,
+            kanban_board_id=self.location_id,
+        ).order_by("sort_number")
+
+        kanban_board_results.kanban_level = KanbanLevel.objects.filter(
+            is_deleted=False,
+            kanban_board_id=self.location_id,
+        ).order_by("sort_number")
+
+        kanban_board_results.kanban_card = KanbanCard.objects.filter(
+            is_deleted=False,
+            is_archived=False,
+            kanban_board_id=self.location_id,
+        )
 
         # Create the serializer
         serializer = KanbanBoardSerializer(
