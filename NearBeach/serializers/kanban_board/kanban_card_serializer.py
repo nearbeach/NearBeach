@@ -64,6 +64,7 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
             "requirement",
             "requirement_item",
             "meta_data",
+            "date_created",
         ]
 
 

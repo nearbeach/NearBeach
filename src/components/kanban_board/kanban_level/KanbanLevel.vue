@@ -48,7 +48,11 @@ const calculateLevelCount = computed<number>(() => {
                  :data-attribute-column="column.id"
                  :data-attribute-level="levelId"
             >
-                <KanbanCard v-for="card in getCellCards(column.id)"></KanbanCard>
+                <KanbanCard v-for="(card, index) in getCellCards(column.id)"
+                            :card="card"
+                            :index="index"
+                            :key="card.id"
+                />
             </div>
         </div>
     </div>
@@ -70,8 +74,8 @@ const calculateLevelCount = computed<number>(() => {
             max-width: calc(400px + 1.5rem);
             min-height: 80px;
             background-color: lightgrey;
+            margin: 1px;
         }
     }
 }
-
 </style>

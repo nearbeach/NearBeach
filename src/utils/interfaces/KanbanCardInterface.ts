@@ -3,7 +3,7 @@ import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanC
 
 export interface KanbanCardInterface {
     id: number,
-    title: string,
+    date_created: string | null,
     description: string,
     priority: KanbanCardPriorityInterface,
     sort_number: number,
@@ -11,6 +11,7 @@ export interface KanbanCardInterface {
     kanban_level: KanbanColumnLevelInterface,
     project: number | null,
     task: number | null,
+    title: string,
     requirement: number | null,
     requirement_item: number | null,
 }
