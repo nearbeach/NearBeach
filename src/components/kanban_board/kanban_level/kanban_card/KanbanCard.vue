@@ -56,8 +56,8 @@ function getCardId() {
 
 <style scoped>
 .kanban-card {
-    background-color: #212529;
     padding: 0.5rem;
+	border: 1px dashed black;
 
     > .card-header {
         display: flex;

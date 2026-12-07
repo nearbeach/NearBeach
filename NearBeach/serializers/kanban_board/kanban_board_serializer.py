@@ -11,6 +11,7 @@ from NearBeach.serializers.enum_serializer import EnumField
 from NearBeach.serializers.group_serializer import GroupSerializer
 from NearBeach.serializers.user.user_serializer import UserSerializer
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
+from NearBeach.serializers.user_setting.user_setting_serializer import UserSettingSerializer
 
 
 class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer, BaseObjectSerializer, DateFieldsSerializer):
@@ -33,6 +34,12 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
     status = EnumField(
         enum=KanbanBoardStatusChoice,
         required=True,
+    )
+    user_setting = UserSettingSerializer(
+        allow_null=True,
+        many=False,
+        read_only=True,
+        required=False,
     )
 
     def create(self, validated_data):
@@ -91,6 +98,7 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
             "user_list",
             "date_modified",
             "meta_data",
+            "user_setting",
         ]
 
 

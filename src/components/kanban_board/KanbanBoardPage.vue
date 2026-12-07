@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import {onMounted} from "vue";
+import {onMounted, ref} from "vue";
 import {loadObjectData} from "@/composables/loadObjectData.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import KanbanLevel from "@/components/kanban_board/kanban_level/KanbanLevel.vue";
+import {WlkDropDown, WlkDropDownItem, WlkDropDownSeparator} from "whelk-ui";
 
 // Define stores
 const objectStore = useObjectStore();
+
+// Define refs
+const dropdownModel = ref(false);
 
 // Define functions
 function calculateColumnCount(column_id: number): number {
@@ -28,43 +32,89 @@ onMounted(async () => {
 <template>
     <div class="kanban-board-page">
         <h1 id="main-title">{{ objectStore.title }}</h1>
-        <div class="header-row">
-            <div v-for="column in objectStore.kanban_column"
-                 :key="column.id"
-                 class="column-header"
-            >
-                {{column.name}} - [{{calculateColumnCount(column.id)}}]
-            </div>
-        </div>
+		<WlkDropDown
+			class="kanban-menu"
+			v-model="dropdownModel"
+		>
+			<template #button>Kanban Menu</template>
+			<template #drop-down-items>
+				<WlkDropDownItem>Add New Card</WlkDropDownItem>
+				<WlkDropDownItem>Add New Object Link</WlkDropDownItem>
+				<WlkDropDownSeparator />
+				<WlkDropDownItem>Edit Kanban Board</WlkDropDownItem>
+			</template>
+		</WlkDropDown>
+		<div class="kanban-board">
+			<div class="header-row">
+				<div v-for="column in objectStore.kanban_column"
+					 :key="column.id"
+					 class="column-header"
+				>
+					{{column.name}} - [{{calculateColumnCount(column.id)}}]
+				</div>
+			</div>
 
-        <div class="board">
-            <KanbanLevel v-for="level in objectStore.kanban_level"
-                         :key="level.id"
-                         :level-id="level.id"
-                         :level-name="level.name"
-            />
-        </div>
-
+			<div class="board">
+				<KanbanLevel v-for="level in objectStore.kanban_level"
+							 :key="level.id"
+							 :level-id="level.id"
+							 :level-name="level.name"
+				/>
+			</div>
+		</div>
     </div>
 </template>
 
 <style scoped>
 .kanban-board-page {
-    > .header-row {
-        display: flex;
-        overflow: scroll;
+	margin: 1px;
 
-        > .column-header {
-            width: 400px;
-            min-width: 400px;
-            text-align: center;
-            background-color: rgb(0, 126, 21);
-            padding: 0.75rem;
-            overflow: clip;
-            text-overflow: ellipsis;
-            margin: 0 1px;
-        }
-    }
+	> h1 {
+		white-space: nowrap;
+		overflow: clip;
+		text-overflow: ellipsis;
+	}
+
+	> .kanban-menu {
+		margin: 0.5rem 0;
+	}
+
+	> .kanban-board {
+		width: 100vw;
+		height: calc(100dvh - 146px);
+		overflow: scroll;
+
+		@media (--small-screen) {
+			height: calc(100dvh - 168px);
+		}
+
+		> .header-row {
+			display: flex;
+			position: sticky;
+			top: 0;
+
+			> .column-header {
+				width: 400px;
+				min-width: 400px;
+				text-align: center;
+				padding: 0.75rem;
+				overflow: clip;
+				text-overflow: ellipsis;
+				margin: 0 1px;
+				border: 1px dashed black;
+				background-color: hotpink;
+				font-weight: bold;
+			}
+
+			:first-child {
+				margin-left: 0;
+			}
+
+			:last-child {
+				margin-right: 0;
+			}
+		}
+	}
 }
 
 </style>

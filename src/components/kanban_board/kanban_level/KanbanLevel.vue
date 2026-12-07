@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import {useObjectStore} from "@/stores/object/object.ts";
-import {computed} from "vue";
+import {computed, ref} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_card/KanbanCard.vue";
+import { ChevronsUpDownIcon, ChevronsDownUp } from '@lucide/vue';
+
 
 // Define props
 const props = defineProps({
@@ -19,7 +21,14 @@ const props = defineProps({
 // Define stores
 const objectStore = useObjectStore();
 
+// Define refs
+const isExpanded = ref<boolean>(true);
+
 // Define functions
+function changeExpanded() {
+	isExpanded.value = !isExpanded.value;
+}
+
 function getCellCards(column_id: number) : KanbanCardInterface[] {
     return objectStore.kanban_card.filter((row) => {
         return row.kanban_column.id === column_id && row.kanban_level.id === props.levelId;
@@ -36,12 +45,37 @@ const calculateLevelCount = computed<number>(() => {
         return row.kanban_level.id === props.levelId;
     }).length;
 });
+
+const calculateWidth = computed<string>(() => {
+	// Get the column count
+	const column_count : number = objectStore?.kanban_column?.length ?? 0;
+
+	// Return the calculation
+	return `width: calc(${column_count * 400}px + ${column_count * 1.5}rem);`;
+})
 </script>
 
 <template>
     <div class="kanban-level">
-        <div class="level-header">{{levelName}} - [{{calculateLevelCount}}]</div>
-        <div class="cell-row">
+        <div class="level-header"
+             :style="calculateWidth"
+             @click="changeExpanded"
+		>
+			<span v-if="!isExpanded"
+				  class="expand-icon"
+			>
+				<ChevronsUpDownIcon :width="'15px'" :height="'15px'"/>
+			</span>
+			<span v-if="isExpanded"
+				  class="collapse-icon"
+			>
+				<ChevronsDownUp :width="'15px'" :height="'15px'"/>
+			</span>
+			<span class="level-name">{{levelName}} - [{{calculateLevelCount}}]</span>
+		</div>
+        <div v-if="isExpanded"
+			 class="cell-row"
+		>
             <div v-for="column in objectStore.kanban_column"
                  class="cell"
                  :key="column.id"
@@ -61,8 +95,23 @@ const calculateLevelCount = computed<number>(() => {
 <style scoped>
 .kanban-level {
     > .level-header {
-        background-color: #0a7e5b;
-        padding: 0.75rem 0.5rem;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+        padding: 0.5rem 0.25rem;
+		border: 1px dashed black;
+		background-color: lightcoral;
+
+		> .expand-icon, .collapse-icon {
+			position: sticky;
+			left: 0.5rem;
+		}
+
+		> .level-name {
+			position: sticky;
+			font-size: 0.75rem;
+			left: 1.5rem;
+		}
     }
 
     > .cell-row {
@@ -73,8 +122,7 @@ const calculateLevelCount = computed<number>(() => {
             min-width: calc(400px + 1.5rem);
             max-width: calc(400px + 1.5rem);
             min-height: 80px;
-            background-color: lightgrey;
-            margin: 1px;
+			margin: 0.125rem 0;
         }
     }
 }

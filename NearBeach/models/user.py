@@ -126,6 +126,10 @@ class UserSetting(CommonInfo):
         default=SettingType.THEME,
     )
     setting_data = models.JSONField()
+    object_id = models.BigIntegerField(
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         """Meta definition for UserSetting."""
