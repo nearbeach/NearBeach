@@ -26,7 +26,10 @@ function calculateColumnCount(column_id: number): number {
 // On Mounted get data
 onMounted(async () => {
     await loadObjectData();
-})
+
+	// Load permissions
+	objectStore.applyPermissions();
+});
 </script>
 
 <template>
@@ -55,7 +58,8 @@ onMounted(async () => {
 			</div>
 
 			<div class="board">
-				<KanbanLevel v-for="level in objectStore.kanban_level"
+				<KanbanLevel v-for="(level, index) in objectStore.kanban_level"
+				             :index="index"
 							 :key="level.id"
 							 :level-id="level.id"
 							 :level-name="level.name"

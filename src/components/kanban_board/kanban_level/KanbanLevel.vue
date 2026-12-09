@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useObjectStore} from "@/stores/object/object.ts";
-import {computed, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_card/KanbanCard.vue";
 import { ChevronsUpDownIcon, ChevronsDownUp } from '@lucide/vue';
@@ -8,6 +8,10 @@ import { ChevronsUpDownIcon, ChevronsDownUp } from '@lucide/vue';
 
 // Define props
 const props = defineProps({
+	index: {
+		type: Number,
+		required: true,
+	},
     levelId: {
         type: Number,
         required: true,
@@ -22,11 +26,20 @@ const props = defineProps({
 const objectStore = useObjectStore();
 
 // Define refs
-const isExpanded = ref<boolean>(true);
+const isCollapsed = ref<boolean>(false);
 
 // Define functions
 function changeExpanded() {
-	isExpanded.value = !isExpanded.value;
+	isCollapsed.value = !isCollapsed.value;
+
+	// Update user settings
+	if (objectStore?.user_setting?.levels[props.index]?.is_collapsed === undefined) {
+		// Nothing to do
+		return;
+	}
+	objectStore.user_setting.levels[props.index].is_collapsed = isCollapsed.value;
+
+	// TODO - send update to backend with the settings
 }
 
 function getCellCards(column_id: number) : KanbanCardInterface[] {
@@ -52,7 +65,13 @@ const calculateWidth = computed<string>(() => {
 
 	// Return the calculation
 	return `width: calc(${column_count * 400}px + ${column_count * 1.5}rem);`;
-})
+});
+
+// On Mount
+onMounted(() => {
+	// Load the user settings
+	isCollapsed.value = objectStore.user_setting?.levels[props.index]?.is_collapsed ?? false;
+});
 </script>
 
 <template>
@@ -61,19 +80,19 @@ const calculateWidth = computed<string>(() => {
              :style="calculateWidth"
              @click="changeExpanded"
 		>
-			<span v-if="!isExpanded"
+			<span v-if="isCollapsed"
 				  class="expand-icon"
 			>
 				<ChevronsUpDownIcon :width="'15px'" :height="'15px'"/>
 			</span>
-			<span v-if="isExpanded"
+			<span v-if="!isCollapsed"
 				  class="collapse-icon"
 			>
 				<ChevronsDownUp :width="'15px'" :height="'15px'"/>
 			</span>
 			<span class="level-name">{{levelName}} - [{{calculateLevelCount}}]</span>
 		</div>
-        <div v-if="isExpanded"
+        <div v-if="!isCollapsed"
 			 class="cell-row"
 		>
             <div v-for="column in objectStore.kanban_column"

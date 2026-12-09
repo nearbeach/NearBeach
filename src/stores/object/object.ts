@@ -8,6 +8,7 @@ import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanC
 import type {StatusInterface} from "@/utils/interfaces/stores/StatusInterface.ts";
 import type {KanbanStatusInterface} from "@/utils/interfaces/stores/KanbanStatusInterface.ts";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
+import type {UserSettingInterface} from "@/utils/interfaces/stores/UserSettingInterface.ts";
 
 export const useObjectStore = defineStore('object', {
     state: () => ({
@@ -45,8 +46,40 @@ export const useObjectStore = defineStore('object', {
             type: "",
         },
         user_list: [] as UserInterface[],
+        user_setting: {} as UserSettingInterface | null,
     }),
     actions: {
+        applyPermissions() {
+            // Method
+            // Recreate the user_settings -> levels array.
+            // A little more work at the initial stage, but a lot less work later
+            const user_setting: UserSettingInterface = this.user_setting ?? { can_drag: true, levels: []};
+
+            // Set levels
+            user_setting.levels = this.kanban_level?.map((level) => {
+                // Get permission data
+                const permissions = this.user_setting?.levels?.filter((row) => {
+                    return row.level_id === level.id;
+                }) ?? [];
+
+                if (permissions.length === 0) {
+                    // Default
+                    return {
+                        level_id: level.id,
+                        is_collapsed: false,
+                    };
+                }
+
+                // Return the permission data
+                return {
+                    level_id: level.id,
+                    is_collapsed: permissions[0].is_collapsed ?? false,
+                };
+            }) ?? [];
+
+            // Update the user settings
+            this.user_setting = user_setting;
+        },
         removeCustomer(customer_id: number) {
             this.customers = this.customers.filter((row) => {
                 return row.id !== customer_id;
