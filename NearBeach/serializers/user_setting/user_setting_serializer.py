@@ -1,17 +1,30 @@
 from rest_framework import serializers
 
-from NearBeach.serializers.user_setting.level_setting_serializer import LevelSettingSerializer
+from NearBeach.models.user import SettingType, UserSetting
+from serializers.user_setting.setting_data_serializer import SettingDataSerializer
 
 
-class UserSettingSerializer(serializers.Serializer):
+class UserSettingSerializer(serializers.ModelSerializer):
     """Class containing serializer for User Settings"""
 
-    can_drag_cards = serializers.BooleanField(
-        default=True,
+    object_id = serializers.IntegerField(
         required=False,
     )
-    levels = LevelSettingSerializer(
-        allow_null=True,
-        many=True,
-        required=False,
+    setting_data = SettingDataSerializer(
+        required=True,
     )
+    setting_type = serializers.ChoiceField(
+        choices=SettingType,
+        required=True,
+    )
+
+    class Meta:
+        """Meta definition for UserSettingSerializer."""
+        model = UserSetting
+        fields = [
+            "setting_type",
+            "setting_data",
+            "object_id",
+        ]
+
+

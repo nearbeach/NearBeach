@@ -4,6 +4,7 @@ import {computed, onMounted, ref} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_card/KanbanCard.vue";
 import { ChevronsUpDownIcon, ChevronsDownUp } from '@lucide/vue';
+import {updateUserSettings} from "@/composables/updateUserSettings.ts";
 
 
 // Define props
@@ -29,17 +30,18 @@ const objectStore = useObjectStore();
 const isCollapsed = ref<boolean>(false);
 
 // Define functions
-function changeExpanded() {
+async function changeExpanded() {
 	isCollapsed.value = !isCollapsed.value;
 
 	// Update user settings
-	if (objectStore?.user_setting?.levels[props.index]?.is_collapsed === undefined) {
+	if (objectStore?.user_setting?.setting_data?.levels[props.index]?.is_collapsed === undefined) {
 		// Nothing to do
 		return;
 	}
-	objectStore.user_setting.levels[props.index].is_collapsed = isCollapsed.value;
+	objectStore.user_setting.setting_data.levels[props.index].is_collapsed = isCollapsed.value;
 
-	// TODO - send update to backend with the settings
+	// Update user settings
+	await updateUserSettings();
 }
 
 function getCellCards(column_id: number) : KanbanCardInterface[] {
@@ -70,7 +72,7 @@ const calculateWidth = computed<string>(() => {
 // On Mount
 onMounted(() => {
 	// Load the user settings
-	isCollapsed.value = objectStore.user_setting?.levels[props.index]?.is_collapsed ?? false;
+	isCollapsed.value = objectStore.user_setting?.setting_data?.levels[props.index]?.is_collapsed ?? false;
 });
 </script>
 

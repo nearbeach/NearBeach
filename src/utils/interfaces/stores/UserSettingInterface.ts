@@ -1,6 +1,7 @@
-import type {UserSettingLevelInterface} from "@/utils/interfaces/stores/UserSettingLevelInterface.ts";
+import type {SettingDataInterface} from "@/utils/interfaces/stores/SettingDataInterface.ts";
 
 export type UserSettingInterface = {
-	can_drag: boolean,
-	levels: UserSettingLevelInterface[],
+	object_id: number | null,
+	setting_data: SettingDataInterface,
+	setting_type: string,
 };

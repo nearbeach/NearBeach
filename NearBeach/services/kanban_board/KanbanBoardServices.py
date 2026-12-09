@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from NearBeach.models.kanban_board.kanban_board import KanbanBoard, KanbanColumn, KanbanLevel
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
-from NearBeach.models.user import UserGroup, Group, UserSetting
+from NearBeach.models.user import UserGroup, Group, UserSetting, SettingType
 from NearBeach.serializers.kanban_board.kanban_board_serializer import KanbanBoardSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
@@ -159,7 +159,7 @@ class KanbanBoardService(ObjectServiceAbstraction):
         )
         kanban_board_results.user_setting = UserSetting.objects.filter(
             is_deleted=False,
-            setting_type=UserSetting.SettingType.KANBAN_BOARD,
+            setting_type=SettingType.KANBAN_BOARD,
             object_id=self.location_id,
         ).first()
 

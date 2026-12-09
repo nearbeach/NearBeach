@@ -53,12 +53,13 @@ export const useObjectStore = defineStore('object', {
             // Method
             // Recreate the user_settings -> levels array.
             // A little more work at the initial stage, but a lot less work later
-            const user_setting: UserSettingInterface = this.user_setting ?? { can_drag: true, levels: []};
+            const user_setting: UserSettingInterface = this.user_setting
+                ?? {object_id: null, setting_data: {can_drag: true, levels: []}, setting_type: ""};
 
             // Set levels
-            user_setting.levels = this.kanban_level?.map((level) => {
+            user_setting.setting_data.levels = this.kanban_level?.map((level) => {
                 // Get permission data
-                const permissions = this.user_setting?.levels?.filter((row) => {
+                const permissions = this.user_setting?.setting_data?.levels?.filter((row) => {
                     return row.level_id === level.id;
                 }) ?? [];
 
@@ -129,6 +130,7 @@ export const useObjectStore = defineStore('object', {
                 type: "",
             };
             this.user_list = [];
+            this.user_setting = null;
         }
     },
     getters: {
