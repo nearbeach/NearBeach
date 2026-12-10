@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "petite-vue-i18n": "^11.4.16",
+    "sortablejs": "^1.15.7",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },
@@ -32,6 +33,7 @@
     "@tsconfig/node22": "^22.0.6",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
+    "@types/sortablejs": "^1.15.9",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",

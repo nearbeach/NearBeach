@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import {VueDraggable} from "vue-draggable-plus";
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_cell/kanban_card/KanbanCard.vue";
 import {nextTick, onMounted, ref} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
-import type {DraggableEvent} from "vue-draggable-plus";
+import DragAndDrop from "@/components/dashboard/dashboard_page/drag_and_drop/DragAndDrop.vue";
 
 // Define props
 const props = defineProps({
@@ -31,16 +30,6 @@ const model = ref<KanbanCardInterface[]>([]);
 // 	});
 // });
 
-// Define functions
-async function onEnded(event: DraggableEvent) {
-	console.log("EVENT: ", event);
-	console.log("MODEL: ", model.value);
-
-	await nextTick();
-
-	console.log("MODEL AFTER TICK: ", model.value);
-}
-
 // Define onMounted
 onMounted(() => {
 	model.value = objectStore.kanban_card.filter((row) => {
@@ -50,7 +39,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<VueDraggable
+	<DragAndDrop
 		class="kanban-cell"
 		group="people"
 		ghostClass="ghost"
@@ -59,7 +48,6 @@ onMounted(() => {
 		:data-column="columnId"
 		:data-level="levelId"
 		v-model="model"
-		@add="onEnded"
 	>
 		<KanbanCard v-for="(card, index) in model"
 					:card="card"
@@ -67,7 +55,7 @@ onMounted(() => {
 					:key="card.id"
 					:data-card="card.id"
 		/>
-	</VueDraggable>
+	</DragAndDrop>
 </template>
 
 <style scoped>
