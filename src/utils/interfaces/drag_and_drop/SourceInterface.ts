@@ -1,6 +1,5 @@
 export interface SourceInterface {
-	column_id: number,
-	level_id: number,
-	old_index: number,
-	new_index: number,
+	column_id: number | null,
+	index: number | null,
+	level_id: number | null,
 }

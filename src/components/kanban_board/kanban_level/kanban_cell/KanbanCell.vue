@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_cell/kanban_card/KanbanCard.vue";
-import {nextTick, onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
-import DragAndDrop from "@/components/dashboard/dashboard_page/drag_and_drop/DragAndDrop.vue";
+import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import type {DragAndDropInterface} from "@/utils/interfaces/drag_and_drop/DragAndDropInterface.ts";
+import {useErrorStore} from "@/stores/error/error.ts";
 
 // Define props
 const props = defineProps({
@@ -18,42 +20,58 @@ const props = defineProps({
 });
 
 // Define stores
+const errorStore = useErrorStore();
 const objectStore = useObjectStore();
 
-// Define refs
-const model = ref<KanbanCardInterface[]>([]);
-
 // Define computed
-// const getCellCards = computed<KanbanCardInterface[]>(() => {
-// 	return objectStore.kanban_card.filter((row) => {
-// 		return row.kanban_column.id === props.columnId && row.kanban_level.id === props.levelId;
-// 	});
-// });
-
-// Define onMounted
-onMounted(() => {
-	model.value = objectStore.kanban_card.filter((row) => {
+const getCellCards = computed<KanbanCardInterface[]>(() => {
+	return objectStore.kanban_card.filter((row) => {
 		return row.kanban_column.id === props.columnId && row.kanban_level.id === props.levelId;
 	});
-})
+});
+
+// Define functions
+function cardMoved(event: DragAndDropInterface) {
+	console.log("Card moved", event);
+
+	// Get variables
+	const kanban_column = objectStore.getKanbanColumn(event.destination.column_id ?? 0);
+	const kanban_level = objectStore.getKanbanLevel(event.destination.level_id ?? 0);
+
+	// Return error if column or level data is not found
+	if (kanban_column === null || kanban_level === null) {
+		errorStore.setError("Kanban Column or Level not found");
+		errorStore.showErrorModal = true;
+		return;
+	}
+
+	// Update store
+	const partial : Partial<KanbanCardInterface> = {
+		id: event.object_id,
+		kanban_column: kanban_column,
+		kanban_level: kanban_level,
+	}
+
+	// Apply update
+	objectStore.updateKanbanCard(partial);
+}
 </script>
 
 <template>
 	<DragAndDrop
 		class="kanban-cell"
-		group="people"
 		ghostClass="ghost"
+		group="kanban-cell"
 		:animation="150"
 		:id="`kanban_cell_${levelId}_${columnId}`"
 		:data-column="columnId"
 		:data-level="levelId"
-		v-model="model"
+		@moved="cardMoved"
 	>
-		<KanbanCard v-for="(card, index) in model"
+		<KanbanCard v-for="(card, index) in getCellCards"
 					:card="card"
 					:index="index"
 					:key="card.id"
-					:data-card="card.id"
 		/>
 	</DragAndDrop>
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {onMounted, onBeforeUnmount, useTemplateRef} from 'vue'
 import Sortable from 'sortablejs';
+import type {DragAndDropInterface} from "@/utils/interfaces/drag_and_drop/DragAndDropInterface.ts";
+import type {SourceInterface} from "@/utils/interfaces/drag_and_drop/SourceInterface.ts";
 
 // Define props
 const props = defineProps({
@@ -32,25 +34,29 @@ onMounted(() => {
 		draggable: '[data-id]', // ignore non-card children
 		...props.options,
 		onEnd({item, from, to, oldIndex, newIndex}) {
-			// Read the result BEFORE undoing the DOM move
+			// Calculate some variables
+			const same_cell: boolean = from.dataset.column === to.dataset.column && from.dataset.level === to.dataset.level;
 
-			// Set-up payload
-			const payload = {
-				cardId: item.dataset.id,
-				toColumnId: to.dataset.columnId,
-				fromColumnId: from.dataset.columnId,
-				prevId: item.previousElementSibling,
-				nextId: item.nextElementSibling,
-				oldIndex: oldIndex,
-				newIndex: newIndex,
+			const source: SourceInterface = {
+				column_id: parseInt(from.dataset.column ?? "0"),
+				index: oldIndex ?? 0,
+				level_id: parseInt(from.dataset.level ?? "0"),
 			}
 
-			// Undo Sortable's move; Vue will re-render from the store
-			// const from_children = oldIndex === undefined ? null : from.children[oldIndex];
-			// to.removeChild(item)
-			// from.insertBefore(item, from_children)
+			const destination: SourceInterface = {
+				column_id: parseInt(to.dataset.column ?? "0"),
+				index: newIndex ?? 0,
+				level_id: parseInt(to.dataset.level ?? "0"),
+			}
 
-			console.log("PAYLOAD: ", payload);
+			// Set up the payload
+			const payload: DragAndDropInterface = {
+				destination: destination,
+				same_cell: same_cell,
+				source: source,
+				object_id: parseInt(item.dataset.id ?? "0"),
+			}
+
 			emit('moved', payload);
 		},
 	})

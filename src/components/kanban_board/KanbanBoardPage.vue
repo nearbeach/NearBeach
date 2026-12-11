@@ -5,12 +5,21 @@ import {useObjectStore} from "@/stores/object/object.ts";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import KanbanLevel from "@/components/kanban_board/kanban_level/KanbanLevel.vue";
 import {WlkDropDown, WlkDropDownItem, WlkDropDownSeparator} from "whelk-ui";
+import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanColumnLevelInterface.ts";
+import {useErrorStore} from "@/stores/error/error.ts";
+import {useKanbanCardStore} from "@/stores/kanban_card/kanban_card.ts";
+import NewKanbanCard from "@/components/kanban_board/new_kanban_card/NewKanbanCard.vue";
+import EditKanbanCard from "@/components/kanban_board/edit_kanban_card/EditKanbanCard.vue";
 
 // Define stores
+const errorStore = useErrorStore();
+const kanbanCardStore = useKanbanCardStore();
 const objectStore = useObjectStore();
 
 // Define refs
 const dropdownModel = ref(false);
+const showNewKanbanCardModal = ref(false);
+const showEditKanbanCardModal = ref(false);
 
 // Define functions
 function calculateColumnCount(column_id: number): number {
@@ -21,6 +30,32 @@ function calculateColumnCount(column_id: number): number {
     return objectStore.kanban_card.filter((row: KanbanCardInterface) => {
         return row.kanban_column.id === column_id;
     }).length;
+}
+
+function newCard() {
+	// Get the default kanban column and level
+	const kanban_column: KanbanColumnLevelInterface | undefined = objectStore.kanban_column?.[0];
+	const kanban_level: KanbanColumnLevelInterface | undefined = objectStore.kanban_level?.[0];
+
+	// Escape conditions
+	if (kanban_column === undefined || kanban_level === undefined) {
+		// Show the error
+		errorStore.setError("Kanban Column or Level not found");
+		errorStore.showErrorModal = true;
+		return;
+	}
+
+	// Reset the kanban card store
+	kanbanCardStore.resetKanbanCard();
+
+	// Apply the defaults
+	kanbanCardStore.$patch({
+		kanban_column: kanban_column,
+		kanban_level: kanban_level,
+	});
+
+	// Bring up modal
+	showNewKanbanCardModal.value = true;
 }
 
 // On Mounted get data
@@ -41,7 +76,7 @@ onMounted(async () => {
 		>
 			<template #button>Kanban Menu</template>
 			<template #drop-down-items>
-				<WlkDropDownItem>Add New Card</WlkDropDownItem>
+				<WlkDropDownItem @click="newCard">Add New Card</WlkDropDownItem>
 				<WlkDropDownItem>Add New Object Link</WlkDropDownItem>
 				<WlkDropDownSeparator />
 				<WlkDropDownItem>Edit Kanban Board</WlkDropDownItem>
@@ -67,6 +102,11 @@ onMounted(async () => {
 			</div>
 		</div>
     </div>
+
+	<teleport to="body">
+		<NewKanbanCard :showModal="showNewKanbanCardModal" />
+		<EditKanbanCard :show-modal="showEditKanbanCardModal" />
+	</teleport>
 </template>
 
 <style scoped>

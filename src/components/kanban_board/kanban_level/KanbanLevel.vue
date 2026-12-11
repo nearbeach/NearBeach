@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import {useObjectStore} from "@/stores/object/object.ts";
 import {computed, onMounted, ref} from "vue";
-import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
-import KanbanCard from "@/components/kanban_board/kanban_level/kanban_cell/kanban_card/KanbanCard.vue";
 import { ChevronsUpDownIcon, ChevronsDownUp } from '@lucide/vue';
 import {updateUserSettings} from "@/composables/updateUserSettings.ts";
-import {VueDraggable} from "vue-draggable-plus";
 import KanbanCell from "@/components/kanban_board/kanban_level/kanban_cell/KanbanCell.vue";
 
 

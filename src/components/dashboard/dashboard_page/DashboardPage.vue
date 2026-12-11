@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DragAndDrop from "@/components/dashboard/dashboard_page/drag_and_drop/DragAndDrop.vue";
+import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
 </script>
 <template>
 	<div class="dashboard-page">

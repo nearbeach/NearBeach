@@ -38,7 +38,7 @@ function getCardId() {
 
 <template>
     <div class="kanban-card"
-         :data-card-id="card.id"
+         :data-id="card.id"
          :data-sort-number="index"
     >
         <div class="card-header">

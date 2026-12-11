@@ -10,6 +10,7 @@ import type {KanbanStatusInterface} from "@/utils/interfaces/stores/KanbanStatus
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import type {UserSettingInterface} from "@/utils/interfaces/stores/UserSettingInterface.ts";
 
+
 export const useObjectStore = defineStore('object', {
     state: () => ({
         customers: [] as CustomerInterface[],
@@ -131,7 +132,31 @@ export const useObjectStore = defineStore('object', {
             };
             this.user_list = [];
             this.user_setting = null;
-        }
+        },
+        updateKanbanCard(partial: Partial<KanbanCardInterface>) {
+            // If there is no id, no update
+            if (partial.id === undefined || partial.id === null) {
+                return;
+            }
+
+            // Get the index location
+            const index_location = this.kanban_card.findIndex((row: KanbanCardInterface) => {
+                return row.id === partial.id;
+            });
+
+            //Loop through each of the keys in the partial payload and update the relevant field
+            const continue_keys: string[] = ["id"];
+            (Object.keys(partial) as Array<keyof KanbanCardInterface>).forEach((key) => {
+                //Skip some certain keys
+                if (continue_keys.includes(key)) {
+                    return;
+                }
+
+                // Update the results
+                // TODO - Get help with TypeScript
+                this.kanban_card[index_location][key] = partial[key as keyof KanbanCardInterface];
+            });
+        },
     },
     getters: {
         availableUsersToAdd: (state) => {
@@ -144,6 +169,34 @@ export const useObjectStore = defineStore('object', {
             return state.group_list.map((row) => {
                 return row.id;
             });
+        },
+        getKanbanColumn: (state) => (column_id: number): KanbanColumnLevelInterface | null => {
+            // Get list of potential column results
+            const columnResults: KanbanColumnLevelInterface[] | undefined | null = state.kanban_column?.filter((row: KanbanColumnLevelInterface) => {
+                return row.id === column_id;
+            });
+
+            // If there are no results, return null and error off that
+            if (columnResults === null || columnResults === undefined || columnResults.length === 0) {
+                return null;
+            }
+
+            // Return first result
+            return columnResults[0];
+        },
+        getKanbanLevel: (state) => (level_id: number) : KanbanColumnLevelInterface | null => {
+            // Get list of potential level results
+            const levelResults: KanbanColumnLevelInterface[] | undefined | null = state.kanban_level?.filter((row: KanbanColumnLevelInterface) => {
+                return row.id === level_id;
+            });
+
+            // If there are no results, return null and error off that
+            if (levelResults === null || levelResults === undefined || levelResults.length === 0) {
+                return null;
+            }
+
+            // Return first result
+            return levelResults[0];
         },
     }
 });
