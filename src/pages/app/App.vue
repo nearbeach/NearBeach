@@ -5,6 +5,10 @@ import StructureSkeleton from "@/components/structure/structure_skeleton/Structu
 import { usePermissionStore} from "@/stores/permissions/permission.ts";
 import ErrorComponent from "@/components/error/ErrorComponent/ErrorComponent.vue";
 import ErrorModal from "@/components/error/ErrorModal/ErrorModal.vue";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Store
 const permissionStore = usePermissionStore();
@@ -24,7 +28,7 @@ const showErrorComponent = computed(() => {
 	<StructureSkeleton v-if="showStructureSkeleton"/>
 	<ErrorComponent
 		v-if="showErrorComponent"
-		title="Error Fetching Permission Data"
+		:title="t('app.permission_error_title')"
 		:message="permissionStore.getErrorInformation"
 	/>
 	<ErrorModal/>

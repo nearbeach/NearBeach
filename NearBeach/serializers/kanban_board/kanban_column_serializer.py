@@ -13,7 +13,7 @@ class KanbanColumnSerializer(serializers.ModelSerializer):
         required=True,
     )
     sort_number = serializers.IntegerField(
-        required=True,
+        required=False,
     )
 
     class Meta:
@@ -22,5 +22,6 @@ class KanbanColumnSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "property",
             "sort_number",
         ]

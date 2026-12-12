@@ -13,7 +13,7 @@ class KanbanLevelSerializer(serializers.ModelSerializer):
         required=True,
     )
     sort_number = serializers.IntegerField(
-        required=True,
+        required=False,
     )
 
     class Meta:

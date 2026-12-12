@@ -95,7 +95,7 @@ async function removeCustomer(customer_id: number) {
 <template>
 	<div class="stakeholder-customer">
 		<WlkRenderErrorMessage>{{ errorMessage }}</WlkRenderErrorMessage>
-		<p class="customer-title">Customers</p>
+		<p class="customer-title">{{ t('stakeholder_customer.heading') }}</p>
 		<div
 			v-for="customer in objectStore?.customers"
 			class="customer-name"
@@ -108,12 +108,12 @@ async function removeCustomer(customer_id: number) {
 				v-if="permissionStore.currentObjectPermissions.currentObject > 1"
 				v-on:click="removeCustomer(customer.id)"
 				type="button"
-				aria-label="Remove User"
+				:aria-label="t('stakeholder_customer.remove_customer')"
 			/>
 		</div>
 		<AddObject
 			v-if="permissionStore.currentObjectPermissions.currentObject > 1"
-			label="Customer"
+			:label="t('stakeholder_customer.customer_label')"
 			optionsLabel="first_name"
 			optionsValue="id"
 			:options="objectMetaDataStore?.potential_customers"

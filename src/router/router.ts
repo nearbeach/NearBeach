@@ -35,6 +35,7 @@ const TaskPage = () => import("@/components/task/TaskPage.vue");
 const RequirementPage = () => import("@/components/requirement/RequirementPage.vue");
 const RequirementItemPage = () => import("../components/requirement_item/requirement_item_page/RequirementItemPage.vue");
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
+const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
 const NewRequirementItem = () => import("@/components/requirement_item/new_requirement_item/NewRequirementItem.vue");
 
@@ -223,6 +224,12 @@ const routes = [
                 component: KanbanBoardPage,
                 name: "KanbanBoard",
                 title: (router: RouteLocationNormalized) => `Kanban Board ${router.params.id}`,
+            },
+			{
+                path: ":id/edit",
+                component: EditKanbanBoardPage,
+                name: "EditKanbanBoard",
+                title: (router: RouteLocationNormalized) => `Edit Kanban Board ${router.params.id}`,
             },
 			{
                 path: ":parentId/kanban_card/:id",

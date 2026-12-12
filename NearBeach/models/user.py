@@ -14,6 +14,16 @@ from NearBeach.models.project import ProjectForeignKey
 from NearBeach.models.task import TaskForeignKey
 
 
+class SettingType(models.TextChoices):
+    """Class containing the setting types for User Settings."""
+
+    DASHBOARD = "DASHBOARD", _("Dashboard")
+    EDIT_KANBAN_BOARD = "EDIT_KANBAN_BOARD", _("Edit Kanban Board")
+    KANBAN_BOARD = "KANBAN_BOARD", _("Kanban Board")
+    SEARCH = "SEARCH", _("Search")
+    THEME = "THEME", _("NearBeach Theme")
+
+
 class UserGroup(CommonInfo):
     """Class contains fields for User Group table"""
 
@@ -104,16 +114,7 @@ class UserProfilePicture(CommonInfo):
 
 
 class UserSetting(CommonInfo):
-    """Class contains fields for User Setting table"""
-
-    class SettingType(models.TextChoices):
-        """Class containing the setting types for User Settings."""
-
-        DASHBOARD = "DASHBOARD", _("Dashboard")
-        EDIT_KANBAN_BOARD = "EDIT_KANBAN_BOARD", _("Edit Kanban Board")
-        KANBAN_BOARD = "KANBAN_BOARD", _("Kanban Board")
-        SEARCH = "SEARCH", _("Search")
-        THEME = "THEME", _("NearBeach Theme")
+    """Class contains fields for the User Setting table"""
 
     id = models.BigAutoField(primary_key=True)
     username = models.ForeignKey(
@@ -126,6 +127,10 @@ class UserSetting(CommonInfo):
         default=SettingType.THEME,
     )
     setting_data = models.JSONField()
+    object_id = models.BigIntegerField(
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         """Meta definition for UserSetting."""

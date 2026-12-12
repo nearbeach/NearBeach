@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {useSearchStore} from "@/stores/search/search.ts";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define stores
 const searchStore = useSearchStore();
@@ -13,13 +17,13 @@ const searchStore = useSearchStore();
 		     :key="organisation.id"
 		>
 			<RouterLink :to="`/organisation/${organisation.id}/`">
-				<h3 aria-label="Organisation Name">
+				<h3 :aria-label="t('search_organisation_results.name_label')">
 					{{ organisation.name }}
 				</h3>
 			</RouterLink>
-			<p aria-label="Organisation contact details">
-				<strong>Website:</strong> {{ organisation.website }}<br/>
-				<strong>Email:</strong> {{ organisation.email }}
+			<p :aria-label="t('search_organisation_results.contact_label')">
+				<strong>{{ t('search_organisation_results.website') }}</strong> {{ organisation.website }}<br/>
+				<strong>{{ t('search_organisation_results.email') }}</strong> {{ organisation.email }}
 			</p>
 
 		</div>

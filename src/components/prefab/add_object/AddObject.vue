@@ -2,7 +2,7 @@
 import {WlkFormGroup} from "whelk-ui";
 import {computed, type PropType, useId} from "vue";
 
-// DEFINE PROPS
+// Define Props
 const props = defineProps({
 	label: {
 		type: String,

@@ -10,6 +10,10 @@ import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {getObjectUrl} from "@/composables/getObjectUrl.ts";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define stores
 const objectStore = useObjectStore();
@@ -76,7 +80,7 @@ async function loadData() {
 <template>
 	<WlkCard class="stakeholder-component">
 		<WlkCardHeader>
-			<h3>Stakeholders</h3>
+			<h3>{{ t('stakeholder_component.heading') }}</h3>
 		</WlkCardHeader>
 
 		<WlkRenderErrorMessage v-if="errorMessage !== ''">{{errorMessage}}</WlkRenderErrorMessage>

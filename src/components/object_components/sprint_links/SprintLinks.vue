@@ -228,7 +228,7 @@ function openModal() {
 
 		<WlkRenderErrorMessage>{{errorMessage}}</WlkRenderErrorMessage>
 
-		<h3 v-if="listCurrentSprints.length > 0">Current Sprints</h3>
+		<h3 v-if="listCurrentSprints.length > 0">{{ t('sprint_links.current_sprints') }}</h3>
 		<div class="sprint-list"
 		     v-if="listCurrentSprints.length > 0"
 		>
@@ -240,7 +240,7 @@ function openModal() {
 			/>
 		</div>
 
-		<h3 v-if="listPastSprints.length > 0">Past Sprints</h3>
+		<h3 v-if="listPastSprints.length > 0">{{ t('sprint_links.past_sprints') }}</h3>
 		<div class="sprint-list"
 		     v-if="listPastSprints.length > 0"
 		>

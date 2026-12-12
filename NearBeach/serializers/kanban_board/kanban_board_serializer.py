@@ -1,5 +1,7 @@
 from NearBeach.models import KanbanBoard
 from NearBeach.serializers.kanban_board.kanban_card_serializer import KanbanCardSerializer
+from NearBeach.serializers.kanban_board.kanban_column_serializer import KanbanColumnSerializer
+from NearBeach.serializers.kanban_board.kanban_level_serializer import KanbanLevelSerializer
 from NearBeach.utils.enums.kanban_board_enums import KanbanBoardStatusChoice
 from rest_framework import serializers
 from NearBeach.serializers.abstraction.meta_data_serializer_mixin import MetaDataSerializerMixin
@@ -9,6 +11,7 @@ from NearBeach.serializers.enum_serializer import EnumField
 from NearBeach.serializers.group_serializer import GroupSerializer
 from NearBeach.serializers.user.user_serializer import UserSerializer
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
+from NearBeach.serializers.user_setting.user_setting_serializer import UserSettingSerializer
 
 
 class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer, BaseObjectSerializer, DateFieldsSerializer):
@@ -18,9 +21,25 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
         read_only=True,
         many=True,
     )
+    kanban_column = KanbanColumnSerializer(
+        allow_null=True,
+        many=True,
+        read_only=True,
+    )
+    kanban_level = KanbanLevelSerializer(
+        allow_null=True,
+        many=True,
+        read_only=True,
+    )
     status = EnumField(
         enum=KanbanBoardStatusChoice,
         required=True,
+    )
+    user_setting = UserSettingSerializer(
+        allow_null=True,
+        many=False,
+        read_only=True,
+        required=False,
     )
 
     def create(self, validated_data):
@@ -73,10 +92,13 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
             "title",
             "status",
             "kanban_card",
+            "kanban_column",
+            "kanban_level",
             "group_list",
             "user_list",
             "date_modified",
             "meta_data",
+            "user_setting",
         ]
 
 

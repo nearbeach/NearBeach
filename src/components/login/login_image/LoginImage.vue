@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue';
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define refs
 const imageSrc = ref('');
@@ -16,7 +20,7 @@ onMounted(() => {
 
 <template>
 	<div class="login-image">
-		<img :src="imageSrc"  alt="Login Image"/>
+		<img :src="imageSrc"  :alt="t('login_image.alt')"/>
 	</div>
 </template>
 

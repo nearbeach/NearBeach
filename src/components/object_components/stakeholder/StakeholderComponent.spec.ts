@@ -7,6 +7,7 @@ import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_da
 import { StakeholderOrganisation } from "./stakeholder_organisation";
 import { StakeholderCustomer } from "./stakeholder_customer";
 import { StakeholderComponent } from ".";
+import i18n from "@/i18n.ts";
 
 const data = {
   customers: [{ id: 1 }],
@@ -17,7 +18,7 @@ const data = {
 
 function mountStakeholders() {
   return mount(StakeholderComponent, {
-    global: { stubs: { StakeholderOrganisation: true, StakeholderCustomer: true } },
+    global: { plugins: [i18n], stubs: { StakeholderOrganisation: true, StakeholderCustomer: true } },
   });
 }
 

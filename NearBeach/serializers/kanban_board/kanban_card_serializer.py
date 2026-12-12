@@ -1,3 +1,4 @@
+from NearBeach.models import KanbanLevel, KanbanColumn, Project, Requirement, RequirementItem, Task
 from NearBeach.serializers.project_serializer import ProjectSerializer
 from NearBeach.serializers.requirement_item_serializer import RequirementItemSerializer
 from NearBeach.serializers.requirement_serializer import RequirementSerializer
@@ -15,8 +16,12 @@ from NearBeach.utils.enums.object_enums import ObjectPriority
 class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer, BaseObjectSerializer):
     """Class containing serializer base for all objects"""
 
-    kanban_column = KanbanColumnSerializer()
-    kanban_level = KanbanLevelSerializer()
+    kanban_column = KanbanColumnSerializer(
+        many=False,
+    )
+    kanban_level = KanbanLevelSerializer(
+        many=False,
+    )
     priority = EnumField(
         enum=ObjectPriority,
         required=False,
@@ -47,6 +52,38 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
     def get_fields(self):
         fields = super().get_fields()
 
+        method = self.context.get("method", None)
+        if method == "POST":
+            fields.pop("sort_number", None)
+
+        if method == "POST":
+            # Linking a card to an object takes the object's id
+            for field_name, model in {
+                "project": Project,
+                "task": Task,
+                "requirement": Requirement,
+                "requirement_item": RequirementItem,
+            }.items():
+                fields[field_name] = serializers.PrimaryKeyRelatedField(
+                    queryset=model.objects.filter(is_deleted=False),
+                    required=False,
+                    allow_null=True,
+                )
+
+        if method in ("POST", "PATCH"):
+            # Writes take ids; reads (GET and the response to a write) show the nested objects
+            fields["kanban_column"] = serializers.PrimaryKeyRelatedField(
+                queryset=KanbanColumn.objects.filter(
+                    is_deleted=False,
+                )
+            )
+
+            fields["kanban_level"] = serializers.PrimaryKeyRelatedField(
+                queryset=KanbanLevel.objects.filter(
+                    is_deleted=False,
+                ),
+            )
+
         return fields
 
     class Meta:
@@ -59,10 +96,12 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
             "sort_number",
             "kanban_level",
             "kanban_column",
+            "project",
             "task",
             "requirement",
             "requirement_item",
             "meta_data",
+            "date_created",
         ]
 
 
