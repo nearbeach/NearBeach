@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import i18n from "@/i18n.ts";
+import { usePermissionStore } from "@/stores/permissions/permission.ts";
 import { useUserStore } from "@/stores/user/user.ts";
 import { SettingsPage } from ".";
 
@@ -21,13 +22,49 @@ describe("SettingsPage", () => {
     expect(wrapper.find("#main-title").text()).toBe("Settings");
   });
 
-  test("a superuser is offered the notifications", () => {
+  test("a superuser is offered every area", () => {
     useUserStore().is_superuser = true;
 
     const wrapper = mountPage();
 
-    expect(wrapper.find(".settings-area").text()).toContain("Notifications");
-    expect(wrapper.findComponent(RouterLinkStub).props("to")).toBe("/settings/notification/");
+    expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props("to"))).toEqual([
+      "/settings/user/",
+      "/settings/group/",
+      "/settings/permission_set/",
+      "/settings/notification/",
+      "/settings/object_status/",
+      "/settings/diagnostic/",
+    ]);
+  });
+
+  test.each([
+    ["administration_create_user", "/settings/user/"],
+    ["administration_create_group", "/settings/group/"],
+    ["administration_create_permission_set", "/settings/permission_set/"],
+  ] as const)("holding %s shows only that area", (field, link) => {
+    usePermissionStore().maximumPermissions[field] = 1;
+
+    const wrapper = mountPage();
+
+    expect(wrapper.findAllComponents(RouterLinkStub).map((item) => item.props("to"))).toEqual([link]);
+  });
+
+  test("being able to assign people shows the lists they pick from", () => {
+    usePermissionStore().maximumPermissions.administration_assign_user_to_group = 1;
+
+    const wrapper = mountPage();
+
+    expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props("to"))).toEqual([
+      "/settings/user/",
+      "/settings/group/",
+      "/settings/permission_set/",
+    ]);
+  });
+
+  test("a level of none shows nothing", () => {
+    usePermissionStore().maximumPermissions.administration_create_user = 0;
+
+    expect(mountPage().find(".settings-area").exists()).toBe(false);
   });
 
   test("anyone else is told there is nothing to administer", () => {

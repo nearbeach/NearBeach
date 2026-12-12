@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useRoute} from "vue-router";
-import {WlkButton, WlkCard, WlkCardHeader, WlkModal, WlkModalFooter, WlkModalHeader} from "whelk-ui";
+import {WlkButton, WlkCard, WlkCardHeader} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
+import ConfirmDeleteModal from "@/components/administration/shared/confirm_delete_modal/ConfirmDeleteModal.vue";
 import NotificationForm from "@/components/notification/notification_form/NotificationForm.vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
@@ -132,19 +133,14 @@ onMounted(loadNotification);
 		</NotificationForm>
 		<p v-if="saveStatus !== ''" class="save-status" role="status">{{ saveStatus }}</p>
 
-		<WlkModal v-if="showDeleteModal" class="delete-modal">
-			<WlkModalHeader>{{ t("notification_page.delete_title") }}</WlkModalHeader>
-			<p>{{ t("notification_page.delete_message") }}</p>
-			<WlkModalFooter>
-				<WlkButton class="cancel-delete" v-on:click="showDeleteModal = false">
-					{{ t("notification_page.button_cancel") }}
-				</WlkButton>
-				<WlkButton class="danger confirm-delete" :is-action-running="isDeleting" v-on:click="deleteNotification">
-					<template v-slot:default>{{ t("notification_page.button_delete") }}</template>
-					<template v-slot:action-state>{{ t("notification_page.button_deleting") }}</template>
-				</WlkButton>
-			</WlkModalFooter>
-		</WlkModal>
+		<ConfirmDeleteModal
+			v-if="showDeleteModal"
+			:title="t('notification_page.delete_title')"
+			:message="t('notification_page.delete_message')"
+			:is-deleting="isDeleting"
+			v-on:cancel="showDeleteModal = false"
+			v-on:confirm="deleteNotification"
+		/>
 	</WlkCard>
 </template>
 

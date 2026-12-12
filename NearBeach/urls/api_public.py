@@ -2,11 +2,14 @@ from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 from NearBeach.views.api_v1 import (
+    administration_api_view,
     coffee_api_view,
     customer_api_view,
+    diagnostic_api_view,
     kanban_board_api_view,
     kanban_card_api_view,
     kanban_property_api_view,
+    object_status_admin_api_view,
     notification_api_view,
     organisation_api_view,
     project_api_view,
@@ -22,6 +25,12 @@ from NearBeach.views.api_v1.search import (
 
 # Create the router for our view sets
 router = SimpleRouter()
+router.register(r'administration/diagnostic', diagnostic_api_view.DiagnosticViewSet, basename='administration_diagnostic')
+router.register(r'administration/group', administration_api_view.GroupAdminViewSet, basename='administration_group')
+router.register(r'administration/object_status/(?P<destination>project|requirement_item|requirement|task)', object_status_admin_api_view.ObjectStatusAdminViewSet, basename='administration_object_status')
+router.register(r'administration/permission_set', administration_api_view.PermissionSetAdminViewSet, basename='administration_permission_set')
+router.register(r'administration/user_group', administration_api_view.UserGroupAdminViewSet, basename='administration_user_group')
+router.register(r'administration/user', administration_api_view.UserAdminViewSet, basename='administration_user')
 router.register(r'coffee', coffee_api_view.CoffeeViewSet, basename='coffee')
 router.register(r'data/potential_object_links', potential_object_links.PotentialObjectLinksViewSet, basename='potential_object_links')
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_column', kanban_property_api_view.KanbanColumnViewSet, basename='kanban_column')

@@ -148,6 +148,32 @@ describe("router", () => {
     expect(router.currentRoute.value.name).toBe("SearchNotification");
   });
 
+  test("a superuser can open the object status pages, anyone else is forbidden", async () => {
+    mockInitialData(true, 200, { is_superuser: true });
+    await router.push("/settings/object_status");
+    expect(router.currentRoute.value.name).toBe("ObjectStatusList");
+    await router.push("/settings/object_status/project");
+    expect(router.currentRoute.value.name).toBe("ObjectStatus");
+
+    setActivePinia(createPinia());
+    await router.push({ name: "not-found" });
+    mockInitialData(true, 200, { is_superuser: false });
+    await router.push("/settings/object_status/project");
+    expect(router.currentRoute.value.name).toBe("forbidden");
+  });
+
+  test("a superuser can open the diagnostic page, anyone else is forbidden", async () => {
+    mockInitialData(true, 200, { is_superuser: true });
+    await router.push("/settings/diagnostic");
+    expect(router.currentRoute.value.name).toBe("Diagnostic");
+
+    setActivePinia(createPinia());
+    await router.push({ name: "not-found" });
+    mockInitialData(true, 200, { is_superuser: false });
+    await router.push("/settings/diagnostic");
+    expect(router.currentRoute.value.name).toBe("forbidden");
+  });
+
   test("a user with an administration permission can open the settings hub but not the notifications", async () => {
     mockInitialData(true, 200, { is_superuser: false });
 
@@ -167,6 +193,85 @@ describe("router", () => {
     await router.push("/settings");
 
     expect(router.currentRoute.value.name).toBe("forbidden");
+  });
+
+  describe("administration levels", () => {
+    function withLevels(levels: Record<string, number>) {
+      mockInitialData(true, 200, {
+        is_superuser: false,
+        permissions: [{ group_id: 1, group_name: "Everyone", ...levels }],
+      });
+    }
+
+    test.each([
+      ["administration_create_user", "/settings/user", "SearchUser"],
+      ["administration_create_group", "/settings/group", "SearchGroup"],
+      ["administration_create_permission_set", "/settings/permission_set", "SearchPermissionSet"],
+    ])("level 1 of %s opens %s", async (field, path, name) => {
+      withLevels({ [field]: 1 });
+
+      await router.push(path);
+
+      expect(router.currentRoute.value.name).toBe(name);
+    });
+
+    test("being able to assign people opens the lists they pick from", async () => {
+      withLevels({ administration_assign_user_to_group: 1 });
+
+      await router.push("/settings/group");
+
+      expect(router.currentRoute.value.name).toBe("SearchGroup");
+    });
+
+    test("a level of none is sent to forbidden", async () => {
+      withLevels({ administration_create_user: 1 });
+
+      await router.push("/settings/group");
+
+      expect(router.currentRoute.value.name).toBe("forbidden");
+    });
+
+    test("an individual page needs only level 1", async () => {
+      withLevels({ administration_create_group: 1 });
+
+      await router.push("/settings/group/4");
+
+      expect(router.currentRoute.value.name).toBe("Group");
+    });
+
+    test.each([
+      ["administration_create_user", "/settings/user/new"],
+      ["administration_create_group", "/settings/group/new"],
+      ["administration_create_permission_set", "/settings/permission_set/new"],
+    ])("creating with %s needs level 3 - level 2 is forbidden", async (field, path) => {
+      withLevels({ [field]: 2 });
+
+      await router.push(path);
+
+      expect(router.currentRoute.value.name).toBe("forbidden");
+    });
+
+    test.each([
+      ["administration_create_user", "/settings/user/new", "NewUser"],
+      ["administration_create_group", "/settings/group/new", "NewGroup"],
+      ["administration_create_permission_set", "/settings/permission_set/new", "NewPermissionSet"],
+    ])("level 3 of %s opens %s", async (field, path, name) => {
+      withLevels({ [field]: 3 });
+
+      await router.push(path);
+
+      expect(router.currentRoute.value.name).toBe(name);
+    });
+
+    test("a superuser opens every administration page without any level", async () => {
+      mockInitialData(true, 200, { is_superuser: true, permissions: [{ group_id: 1, group_name: "Everyone" }] });
+
+      await router.push("/settings/user/new");
+      expect(router.currentRoute.value.name).toBe("NewUser");
+
+      await router.push("/settings/permission_set/7");
+      expect(router.currentRoute.value.name).toBe("PermissionSet");
+    });
   });
 
   test("unknown paths fall back to the not found page", async () => {

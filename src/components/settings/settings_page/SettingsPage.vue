@@ -2,21 +2,64 @@
 import {computed} from "vue";
 import {WlkCard, WlkCardHeader} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
+import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {useUserStore} from "@/stores/user/user.ts";
+import {LEVEL_VIEW, READ_FIELDS} from "@/utils/administration.ts";
 
 // Define i18n
 const {t} = useI18n();
 
 // Define stores
+const permissionStore = usePermissionStore();
 const userStore = useUserStore();
+
+// A superuser sees every area, anyone else only those their administration levels reach
+const canView = (fields: string[]): boolean => {
+	return userStore.is_superuser || permissionStore.hasAdministrationLevel(fields, LEVEL_VIEW);
+};
 
 // Each administration area is one card. Add new areas here as they are re-implemented.
 const areas = computed(() => [
+	{
+		key: "user",
+		to: "/settings/user/",
+		title: t("settings_page.user_title"),
+		description: t("settings_page.user_description"),
+		isVisible: canView(READ_FIELDS.user),
+	},
+	{
+		key: "group",
+		to: "/settings/group/",
+		title: t("settings_page.group_title"),
+		description: t("settings_page.group_description"),
+		isVisible: canView(READ_FIELDS.group),
+	},
+	{
+		key: "permission_set",
+		to: "/settings/permission_set/",
+		title: t("settings_page.permission_set_title"),
+		description: t("settings_page.permission_set_description"),
+		isVisible: canView(READ_FIELDS.permission_set),
+	},
 	{
 		key: "notification",
 		to: "/settings/notification/",
 		title: t("settings_page.notification_title"),
 		description: t("settings_page.notification_description"),
+		isVisible: userStore.is_superuser,
+	},
+	{
+		key: "object_status",
+		to: "/settings/object_status/",
+		title: t("settings_page.object_status_title"),
+		description: t("settings_page.object_status_description"),
+		isVisible: userStore.is_superuser,
+	},
+	{
+		key: "diagnostic",
+		to: "/settings/diagnostic/",
+		title: t("settings_page.diagnostic_title"),
+		description: t("settings_page.diagnostic_description"),
 		isVisible: userStore.is_superuser,
 	},
 ].filter((area) => area.isVisible));
