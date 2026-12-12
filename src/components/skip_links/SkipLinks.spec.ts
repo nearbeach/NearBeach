@@ -2,6 +2,7 @@ import { afterEach } from "vitest";
 import { beforeEach, describe, expect, test } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import {SkipLinks} from ".";
+import i18n from "@/i18n.ts";
 import { createRouter, createMemoryHistory } from "vue-router";
 import {defineComponent, h, nextTick} from "vue";
 
@@ -21,7 +22,7 @@ describe("SkipLinks", () => {
   test("skip link exists", async () => {
     const wrapper = mount(SkipLinks, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -37,7 +38,7 @@ describe("SkipLinks", () => {
   test("skip link focuses main content on click", async () => {
     const wrapper = mount(SkipLinks, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -65,7 +66,7 @@ describe("SkipLinks", () => {
   test("skip link makes main content focusable if not already", async () => {
     const wrapper = mount(SkipLinks, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -92,7 +93,7 @@ describe("SkipLinks", () => {
   test("skip link removes tabindex after blur", async () => {
     const wrapper = mount(SkipLinks, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -131,7 +132,7 @@ describe("SkipLinks - focus handling", () => {
   });
 
   test("clicking the skip link without a main element does nothing", async () => {
-    const wrapper = mount(SkipLinks, { global: { plugins: [router] } });
+    const wrapper = mount(SkipLinks, { global: { plugins: [router, i18n] } });
     await flushPromises();
 
     await wrapper.find(".skip-link").trigger("click");
@@ -143,7 +144,7 @@ describe("SkipLinks - focus handling", () => {
     router.addRoute({ path: "/other", component: defineComponent({ render: () => h("div") }) });
     const wrapper = mount(SkipLinks, {
       attachTo: document.body,
-      global: { plugins: [router] },
+      global: { plugins: [router, i18n] },
     });
     await flushPromises();
 

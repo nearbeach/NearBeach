@@ -19,6 +19,8 @@ export const useKanbanCardStore = defineStore('kanbanCard', {
         requirement: null as number | null,
         requirement_item: null as number | null,
         showEditModal: false as boolean,
+        // Board-wide switch from the Kanban menu - off locks every card in place
+        canDragCards: true as boolean,
     }),
     actions: {
         loadCard(card: KanbanCardInterface) {

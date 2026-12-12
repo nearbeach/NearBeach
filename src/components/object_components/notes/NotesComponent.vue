@@ -273,7 +273,7 @@ async function updateNote() {
 				   v-if="canCreateNote"
 		           v-on:click="openModal"
 		>
-			Create Note
+			{{ t('notes_component.create_note') }}
 		</WlkButton>
 
 		<teleport to="body">

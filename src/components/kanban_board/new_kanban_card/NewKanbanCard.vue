@@ -100,10 +100,10 @@ async function createCard() {
 		}
 		case 400: {
 			// Do not navigate away from the page - as user can edit results
-			const data: {website: string[]} = await response.json();
+			const data: Record<string, string[]> = await response.json();
 
 			// Set error modal
-			errorStore.setError(data.website.join(" || "));
+			errorStore.setError(Object.values(data).flat().join(" || "));
 			errorStore.showErrorModal = true;
 			break;
 		}
@@ -133,35 +133,35 @@ function updateValidation(field: string, value: boolean): void {
 	<WlkModal :class="modalClass">
 		<WlkModalHeader>
 			<div class="modal-header-row">
-				<h3>New Kanban Card</h3>
+				<h3>{{ t('new_kanban_card.heading') }}</h3>
 			</div>
 		</WlkModalHeader>
 		<WlkTextInput
-			label="Title"
-			placeholder="Enter a title for the card"
+			:label="t('new_kanban_card.title_label')"
+			:placeholder="t('new_kanban_card.title_placeholder')"
 			v-model="kanbanCardStore.title"
 			:validationRules="[required(), maxLength(255), minLength(5)]"
 			v-on:change="(event: { isValid: boolean }) => (updateValidation('titleModel', event.isValid))"
 		/>
 		<div class="location">
 			<WlkSelect
-				label="Kanban Column"
+				:label="t('new_kanban_card.column_label')"
 				v-model="kanbanCardStore.kanban_column"
 				:options="kanbanColumnOptions"
 			/>
 			<WlkSelect
-				label="Kanban Level"
+				:label="t('new_kanban_card.level_label')"
 				v-model="kanbanCardStore.kanban_level"
 				:options="kanbanLevelOptions"
 			/>
 		</div>
 		<WlkModalFooter>
-			<WlkButton class="danger" @click="closeModal">Close</WlkButton>
+			<WlkButton class="danger" @click="closeModal">{{ t('new_kanban_card.close') }}</WlkButton>
 			<WlkButton
 				class="success"
 				:disabled="isButtonDisabled"
 				@click="createCard"
-			>Create</WlkButton>
+			>{{ t('new_kanban_card.create') }}</WlkButton>
 		</WlkModalFooter>
 	</WlkModal>
 </template>

@@ -4,6 +4,10 @@ import type { PropType } from 'vue';
 import { Info } from '@lucide/vue';
 import { useKanbanCardStore } from '@/stores/kanban_card/kanban_card.ts';
 import shortObjectDictionary from '@/utils/dictionary/ShortObjectDictionary.ts';
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define props
 const props = defineProps({
@@ -65,7 +69,7 @@ function getCardId() {
             <div class="card-id">#{{ getCardId() }}</div>
             <div class="title">{{ card.title }}</div>
             <div class="creation-date">
-                Creation Date: {{ card.date_created }}
+                {{ t('kanban_card_item.creation_date') }} {{ card.date_created }}
             </div>
         </div>
     </div>

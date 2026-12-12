@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 </script>
 <template>
 	<div class="dashboard-page">
-		<h1 id="main-title">Dashboard</h1>
-		<p>TODO - Implement the dashboard functionality</p>
+		<h1 id="main-title">{{ t('dashboard_page.title') }}</h1>
+		<p>{{ t('dashboard_page.todo') }}</p>
 	</div>
 
 	<DragAndDrop>

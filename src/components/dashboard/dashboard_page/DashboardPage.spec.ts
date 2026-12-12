@@ -3,6 +3,7 @@ import {describe, test, expect} from "vitest";
 import {DashboardPage} from ".";
 import {flushPromises, mount} from "@vue/test-utils";
 import {nextTick} from "vue";
+import i18n from "@/i18n.ts";
 
 describe("DashboardPage", () => {
     test("mounting component", () => {
@@ -14,7 +15,7 @@ describe("DashboardPage", () => {
 describe("DashboardPage - A11Y checks", () => {
     test("main title exists on page", async () => {
         // Mount the component
-        const wrapper = mount(DashboardPage, {});
+        const wrapper = mount(DashboardPage, {global: {plugins: [i18n]}});
 
         // Wait for all promises to be completed
         await flushPromises();
@@ -29,7 +30,7 @@ describe("DashboardPage - A11Y checks", () => {
 
     test("main title contains text", async () => {
         // Mount the component
-        const wrapper = mount(DashboardPage, {});
+        const wrapper = mount(DashboardPage, {global: {plugins: [i18n]}});
 
         // Wait for all promises to be completed
         await flushPromises();

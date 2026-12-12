@@ -70,7 +70,7 @@ function dropDownItemClicked(event: string) {
 			</template>
 		</WlkDropDown>
 		<div class="filter">
-			<input type="text" aria-label="Filter documents" placeholder="Filter documents..."/>
+			<input type="text" :aria-label="t('create_and_filter.filter_label')" :placeholder="t('create_and_filter.filter_placeholder')"/>
 		</div>
 	</div>
 

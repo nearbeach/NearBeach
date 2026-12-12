@@ -126,7 +126,7 @@ async function updateData() {
 				<RouterLink v-if="objectStore.destination === 'requirement_item'"
 					:to="`/requirement/${objectStore.parent_id}/`"
 				>
-					Back to requirement
+					{{ t('general_detail_component.back_to_requirement') }}
 				</RouterLink>
 			</p>
 		</WlkCardHeader>

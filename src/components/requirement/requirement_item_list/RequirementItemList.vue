@@ -100,19 +100,19 @@ function startSearchTimer() {
 
 <template>
 	<div class="requirement-items-list">
-		<h3>Requirement Items</h3>
+		<h3>{{ t('requirement_item_list.heading') }}</h3>
 		<div class="create-and-filter">
 			<WlkButton class="compact"
 					   type="link"
 			>
 				<RouterLink :to="`/requirement/${objectStore.id}/requirement_item/new/`">
-					Create Item
+					{{ t('requirement_item_list.create_item') }}
 				</RouterLink>
 			</WlkButton>
 			<div class="filter">
-				<input aria-label="Search Items"
+				<input :aria-label="t('requirement_item_list.search')"
 					   type="text"
-					   placeholder="Search Items"
+					   :placeholder="t('requirement_item_list.search')"
 					   v-model="searchModel"
 					   v-on:keydown="startSearchTimer"
 				/>
@@ -121,7 +121,7 @@ function startSearchTimer() {
 		<div v-if="requirementLinkList.length === 0"
 			 class="empty-list"
 		>
-			No Requirement Items found
+			{{ t('requirement_item_list.empty') }}
 		</div>
 		<div v-else
 			 class="list"
@@ -132,7 +132,7 @@ function startSearchTimer() {
 				class="link-object"
 			>
 				<RouterLink :to="`/requirement/${objectStore.id}/requirement_item/${item.id}/`">
-					<div><span>Item-{{item.id}}:</span> {{ item.status.status }}</div>
+					<div><span>{{ t('requirement_item_list.item_id', {id: item.id}) }}:</span> {{ item.status.status }}</div>
 					<h4>{{ item.title }}</h4>
 				</RouterLink>
 			</div>
@@ -144,14 +144,14 @@ function startSearchTimer() {
 					   v-bind:disabled="previousLink === null"
 					   v-on:click="loadData(previousLink)"
 			>
-				Previous
+				{{ t('requirement_item_list.previous') }}
 			</WlkButton>
 
 			<WlkButton class="outline info compact"
 			           v-bind:disabled="nextLink === null"
 					   v-on:click="loadData(nextLink)"
 			>
-				Next
+				{{ t('requirement_item_list.next') }}
 			</WlkButton>
 		</div>
 	</div>

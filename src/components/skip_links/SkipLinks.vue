@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue';
 import {useRoute} from 'vue-router';
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 const route = useRoute();
 const backToTop = ref();
@@ -49,7 +53,7 @@ function skipToMain() {
 			   class="skip-link"
 			   @click.prevent="skipToMain"
 			>
-				Skip to main content
+				{{ t('skip_links.skip_to_main') }}
 			</a>
 		</li>
 	</ul>

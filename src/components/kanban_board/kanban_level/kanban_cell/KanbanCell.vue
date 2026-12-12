@@ -9,6 +9,7 @@ import { useErrorStore } from '@/stores/error/error.ts';
 import { useI18n } from 'petite-vue-i18n';
 import { safeFetch } from '@/composables/safeFetch.ts';
 import { getCsrfToken } from '@/composables/getCsrfToken.ts';
+import { useKanbanCardStore } from '@/stores/kanban_card/kanban_card.ts';
 
 // Define props
 const props = defineProps({
@@ -27,6 +28,7 @@ const { t } = useI18n();
 
 // Define stores
 const errorStore = useErrorStore();
+const kanbanCardStore = useKanbanCardStore();
 const objectStore = useObjectStore();
 
 // Define computed
@@ -152,6 +154,7 @@ async function cardMoved(event: DragAndDropInterface) {
         :data-column="columnId"
         :data-level="levelId"
         :revert-dom="true"
+        :options="{ disabled: !kanbanCardStore.canDragCards }"
         @moved="cardMoved"
     >
         <KanbanCard
@@ -169,7 +172,7 @@ async function cardMoved(event: DragAndDropInterface) {
     max-width: calc(400px + 1.5rem);
     min-height: 80px;
     height: 100%;
-    margin: 0.125rem 0;
-    background-color: hotpink;
+    margin: 0.125rem 2px;
+    background-color: white;
 }
 </style>

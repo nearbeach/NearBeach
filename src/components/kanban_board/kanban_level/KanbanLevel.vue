@@ -59,7 +59,7 @@ const calculateWidth = computed<string>(() => {
 	const column_count : number = objectStore?.kanban_column?.length ?? 0;
 
 	// Return the calculation
-	return `width: calc(${column_count * 400}px + ${column_count * 1.5}rem);`;
+	return `width: calc(${column_count * 400}px + ${column_count * 1.5}rem + 0.5rem);`;
 });
 
 // On Mount

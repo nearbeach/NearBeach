@@ -3,6 +3,10 @@ import {DocumentList} from './document_list';
 import {FolderList} from "@/components/object_components/document/document_list_render/folder_list";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import {computed} from "vue";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define stores
 const documentationStore = useDocumentationStore();
@@ -19,7 +23,7 @@ const hasNoResults = computed(() => {
 			v-show="hasNoResults"
 			class="empty-folder"
 		>
-			No Items in folder
+			{{ t('document_list_render.empty_folder') }}
 		</div>
 		<FolderList/>
 		<DocumentList/>

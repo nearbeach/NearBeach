@@ -1,4 +1,4 @@
-from NearBeach.models import KanbanLevel, KanbanColumn
+from NearBeach.models import KanbanLevel, KanbanColumn, Project, Requirement, RequirementItem, Task
 from NearBeach.serializers.project_serializer import ProjectSerializer
 from NearBeach.serializers.requirement_item_serializer import RequirementItemSerializer
 from NearBeach.serializers.requirement_serializer import RequirementSerializer
@@ -55,6 +55,20 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
         method = self.context.get("method", None)
         if method == "POST":
             fields.pop("sort_number", None)
+
+        if method == "POST":
+            # Linking a card to an object takes the object's id
+            for field_name, model in {
+                "project": Project,
+                "task": Task,
+                "requirement": Requirement,
+                "requirement_item": RequirementItem,
+            }.items():
+                fields[field_name] = serializers.PrimaryKeyRelatedField(
+                    queryset=model.objects.filter(is_deleted=False),
+                    required=False,
+                    allow_null=True,
+                )
 
         if method in ("POST", "PATCH"):
             # Writes take ids; reads (GET and the response to a write) show the nested objects

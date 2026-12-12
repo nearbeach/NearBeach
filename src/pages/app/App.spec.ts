@@ -7,7 +7,6 @@ import {describe, test, expect, beforeEach} from "vitest";
 import {createRouter, createWebHistory} from "vue-router";
 import {App} from ".";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
-import {createI18n} from "petite-vue-i18n";
 import i18n from "@/i18n.ts";
 
 const router = createRouter({
@@ -16,8 +15,6 @@ const router = createRouter({
 });
 
 describe("App", () => {
-    const i18n = createI18n({});
-
     beforeEach(() => {
         setActivePinia(createPinia());
         const permissions = usePermissionStore();

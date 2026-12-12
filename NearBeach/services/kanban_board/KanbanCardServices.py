@@ -1,3 +1,5 @@
+from typing import Any, Dict
+
 from rest_framework import status
 
 from django.contrib.auth.models import User
@@ -18,20 +20,78 @@ from NearBeach.services.AuditService import AuditService
 from NearBeach.utils.api.check_group_list import check_group_list
 
 
+# The objects a card can be linked to. A requirement item has no group of its own - its requirement holds the access
+LINKABLE_OBJECTS = ("project", "task", "requirement", "requirement_item")
+ACCESS_OBJECT = {"requirement_item": "requirement"}
+
+
 class KanbanCardService(ObjectServiceAbstraction):
     """Service to help create, read, update, and delete kanban_card objects"""
 
+    @staticmethod
+    def _user_can_access(request: AuthenticatedRequest, object_type: str, linked_object: Any) -> bool:
+        """The user shares a group with the object (superusers always can)"""
+        if request.user.is_superuser:
+            return True
+
+        access_type = ACCESS_OBJECT.get(object_type, object_type)
+        access_object = getattr(linked_object, access_type) if access_type != object_type else linked_object
+
+        return ObjectAssignment.objects.filter(
+            is_deleted=False,
+            **{access_type: access_object},
+            group_id__in=UserGroup.objects.filter(
+                is_deleted=False,
+                username=request.user,
+            ).values("group_id"),
+        ).exists()
+
     def create(self, request: AuthenticatedRequest, parent_id: int) -> ServiceResponse:
-        """Method for creating a new kanban_card"""
+        """Method for creating a new kanban_card - optionally linked to a project, task, requirement or item"""
+        data: Dict[str, Any] = dict(request.data)
+
+        # A card links to one object at most
+        linked_types = [name for name in LINKABLE_OBJECTS if data.get(name) not in (None, "")]
+        if len(linked_types) > 1:
+            return "A card can only link to one object", status.HTTP_400_BAD_REQUEST
+
+        # A linked card borrows the object's title when it has none of its own
+        linked_object = None
+        if linked_types:
+            object_type = linked_types[0]
+            linked_object = self.object_dict[object_type].filter(pk=data[object_type], is_deleted=False).first()
+            if linked_object is None:
+                return "Object does not exist", status.HTTP_404_NOT_FOUND
+
+            if not self._user_can_access(request, object_type, linked_object):
+                return "User does not have access to the object they are linking to", status.HTTP_403_FORBIDDEN
+
+            if KanbanCard.objects.filter(
+                is_deleted=False,
+                kanban_board_id=parent_id,
+                **{object_type: linked_object},
+            ).exists():
+                return "Object is already on this kanban board", status.HTTP_400_BAD_REQUEST
+
+            data.setdefault("title", linked_object.title)
+
         serializer = KanbanCardSerializer(
             context={
                 "request": request,
                 "method": "POST",
             },
-            data=request.data,
+            data=data,
         )
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
+
+        # Copy across what the object knows
+        extra: Dict[str, Any] = {}
+        if linked_object is not None:
+            if "description" not in data:
+                extra["description"] = linked_object.description
+            if "priority" not in data and hasattr(linked_object, "priority"):
+                extra["priority"] = linked_object.priority
 
         # Get max sort order for card placement
         max_sort_number = KanbanCard.objects.filter(
@@ -50,6 +110,7 @@ class KanbanCardService(ObjectServiceAbstraction):
                 change_user=request.user,
                 creation_user=request.user,
                 sort_number=max_sort_number,
+                **extra,
             )
             AuditService.record_create(request, self.destination, created_kanban_card)
 

@@ -114,7 +114,7 @@ async function removeOrganisation() {
 		<p class="organisation-title"
 		   v-if="objectStore?.organisation !== null"
 		>
-			Organisation
+			{{ t('stakeholder_organisation.heading') }}
 		</p>
 		<div
 			class="organisation-name"
@@ -127,13 +127,13 @@ async function removeOrganisation() {
 				v-on:click="removeOrganisation()"
 				v-if="permissionStore.currentObjectPermissions.currentObject > 1"
 				type="button"
-				aria-label="Remove User"
+				:aria-label="t('stakeholder_organisation.remove_organisation')"
 			/>
 		</div>
 		<div v-else>
 			<AddObject
 				v-if="permissionStore.currentObjectPermissions.currentObject > 1"
-				label="Organisation"
+				:label="t('stakeholder_organisation.organisation_label')"
 				optionsLabel="name"
 				optionsValue="id"
 				:options="objectMetaDataStore.potential_organisations"

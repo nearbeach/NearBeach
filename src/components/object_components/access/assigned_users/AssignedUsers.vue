@@ -164,7 +164,7 @@ async function removeUser(user_id: number) {
 
 <template>
 	<div class="user-access">
-		<h3>Assigned Users</h3>
+		<h3>{{ t('assigned_users.heading') }}</h3>
 		<div
 			v-if="objectStore.user_list.length > 0"
 			class="user-access-list"
@@ -180,7 +180,7 @@ async function removeUser(user_id: number) {
 					v-if="permissionStore.currentObjectPermissions.currentObject > 1"
 					v-on:click="removeUser(user.id)"
 					type="button"
-					aria-label="Remove User"
+					:aria-label="t('assigned_users.remove_user')"
 				/>
 			</div>
 		</div>
@@ -189,7 +189,7 @@ async function removeUser(user_id: number) {
 
 		<AddObject
 			v-if="canAddUser"
-			label="Users"
+			:label="t('assigned_users.users_label')"
 			optionsLabel="full_name"
 			optionsValue="id"
 			:options="objectStore.availableUsersToAdd"

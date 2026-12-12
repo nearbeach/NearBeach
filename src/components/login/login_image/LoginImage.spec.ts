@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { page } from "vitest/browser";
 import {LoginImage} from ".";
+import i18n from "@/i18n.ts";
 import { createPinia, setActivePinia } from "pinia";
 import { nextTick } from "vue";
 
@@ -13,6 +14,7 @@ async function mountAtWidth(width: number) {
 
   const wrapper = mount(LoginImage, {
     attachTo: document.body,
+    global: {plugins: [i18n]},
   });
 
   // Flush all promises

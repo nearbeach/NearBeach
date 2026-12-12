@@ -136,7 +136,7 @@ async function removeGroup(group_id: number) {
 
 <template>
 	<div class="group-access">
-		<h3>Group Access</h3>
+		<h3>{{ t('group_access.heading') }}</h3>
 		<div
 			v-if="objectStore.group_list.length > 0"
 			class="group-access-list"
@@ -151,7 +151,7 @@ async function removeGroup(group_id: number) {
 					v-if="canRemoveGroup"
 					v-on:click="removeGroup(group.id)"
 					type="button"
-					aria-label="Remove group"
+					:aria-label="t('group_access.remove_group')"
 				/>
 			</div>
 		</div>
@@ -160,7 +160,7 @@ async function removeGroup(group_id: number) {
 
 		<AddObject
 			v-if="canAddGroup"
-			label="Group"
+			:label="t('group_access.group_label')"
 			optionsLabel="name"
 			optionsValue="id"
 			:options="objectMetaDataStore.availableGroupsToAdd"

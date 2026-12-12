@@ -10,7 +10,13 @@ import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanC
 import {useErrorStore} from "@/stores/error/error.ts";
 import {useKanbanCardStore} from "@/stores/kanban_card/kanban_card.ts";
 import NewKanbanCard from "@/components/kanban_board/new_kanban_card/NewKanbanCard.vue";
+import NewKanbanObjectLink from "@/components/kanban_board/new_kanban_object_link/NewKanbanObjectLink.vue";
 import EditKanbanCard from "@/components/kanban_board/edit_kanban_card/EditKanbanCard.vue";
+import {usePermissionStore} from "@/stores/permissions/permission.ts";
+import {useI18n} from "petite-vue-i18n";
+
+// Define i18n
+const {t} = useI18n();
 
 // Define router
 const router = useRouter();
@@ -19,10 +25,12 @@ const router = useRouter();
 const errorStore = useErrorStore();
 const kanbanCardStore = useKanbanCardStore();
 const objectStore = useObjectStore();
+const permissionStore = usePermissionStore();
 
 // Define refs
 const dropdownModel = ref(false);
 const showNewKanbanCardModal = ref(false);
+const showNewObjectLinkModal = ref(false);
 
 // Define functions
 async function editBoard() {
@@ -38,6 +46,19 @@ function calculateColumnCount(column_id: number): number {
     return objectStore.kanban_card.filter((row: KanbanCardInterface) => {
         return row.kanban_column.id === column_id;
     }).length;
+}
+
+function toggleDragging() {
+	kanbanCardStore.canDragCards = !kanbanCardStore.canDragCards;
+	dropdownModel.value = false;
+}
+
+function newObjectLink() {
+	// Close the menu
+	dropdownModel.value = false;
+
+	// Bring up modal
+	showNewObjectLinkModal.value = true;
 }
 
 function newCard() {
@@ -85,12 +106,16 @@ onMounted(async () => {
 			class="kanban-menu"
 			v-model="dropdownModel"
 		>
-			<template #button>Kanban Menu</template>
+			<template #button>{{ t('kanban_board_page.menu') }}</template>
 			<template #drop-down-items>
-				<WlkDropDownItem @click="newCard">Add New Card</WlkDropDownItem>
-				<WlkDropDownItem>Add New Object Link</WlkDropDownItem>
+				<WlkDropDownItem @click="newCard">{{ t('kanban_board_page.add_card') }}</WlkDropDownItem>
+				<WlkDropDownItem @click="newObjectLink">{{ t('kanban_board_page.add_object_link') }}</WlkDropDownItem>
+				<WlkDropDownItem
+					v-if="permissionStore.currentObjectPermissions.currentObject > 1"
+					@click="toggleDragging"
+				>{{ kanbanCardStore.canDragCards ? t('kanban_board_page.lock_cards') : t('kanban_board_page.unlock_cards') }}</WlkDropDownItem>
 				<WlkDropDownSeparator />
-				<WlkDropDownItem @click="editBoard">Edit Kanban Board</WlkDropDownItem>
+				<WlkDropDownItem @click="editBoard">{{ t('kanban_board_page.edit_board') }}</WlkDropDownItem>
 			</template>
 		</WlkDropDown>
 		<div class="kanban-board">
@@ -118,6 +143,9 @@ onMounted(async () => {
 		<NewKanbanCard
 			v-model="showNewKanbanCardModal"
 		/>
+		<NewKanbanObjectLink
+			v-model="showNewObjectLinkModal"
+		/>
 		<EditKanbanCard
 			v-model="kanbanCardStore.showEditModal"
 		/>
@@ -126,7 +154,15 @@ onMounted(async () => {
 
 <style scoped>
 .kanban-board-page {
-	margin: 1px;
+	margin: 0.125rem;
+
+    @media (--small-screen) {
+        margin: 0.25rem;
+    }
+
+    @media (--medium-screen) {
+        margin: 1rem;
+    }
 
 	> h1 {
 		white-space: nowrap;
@@ -139,13 +175,19 @@ onMounted(async () => {
 	}
 
 	> .kanban-board {
-		width: 100vw;
-		height: calc(100dvh - 146px);
+		width: calc(100vw - 0.25rem);
+		height: calc(100dvh - 146px - 0.25rem);
 		overflow: scroll;
 
 		@media (--small-screen) {
-			height: calc(100dvh - 168px);
+		    width: calc(100vw - 0.5rem);
+			height: calc(100dvh - 168px - 0.5rem);
 		}
+
+        @media (--medium-screen) {
+            width: calc(100vw - 2rem);
+            height: calc(100dvh - 168px - 2rem);
+        }
 
 		> .header-row {
 			display: flex;

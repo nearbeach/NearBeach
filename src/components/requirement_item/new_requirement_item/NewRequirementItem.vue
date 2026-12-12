@@ -17,6 +17,7 @@ import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import router from "@/router/router.ts";
 import {failedValidation} from "@/composables/failedValidation.ts";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
+import {safeFetch} from "@/composables/safeFetch.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 
@@ -70,7 +71,7 @@ async function createObject(): Promise<void> {
 		type: typeModel.value,
 	}
 
-	const response = await fetch(
+	const response = await safeFetch(
 		`/api/v1/requirement/${props.parentId}/requirement_item/`,
 		{
 			method: "POST",
@@ -93,10 +94,10 @@ async function createObject(): Promise<void> {
 		}
 		case 400: {
 			// Do not navigate away from the page - as user can edit results
-			const data: {website: string[]} = await response.json();
+			const data: Record<string, string[]> = await response.json();
 
 			// Set error modal
-			errorStore.setError(data.website.join(" || "));
+			errorStore.setError(Object.values(data).flat().join(" || "));
 			errorStore.showErrorModal = true;
 			break;
 		}
@@ -105,7 +106,7 @@ async function createObject(): Promise<void> {
 			break;
 		}
 		default:
-			errorStore.setError(response);
+			errorStore.setError(response.statusText);
 			await router.push({name: "server-error"});
 	}
 }
@@ -123,9 +124,9 @@ function updateValidation(field: string, value: boolean): void {
 // Define on mounted
 onMounted(async () => {
 	// If user does not have permission, take them to the no permission page
-	const permission = permissionStore.maximumPermissions[
-		route.meta.destination as keyof typeof permissionStore.maximumPermissions
-		] ?? 0;
+	// Requirement items use the requirement permission level
+	const permission = permissionStore.maximumPermissions.requirement;
+
 	if (permission <= 1) {
 		// No permission
 		await router.push({name: "forbidden"});
