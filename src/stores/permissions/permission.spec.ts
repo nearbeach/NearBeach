@@ -510,3 +510,41 @@ describe("Permission store - state getters", () => {
         expect(permissionStore.getPermissionData).toEqual(permissionStore.permissionData);
     });
 });
+
+describe("Permission store - hasAdministrationLevel getter", () => {
+    beforeEach(() => {
+        setActivePinia(createPinia());
+    });
+
+    function storeWith(create_group: number, assign: number) {
+        const permissionStore = usePermissionStore();
+        permissionStore.maximumPermissions.administration_create_group = create_group;
+        permissionStore.maximumPermissions.administration_assign_user_to_group = assign;
+        return permissionStore;
+    }
+
+    test("a user with no administration levels has none", () => {
+        const permissionStore = usePermissionStore();
+
+        expect(permissionStore.hasAdministrationLevel(["administration_create_group"], 1)).toBe(false);
+    });
+
+    test("one field reaching the level is enough", () => {
+        const permissionStore = storeWith(0, 2);
+
+        expect(permissionStore.hasAdministrationLevel(["administration_create_group", "administration_assign_user_to_group"], 2)).toBe(true);
+    });
+
+    test("the level has to be reached, not just held", () => {
+        const permissionStore = storeWith(2, 0);
+
+        expect(permissionStore.hasAdministrationLevel(["administration_create_group"], 3)).toBe(false);
+        expect(permissionStore.hasAdministrationLevel(["administration_create_group"], 2)).toBe(true);
+    });
+
+    test("a field the store does not know counts as none", () => {
+        const permissionStore = storeWith(4, 4);
+
+        expect(permissionStore.hasAdministrationLevel(["not_a_field"], 1)).toBe(false);
+    });
+});

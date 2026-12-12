@@ -80,6 +80,22 @@ class AuditPersistenceTests(TestCase):
             {"status": status.pk}, {"status": None}, Project()),
             {"status": {"old": "Ready", "new": None}})
 
+    def test_a_change_to_status_is_a_status_change_unless_status_is_a_name(self):
+        """An object's `status` is its state; on a status itself it is the status's own name"""
+        user = User.objects.create_user(username="actor")
+        request = SimpleNamespace(user=user, META={})
+        row = ListOfProjectStatus.objects.create(status="Ready")
+
+        before = AuditService.snapshot(row)
+        row.status = "Renamed"
+        as_a_state = AuditService.record_update(request, "project", before, row)
+        as_a_name = AuditService.record_update(request, "project_status", before, row, status_is_a_name=True)
+
+        self.assertIsNotNone(as_a_state)
+        self.assertIsNotNone(as_a_name)
+        self.assertEqual(as_a_state.action, AuditAction.STATUS_CHANGE)
+        self.assertEqual(as_a_name.action, AuditAction.UPDATE)
+
     def test_noop_update_does_not_write_even_when_bookkeeping_changes(self):
         project = Project(title="Unchanged", status_id=1)
         before = AuditService.snapshot(project)

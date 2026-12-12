@@ -170,6 +170,15 @@ export const usePermissionStore = defineStore('permissions', {
         getUserGroups: state => {
             return state.userGroups;
         },
+        // True when any of the administration fields reaches the level (the user store says if they are a superuser)
+        hasAdministrationLevel: (state) => {
+            return (fields: string[], minimumLevel: number): boolean => {
+                return fields.some((field) => {
+                    const level = state.maximumPermissions[field as keyof MaximumPermissionInterface] ?? 0;
+                    return level >= minimumLevel;
+                });
+            }
+        },
         hasPermission: (state) => {
             return (object: string) => {
                 if (object as keyof MaximumPermissionInterface && object in state.maximumPermissions) {

@@ -2,11 +2,16 @@ from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 from NearBeach.views.api_v1 import (
+    administration_api_view,
     coffee_api_view,
     customer_api_view,
+    diagnostic_api_view,
+    gdpr_admin_api_view,
     kanban_board_api_view,
     kanban_card_api_view,
     kanban_property_api_view,
+    object_status_admin_api_view,
+    notification_api_view,
     organisation_api_view,
     project_api_view,
     public_link_api_view,
@@ -21,12 +26,20 @@ from NearBeach.views.api_v1.search import (
 
 # Create the router for our view sets
 router = SimpleRouter()
+router.register(r'administration/diagnostic', diagnostic_api_view.DiagnosticViewSet, basename='administration_diagnostic')
+router.register(r'administration/gdpr', gdpr_admin_api_view.GdprAdminViewSet, basename='administration_gdpr')
+router.register(r'administration/group', administration_api_view.GroupAdminViewSet, basename='administration_group')
+router.register(r'administration/object_status/(?P<destination>project|requirement_item|requirement|task)', object_status_admin_api_view.ObjectStatusAdminViewSet, basename='administration_object_status')
+router.register(r'administration/permission_set', administration_api_view.PermissionSetAdminViewSet, basename='administration_permission_set')
+router.register(r'administration/user_group', administration_api_view.UserGroupAdminViewSet, basename='administration_user_group')
+router.register(r'administration/user', administration_api_view.UserAdminViewSet, basename='administration_user')
 router.register(r'coffee', coffee_api_view.CoffeeViewSet, basename='coffee')
 router.register(r'data/potential_object_links', potential_object_links.PotentialObjectLinksViewSet, basename='potential_object_links')
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_column', kanban_property_api_view.KanbanColumnViewSet, basename='kanban_column')
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_level', kanban_property_api_view.KanbanLevelViewSet, basename='kanban_level')
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_card', kanban_card_api_view.KanbanCardViewSet, basename='kanban_card')
 router.register(r'kanban_board', kanban_board_api_view.KanbanBoardViewSet, basename="kanban_board")
+router.register(r'notification', notification_api_view.NotificationViewSet, basename='notification')
 router.register(r'organisation/(?P<organisation_id>\d+)/customer', customer_api_view.CustomerViewSet, basename='customer')
 router.register(r'organisation', organisation_api_view.OrganisationViewSet, basename='organisation')
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')
