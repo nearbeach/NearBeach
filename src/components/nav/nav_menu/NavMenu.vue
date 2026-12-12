@@ -3,6 +3,7 @@ import NavMenuItem from '@/components/nav/nav_menu/nav_menu_item/NavMenuItem.vue
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {
 	Building,
+	CalendarClock,
 	LayoutDashboard,
 	SquareKanban,
 	ClipboardList,
@@ -99,6 +100,17 @@ function canUserCreate(object: string) {
 		:title="t('nav_menu.task_title')"
 	>
 		<component :is="ListTodo" :size="14"/>
+	</NavMenuItem>
+
+	<NavMenuItem
+		v-if="permissionStore.maximumPermissions.scheduled_object > 0"
+		destination="scheduled_object"
+		route-address="/scheduled_object"
+		:route-address-new="canUserCreate('scheduled_object')"
+		:override-aria-label="t('nav_menu.scheduled_object_aria_label')"
+		:title="t('nav_menu.scheduled_object_title')"
+	>
+		<component :is="CalendarClock" :size="14"/>
 	</NavMenuItem>
 
 	<NavMenuItem

@@ -37,6 +37,8 @@ const RequirementItemPage = () => import("../components/requirement_item/require
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
 const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
+const NewScheduledObject = () => import("@/components/scheduled_object/new_scheduled_object/NewScheduledObject.vue");
+const ScheduledObjectPage = () => import("@/components/scheduled_object/scheduled_object_page/ScheduledObjectPage.vue");
 const NewRequirementItem = () => import("@/components/requirement_item/new_requirement_item/NewRequirementItem.vue");
 
 // Define functions
@@ -307,6 +309,32 @@ const routes = [
                 name: "Task",
                 title: (router: RouteLocationNormalized) => `Task ${router.params.id}`,
             },
+		],
+	},
+	{
+		path: "/scheduled_object",
+		meta: {
+			destination: "scheduled_object",
+		},
+		children: [
+			{
+				path: "",
+				component: SearchPage,
+				name: "SearchScheduledObject",
+				meta: {title: "Search Scheduled Objects"},
+			},
+			{
+				path: "new",
+				component: NewScheduledObject,
+				name: "NewScheduledObject",
+				meta: {title: "New Scheduled Object"},
+			},
+			{
+				path: ":id",
+				component: ScheduledObjectPage,
+				name: "ScheduledObject",
+				meta: {title: (route: RouteLocationNormalized) => `Scheduled Object ${route.params.id}`},
+			},
 		],
 	},
 	{
