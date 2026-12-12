@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, onBeforeUnmount, useTemplateRef, type PropType} from 'vue'
+import {onMounted, onBeforeUnmount, useTemplateRef, watch, type PropType} from 'vue'
 import Sortable from 'sortablejs';
 import type {DragAndDropInterface} from "@/utils/interfaces/drag_and_drop/DragAndDropInterface.ts";
 import type {SourceInterface} from "@/utils/interfaces/drag_and_drop/SourceInterface.ts";
@@ -24,6 +24,9 @@ let sortable: Sortable | null = null
 
 // Define template refs
 const sortZone = useTemplateRef<HTMLElement>('sort-zone')
+
+// Let the parent lock and unlock dragging after the zone was created
+watch(() => props.options.disabled, (value) => sortable?.option("disabled", value ?? false));
 
 // Define on mount
 onMounted(() => {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
+import {useRouter} from "vue-router";
 import {loadObjectData} from "@/composables/loadObjectData.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
@@ -11,6 +12,9 @@ import {useKanbanCardStore} from "@/stores/kanban_card/kanban_card.ts";
 import NewKanbanCard from "@/components/kanban_board/new_kanban_card/NewKanbanCard.vue";
 import EditKanbanCard from "@/components/kanban_board/edit_kanban_card/EditKanbanCard.vue";
 
+// Define router
+const router = useRouter();
+
 // Define stores
 const errorStore = useErrorStore();
 const kanbanCardStore = useKanbanCardStore();
@@ -21,6 +25,11 @@ const dropdownModel = ref(false);
 const showNewKanbanCardModal = ref(false);
 
 // Define functions
+async function editBoard() {
+	dropdownModel.value = false;
+	await router.push({name: "EditKanbanBoard", params: {id: objectStore.id}});
+}
+
 function calculateColumnCount(column_id: number): number {
     if (objectStore.kanban_card === undefined || objectStore.kanban_card === null) {
         return 0;
@@ -81,7 +90,7 @@ onMounted(async () => {
 				<WlkDropDownItem @click="newCard">Add New Card</WlkDropDownItem>
 				<WlkDropDownItem>Add New Object Link</WlkDropDownItem>
 				<WlkDropDownSeparator />
-				<WlkDropDownItem>Edit Kanban Board</WlkDropDownItem>
+				<WlkDropDownItem @click="editBoard">Edit Kanban Board</WlkDropDownItem>
 			</template>
 		</WlkDropDown>
 		<div class="kanban-board">
