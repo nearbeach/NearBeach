@@ -110,6 +110,9 @@ ViewSet (views/api_v1/*_api_view.py)
 Rate limits for auth endpoints: `utils/throttle/` (`THROTTLE_AUTH_*` env vars). Tests disable them.
 Account lockout: `django-axes` locks a username + IP pair after `AXES_FAILURE_LIMIT` (default 5) failed password logins for `AXES_COOLOFF_MINUTES` (default 15). The login view passes `request._request` to `authenticate()`; `utils/axes_lockout.py` turns the lockout into `429 {"status": "locked_out"}`. Axes is disabled under `manage.py test` (tests that need it use `@override_settings(AXES_ENABLED=True)`). SSO/OIDC logins don't go through the password backend and aren't counted. Failed 2FA codes aren't counted either.
 
+### My Profile (`/api/v1/profile/`)
+Signed-in-user-only endpoints (`views/api_v1/profile/profile_api_view.py`, session auth + CSRF only, hidden from the OpenAPI schema, routed in `urls/api_internal.py`). Services live in `services/profile/` and always act on `request.user`, never an id from the URL or body: `ProfileService` (names, theme, picture, password), `TwoFactorService` (TOTP, email, static recovery codes via `django_otp`; the QR code is rendered server-side as an SVG data URI), `OAuthApplicationService` (a user's own `oauth2_provider` applications; the secret is shown once). The email address is read-only. Theme is a `UserSetting` (`THEME`, `{"theme": "light"|"dark"}`), returned by `initial_data` and applied as the `.dark` class by `composables/useTheme.ts`. Password changes, code checks and secret generation use `ProfileSensitiveThrottle` (per user; `AuthMinuteThrottle` only covers anonymous requests). Every write is audit-logged against `object_type="user"` (or `oauth_application`). Frontend: `components/profile/` (page + one folder per section), reached from the nav and the header picture.
+
 ## 4. Frontend (`src/`)
 
 - `main.ts` (app) and `login.ts` (login app); `pages/app/App.vue`, `pages/login_app`.
@@ -168,5 +171,4 @@ Short form only; the full justifications and style guide live in the manual (`do
 - `pyproject.toml` still says Django>=3.1 (used mainly for mypy config).
 - `views/__pycache__` holds `.pyc` for deleted function views; ignore them.
 - No Celery; `services/AsyncEmailService.py` is the only async piece.
-- User theme/colour setting has no frontend rebuild yet.
 - Root `tests/` is empty; backend tests live in `NearBeach/tests/`.
