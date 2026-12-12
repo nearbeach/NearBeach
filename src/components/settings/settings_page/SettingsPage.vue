@@ -56,6 +56,13 @@ const areas = computed(() => [
 		isVisible: userStore.is_superuser,
 	},
 	{
+		key: "gdpr",
+		to: "/settings/gdpr/",
+		title: t("settings_page.gdpr_title"),
+		description: t("settings_page.gdpr_description"),
+		isVisible: userStore.is_superuser,
+	},
+	{
 		key: "diagnostic",
 		to: "/settings/diagnostic/",
 		title: t("settings_page.diagnostic_title"),

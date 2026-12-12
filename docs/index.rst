@@ -76,6 +76,7 @@ Welcome to NearBeach. We are a small community of developers trying to make tool
     Manage Notifications </003-administration-tasks/manage-notifications>
     Diagnostic Information </003-administration-tasks/diagnostic-information>
     Object Statuses </003-administration-tasks/object-statuses>
+    GDPR Wizard </003-administration-tasks/gdpr-wizard>
     System Variables </003-administration-tasks/system-variables>
     Single Sign-On </003-administration-tasks/single-sign-on>
     OAuth2 for the API </003-administration-tasks/oauth2-api>

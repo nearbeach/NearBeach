@@ -148,6 +148,18 @@ describe("router", () => {
     expect(router.currentRoute.value.name).toBe("SearchNotification");
   });
 
+  test("a superuser can open the GDPR wizard, anyone else is forbidden", async () => {
+    mockInitialData(true, 200, { is_superuser: true });
+    await router.push("/settings/gdpr");
+    expect(router.currentRoute.value.name).toBe("GdprWizard");
+
+    setActivePinia(createPinia());
+    await router.push({ name: "not-found" });
+    mockInitialData(true, 200, { is_superuser: false });
+    await router.push("/settings/gdpr");
+    expect(router.currentRoute.value.name).toBe("forbidden");
+  });
+
   test("a superuser can open the object status pages, anyone else is forbidden", async () => {
     mockInitialData(true, 200, { is_superuser: true });
     await router.push("/settings/object_status");

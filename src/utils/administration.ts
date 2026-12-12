@@ -62,3 +62,6 @@ export const OBJECT_STATUS_DESTINATIONS = {
 } as const;
 
 export const HIGHER_ORDER_STATUSES = ["Backlog", "Normal", "Blocked", "Closed"] as const;
+
+export const GDPR_TYPES = ["customer", "organisation", "user"] as const;
+export const GDPR_OBJECT_KINDS = ["project", "requirement", "requirement_item", "task"] as const;

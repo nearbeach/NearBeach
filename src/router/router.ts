@@ -31,6 +31,8 @@ const SearchNotificationPage = () =>
 	import("@/components/notification/search_notification/SearchNotificationPage.vue");
 const SettingsPage = () =>
 	import("@/components/settings/settings_page/SettingsPage.vue");
+const GdprWizardPage = () =>
+	import("@/components/administration/gdpr/gdpr_wizard_page/GdprWizardPage.vue");
 const ObjectStatusListPage = () =>
 	import("@/components/administration/object_status/object_status_list/ObjectStatusListPage.vue");
 const ObjectStatusPage = () =>
@@ -338,6 +340,12 @@ const routes = [
 						meta: {title: (route: RouteLocationNormalized) => `User ${route.params.id}`},
 					},
 				],
+			},
+			{
+				path: "gdpr",
+				component: GdprWizardPage,
+				name: "GdprWizard",
+				meta: {title: "GDPR Wizard", requiresSuperuser: true},
 			},
 			{
 				path: "object_status",

@@ -33,6 +33,7 @@ describe("SettingsPage", () => {
       "/settings/permission_set/",
       "/settings/notification/",
       "/settings/object_status/",
+      "/settings/gdpr/",
       "/settings/diagnostic/",
     ]);
   });
