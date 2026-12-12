@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from serializers.user_setting.level_setting_serializer import LevelSettingSerializer
+from NearBeach.serializers.user_setting.level_setting_serializer import LevelSettingSerializer
 
 
 class SettingDataSerializer(serializers.Serializer):

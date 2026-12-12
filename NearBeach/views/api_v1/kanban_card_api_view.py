@@ -16,9 +16,9 @@ class KanbanCardViewSet(viewsets.ViewSet):
 
     @staticmethod
     @destination_permission(min_permission_level=3)
-    def create(request, *args, **kwargs) -> Response:
+    def create(request, kanban_board_id, *args, **kwargs) -> Response:
         kanban_card_service = KanbanCardService(destination="kanban_card", location_id=0)
-        data, http_status = kanban_card_service.create(request)
+        data, http_status = kanban_card_service.create(request, kanban_board_id)
 
         return Response(
             data=data,

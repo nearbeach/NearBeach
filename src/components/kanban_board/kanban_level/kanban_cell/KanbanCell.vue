@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import KanbanCard from "@/components/kanban_board/kanban_level/kanban_cell/kanban_card/KanbanCard.vue";
-import {computed, onMounted, ref} from "vue";
+import {computed} from "vue";
 import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
@@ -27,7 +27,7 @@ const objectStore = useObjectStore();
 const getCellCards = computed<KanbanCardInterface[]>(() => {
 	return objectStore.kanban_card.filter((row) => {
 		return row.kanban_column.id === props.columnId && row.kanban_level.id === props.levelId;
-	});
+	}).sort((a, b) => a.sort_number - b.sort_number);
 });
 
 // Define functions
@@ -66,6 +66,7 @@ function cardMoved(event: DragAndDropInterface) {
 		:id="`kanban_cell_${levelId}_${columnId}`"
 		:data-column="columnId"
 		:data-level="levelId"
+		:revert-dom="true"
 		@moved="cardMoved"
 	>
 		<KanbanCard v-for="(card, index) in getCellCards"
@@ -81,7 +82,9 @@ function cardMoved(event: DragAndDropInterface) {
 	min-width: calc(400px + 1.5rem);
 	max-width: calc(400px + 1.5rem);
 	min-height: 80px;
+	height: 100%;
 	margin: 0.125rem 0;
+	background-color: hotpink;
 }
 
 </style>

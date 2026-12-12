@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from NearBeach.models.user import SettingType, UserSetting
-from serializers.user_setting.setting_data_serializer import SettingDataSerializer
+from NearBeach.serializers.user_setting.setting_data_serializer import SettingDataSerializer
 
 
 class UserSettingSerializer(serializers.ModelSerializer):

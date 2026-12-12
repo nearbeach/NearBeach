@@ -50,9 +50,12 @@ function newCard() {
 
 	// Apply the defaults
 	kanbanCardStore.$patch({
-		kanban_column: kanban_column,
-		kanban_level: kanban_level,
+		kanban_column: kanban_column.id,
+		kanban_level: kanban_level.id,
 	});
+
+	// Close the menu
+	dropdownModel.value = false;
 
 	// Bring up modal
 	showNewKanbanCardModal.value = true;
@@ -104,8 +107,12 @@ onMounted(async () => {
     </div>
 
 	<teleport to="body">
-		<NewKanbanCard :showModal="showNewKanbanCardModal" />
-		<EditKanbanCard :show-modal="showEditKanbanCardModal" />
+		<NewKanbanCard
+			v-model="showNewKanbanCardModal"
+		/>
+		<EditKanbanCard
+			v-model="showEditKanbanCardModal"
+		/>
 	</teleport>
 </template>
 

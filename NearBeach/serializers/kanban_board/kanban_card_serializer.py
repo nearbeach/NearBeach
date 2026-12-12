@@ -1,3 +1,4 @@
+from NearBeach.models import KanbanLevel, KanbanColumn
 from NearBeach.serializers.project_serializer import ProjectSerializer
 from NearBeach.serializers.requirement_item_serializer import RequirementItemSerializer
 from NearBeach.serializers.requirement_serializer import RequirementSerializer
@@ -15,8 +16,12 @@ from NearBeach.utils.enums.object_enums import ObjectPriority
 class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer, BaseObjectSerializer):
     """Class containing serializer base for all objects"""
 
-    kanban_column = KanbanColumnSerializer()
-    kanban_level = KanbanLevelSerializer()
+    kanban_column = KanbanColumnSerializer(
+        many=False,
+    )
+    kanban_level = KanbanLevelSerializer(
+        many=False,
+    )
     priority = EnumField(
         enum=ObjectPriority,
         required=False,
@@ -46,6 +51,21 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
 
     def get_fields(self):
         fields = super().get_fields()
+
+        if self.context.get("method", None) == "POST":
+            fields.pop("sort_number", None)
+
+            fields["kanban_column"] = serializers.PrimaryKeyRelatedField(
+                queryset=KanbanColumn.objects.filter(
+                    is_deleted=False,
+                )
+            )
+
+            fields["kanban_level"] = serializers.PrimaryKeyRelatedField(
+                queryset=KanbanLevel.objects.filter(
+                    is_deleted=False,
+                ),
+            )
 
         return fields
 

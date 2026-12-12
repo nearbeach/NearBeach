@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onMounted, onBeforeUnmount, useTemplateRef} from 'vue'
+import {onMounted, onBeforeUnmount, useTemplateRef, type PropType} from 'vue'
 import Sortable from 'sortablejs';
 import type {DragAndDropInterface} from "@/utils/interfaces/drag_and_drop/DragAndDropInterface.ts";
 import type {SourceInterface} from "@/utils/interfaces/drag_and_drop/SourceInterface.ts";
@@ -7,8 +7,12 @@ import type {SourceInterface} from "@/utils/interfaces/drag_and_drop/SourceInter
 // Define props
 const props = defineProps({
 	options: {
-		type: Object,
+		type: Object as PropType<Sortable.Options>,
 		default: () => ({})
+	},
+	group: {
+		type: String,
+		default: 'kanban'
 	},
 });
 
@@ -23,29 +27,36 @@ const sortZone = useTemplateRef<HTMLElement>('sort-zone')
 
 // Define on mount
 onMounted(() => {
-	// Type checks
-	if (typeof sortZone.value === null || sortZone.value === undefined) {
-		// Nothing to do
+	if (!sortZone.value) {
 		return;
 	}
 
-	sortable = Sortable.create(<HTMLElement>sortZone.value, {
+	sortable = Sortable.create(sortZone.value, {
+		group: props.group,
 		animation: 150,
 		draggable: '[data-id]', // ignore non-card children
+		emptyInsertThreshold: 24, // makes empty columns easier to drop into
 		...props.options,
-		onEnd({item, from, to, oldIndex, newIndex}) {
-			// Calculate some variables
+		onEnd({item, from, to, oldIndex, newIndex, oldDraggableIndex, newDraggableIndex}) {
+			// Dropped back in the same place, nothing to do
+			if (from === to && oldIndex === newIndex) {
+				return;
+			}
+
+			// Remove the element in the to
+			to.removeChild(item);
+
 			const same_cell: boolean = from.dataset.column === to.dataset.column && from.dataset.level === to.dataset.level;
 
 			const source: SourceInterface = {
 				column_id: parseInt(from.dataset.column ?? "0"),
-				index: oldIndex ?? 0,
+				index: oldDraggableIndex ?? oldIndex ?? 0,
 				level_id: parseInt(from.dataset.level ?? "0"),
 			}
 
 			const destination: SourceInterface = {
 				column_id: parseInt(to.dataset.column ?? "0"),
-				index: newIndex ?? 0,
+				index: newDraggableIndex ?? newIndex ?? 0,
 				level_id: parseInt(to.dataset.level ?? "0"),
 			}
 
@@ -67,11 +78,13 @@ onBeforeUnmount(() => sortable?.destroy());
 </script>
 
 <template>
-	<div ref="sort-zone">
+	<div ref="sort-zone" class="sort-zone">
 		<slot/>
 	</div>
 </template>
 
 <style scoped>
-
+:where(.sort-zone) {
+	min-height: 3rem;
+}
 </style>

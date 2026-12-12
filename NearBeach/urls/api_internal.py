@@ -9,7 +9,7 @@ from NearBeach.views.api_v1.user import (
     user_initial_data_api_view,
 )
 from NearBeach.views.api_v1.page_not_found_api_view import PageNotFoundView
-from views.api_v1.user import user_setting_api_view
+from NearBeach.views.api_v1.user import user_setting_api_view
 
 urlpatterns = [
     path('authentication/', authentication_api_view.AuthenticationView.as_view(), name='authentication'),

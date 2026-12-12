@@ -2,7 +2,7 @@ from rest_framework import status
 
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import Exists, OuterRef, QuerySet, Q, F
+from django.db.models import Exists, OuterRef, QuerySet, Q, F, Max
 from django.utils import timezone
 
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
@@ -21,7 +21,7 @@ from NearBeach.utils.api.check_group_list import check_group_list
 class KanbanCardService(ObjectServiceAbstraction):
     """Service to help create, read, update, and delete kanban_card objects"""
 
-    def create(self, request: AuthenticatedRequest) -> ServiceResponse:
+    def create(self, request: AuthenticatedRequest, parent_id: int) -> ServiceResponse:
         """Method for creating a new kanban_card"""
         serializer = KanbanCardSerializer(
             context={
@@ -33,15 +33,23 @@ class KanbanCardService(ObjectServiceAbstraction):
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
 
-        # Check that there are groups
-        group_list = serializer.validated_data.get("group_list", [])
-        if not check_group_list(request.user, group_list):
-            return "No Access to groups provided", status.HTTP_400_BAD_REQUEST
+        # Get max sort order for card placement
+        max_sort_number = KanbanCard.objects.filter(
+            kanban_board_id=parent_id,
+            is_deleted=False,
+        ).aggregate(max_sort_number=Max("sort_number"))["max_sort_number"]
+        if max_sort_number is None:
+            max_sort_number = 0
+        else:
+            max_sort_number += 1
 
         # Create the kanban_card - and its audit entry in the same transaction
         with transaction.atomic():
             created_kanban_card = serializer.save(
-                change_user=request.user, creation_user=request.user
+                kanban_board_id=parent_id,
+                change_user=request.user,
+                creation_user=request.user,
+                sort_number=max_sort_number,
             )
             AuditService.record_create(request, self.destination, created_kanban_card)
 
