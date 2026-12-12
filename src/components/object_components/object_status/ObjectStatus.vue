@@ -7,6 +7,7 @@ import {useI18n} from "petite-vue-i18n";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {getObjectUrl} from "@/composables/getObjectUrl.ts";
+import type {StatusInterface} from "@/utils/interfaces/stores/StatusInterface.ts";
 
 // Define i18n
 const {t} = useI18n()
@@ -22,13 +23,15 @@ const objectStore = useObjectStore();
 
 // Define subscribes
 objectStore.$subscribe((mutation, state) => {
-	if (state?.status?.id === undefined || state?.status?.id.toString() === statusModel.value.toString()) {
+	// Kanban statuses have no id, so there is nothing to sync for them
+	const status = state?.status as StatusInterface | undefined;
+	if (status?.id === undefined || status.id.toString() === statusModel.value.toString()) {
 		// nothing needs to be done;
 		return;
 	}
 
 	// update the model
-	statusModel.value = state.status.id.toString();
+	statusModel.value = status.id.toString();
 });
 
 // Define watchers
@@ -39,7 +42,7 @@ watch(statusModel, async (new_value) => {
 	}
 
 	// If the new value is the same as the state - do nothing
-	if (new_value === objectStore.status.id.toString()) {
+	if (new_value === (objectStore.status as StatusInterface).id.toString()) {
 		return;
 	}
 

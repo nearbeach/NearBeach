@@ -21,7 +21,7 @@ describe("NoteList", () => {
         date_modified: new Date(),
         first_name: "John",
         last_name: "Doe",
-        profile_picture: "profile1.jpg",
+        profile_picture_path: "profile1.jpg",
         username: 1,
       },
       {
@@ -31,7 +31,7 @@ describe("NoteList", () => {
         date_modified: new Date(),
         first_name: "Jane",
         last_name: "Smith",
-        profile_picture: "profile2.jpg",
+        profile_picture_path: "profile2.jpg",
         username: 2,
       },
     ];
@@ -70,7 +70,7 @@ describe("NoteList", () => {
         date_modified: new Date(),
         first_name: "John",
         last_name: "Doe",
-        profile_picture: "profile1.jpg",
+        profile_picture_path: "profile1.jpg",
         username: 1,
       },
     ];
@@ -103,7 +103,7 @@ describe("NoteList", () => {
         date_modified: new Date(),
         first_name: "John",
         last_name: "Doe",
-        profile_picture: "profile1.jpg",
+        profile_picture_path: "profile1.jpg",
         username: 1,
       },
     ];

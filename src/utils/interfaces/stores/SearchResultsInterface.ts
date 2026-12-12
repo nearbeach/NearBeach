@@ -14,8 +14,8 @@ export interface SearchResultsInterface {
     status: StatusInterface,
 
     // Organisation Search Results
-    name: string,
-    website: string,
-    email: string,
-    profile_picture_path: string,
+    name?: string,
+    website?: string,
+    email?: string,
+    profile_picture_path?: string,
 }

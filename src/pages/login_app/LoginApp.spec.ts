@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { createRouter, createWebHistory } from "vue-router";
 import { routes } from "@/router/router.ts";
 import { nextTick } from "vue";
+import i18n from "@/i18n.ts";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,7 +25,7 @@ describe("LoginApp", () => {
   test("renders RouterView with transition", async () => {
     const wrapper = mount(LoginApp, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
@@ -48,7 +49,7 @@ describe("LoginApp", () => {
   test("renders main element with correct attributes", async () => {
     const wrapper = mount(LoginApp, {
       global: {
-        plugins: [router],
+        plugins: [router, i18n],
       },
     });
 
