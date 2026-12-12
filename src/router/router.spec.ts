@@ -28,6 +28,7 @@ const initialData = {
   email: "luke@example.com",
   profile_picture: "pic.png",
   profile_picture_path: "/media/pic.png",
+  theme: "dark",
 };
 
 function mockInitialData(ok = true, status = 200) {
@@ -72,6 +73,26 @@ describe("router", () => {
     expect(useUserStore().username).toBe("luke");
     expect(useUserStore().email).toBe("luke@example.com");
     expect(router.currentRoute.value.path).toBe("/project");
+  });
+
+  test("the saved theme from the initial data is stored and applied to the page", async () => {
+    mockInitialData();
+
+    await router.push("/project");
+
+    expect(useUserStore().theme).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    document.documentElement.classList.remove("dark");
+  });
+
+  test("/profile is open to every signed-in user - it has no permission destination", async () => {
+    mockInitialData();
+    const route = routes.find((r) => r.path === "/profile");
+
+    await router.push("/profile");
+
+    expect(route?.meta).not.toHaveProperty("destination");
+    expect(router.currentRoute.value.name).toBe("profile");
   });
 
   test("the initial data is not fetched again once loaded", async () => {

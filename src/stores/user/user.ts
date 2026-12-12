@@ -10,6 +10,7 @@ export const useUserStore = defineStore("user", {
             email: "" as string,
             profile_picture: "" as string,
             profile_picture_path: "" as string,
+            theme: "light" as string,
         }
     },
 })
