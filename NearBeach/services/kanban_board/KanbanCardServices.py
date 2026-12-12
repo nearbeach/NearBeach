@@ -165,11 +165,13 @@ class KanbanCardService(ObjectServiceAbstraction):
 
     def update(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
         # Get kanban_card
-        kanban_card = KanbanCard.objects.get(
+        kanban_card = KanbanCard.objects.filter(
             is_deleted=False,
             pk=object_id,
             kanban_board_id=self.location_id,
-        )
+        ).first()
+        if kanban_card is None:
+            return "KanbanCard does not exist", status.HTTP_404_NOT_FOUND
 
         # Setup serializer
         serializer = KanbanCardSerializer(
@@ -191,7 +193,31 @@ class KanbanCardService(ObjectServiceAbstraction):
             kanban_card = KanbanCard.objects.select_for_update().get(pk=object_id)
             serializer.instance = kanban_card
             before = AuditService.snapshot(kanban_card)
+
+            # Dropping a card onto an occupied position pushes the cards at and after that position down one
+            new_column = serializer.validated_data.get("kanban_column", kanban_card.kanban_column)
+            new_level = serializer.validated_data.get("kanban_level", kanban_card.kanban_level)
+            new_sort_number = serializer.validated_data.get("sort_number")
+            if new_sort_number is not None:
+                KanbanCard.objects.filter(
+                    is_deleted=False,
+                    kanban_board_id=self.location_id,
+                    kanban_column=new_column,
+                    kanban_level=new_level,
+                    sort_number__gte=new_sort_number,
+                ).exclude(pk=object_id).update(sort_number=F("sort_number") + 1)
+
             serializer.save(change_user=request.user)
             AuditService.record_update(request, "kanban_card", before, kanban_card)
 
-        return serializer.data, status.HTTP_200_OK
+        # Respond in the same nested shape the board loads
+        kanban_card.refresh_from_db()
+        response_serializer = KanbanCardSerializer(
+            kanban_card,
+            context={
+                "request": request,
+                "method": "GET",
+            },
+        )
+
+        return response_serializer.data, status.HTTP_200_OK

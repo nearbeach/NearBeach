@@ -19,7 +19,6 @@ const objectStore = useObjectStore();
 // Define refs
 const dropdownModel = ref(false);
 const showNewKanbanCardModal = ref(false);
-const showEditKanbanCardModal = ref(false);
 
 // Define functions
 function calculateColumnCount(column_id: number): number {
@@ -111,7 +110,7 @@ onMounted(async () => {
 			v-model="showNewKanbanCardModal"
 		/>
 		<EditKanbanCard
-			v-model="showEditKanbanCardModal"
+			v-model="kanbanCardStore.showEditModal"
 		/>
 	</teleport>
 </template>

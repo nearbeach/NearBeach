@@ -52,9 +52,12 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
     def get_fields(self):
         fields = super().get_fields()
 
-        if self.context.get("method", None) == "POST":
+        method = self.context.get("method", None)
+        if method == "POST":
             fields.pop("sort_number", None)
 
+        if method in ("POST", "PATCH"):
+            # Writes take ids; reads (GET and the response to a write) show the nested objects
             fields["kanban_column"] = serializers.PrimaryKeyRelatedField(
                 queryset=KanbanColumn.objects.filter(
                     is_deleted=False,
