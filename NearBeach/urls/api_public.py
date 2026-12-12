@@ -8,6 +8,7 @@ from NearBeach.views.api_v1 import (
     kanban_card_api_view,
     kanban_property_api_view,
     organisation_api_view,
+    planner_event_api_view,
     project_api_view,
     public_link_api_view,
     request_for_change_api_view,
@@ -29,6 +30,7 @@ router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_card', kanban_car
 router.register(r'kanban_board', kanban_board_api_view.KanbanBoardViewSet, basename="kanban_board")
 router.register(r'organisation/(?P<organisation_id>\d+)/customer', customer_api_view.CustomerViewSet, basename='customer')
 router.register(r'organisation', organisation_api_view.OrganisationViewSet, basename='organisation')
+router.register(r'planner_event', planner_event_api_view.PlannerEventViewSet, basename='planner_event')
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')
 router.register(r'public_link', public_link_api_view.PublicLinkViewSet, basename='public_link')
 # router.register(r'request_for_change/(?P<request_for_change_id>\d+)/change_task', requirement_item_api_view.RequirementItemViewSet, basename='requirement_item')

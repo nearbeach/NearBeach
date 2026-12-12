@@ -36,6 +36,7 @@ const RequirementPage = () => import("@/components/requirement/RequirementPage.v
 const RequirementItemPage = () => import("../components/requirement_item/requirement_item_page/RequirementItemPage.vue");
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
 const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
+const PlannerPage = () => import("@/components/planner/planner_page/PlannerPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
 const NewRequirementItem = () => import("@/components/requirement_item/new_requirement_item/NewRequirementItem.vue");
 
@@ -112,6 +113,15 @@ const routes = [
 		meta: {
 			destination: "dashboard",
             title: "Dashboard",
+		},
+	},
+	{
+		path: "/planner",
+		component: PlannerPage,
+		name: "Planner",
+		meta: {
+			destination: "planner",
+			title: "My Planner",
 		},
 	},
 	{

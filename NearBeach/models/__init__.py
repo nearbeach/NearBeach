@@ -19,6 +19,7 @@ from .misc.tag import Tag, TagAssignment
 from .object_assignment.customer_assignment import CustomerAssignment
 from .object_assignment.object_assignment import ObjectAssignment
 from .organisation import Organisation
+from .planner_event import PlannerEvent
 from .permission.group import Group
 from .permission.permission_set import PermissionSet
 from .project import ListOfProjectStatus, Project

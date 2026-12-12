@@ -3,6 +3,7 @@ import NavMenuItem from '@/components/nav/nav_menu/nav_menu_item/NavMenuItem.vue
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {
 	Building,
+	CalendarDays,
 	LayoutDashboard,
 	SquareKanban,
 	ClipboardList,
@@ -44,6 +45,16 @@ function canUserCreate(object: string) {
 		:title="t('nav_menu.dashboard_title')"
 	>
 		<component :is="LayoutDashboard" :size="14"/>
+	</NavMenuItem>
+
+	<NavMenuItem
+		destination="planner"
+		route-address="/planner"
+		route-address-new=""
+		:override-aria-label="t('nav_menu.planner_aria_label')"
+		:title="t('nav_menu.planner_title')"
+	>
+		<component :is="CalendarDays" :size="14"/>
 	</NavMenuItem>
 
 	<NavMenuItem
