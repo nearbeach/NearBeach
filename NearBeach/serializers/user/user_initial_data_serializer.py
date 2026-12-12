@@ -45,6 +45,7 @@ class UserInitialDataSerializer(UserSerializer):
     class Meta:
         model = UserSerializer.Meta.model
         fields = UserSerializer.Meta.fields + [
+            'is_superuser',
             'all_groups',
             'permissions',
             'object_status',

@@ -67,9 +67,13 @@ class UserInitialDataTests(BaseApiClass):
             {
                 "id", "username", "first_name", "last_name", "full_name", "email", "profile_picture",
                 "profile_picture_path", "all_groups", "permissions", "object_status", "object_types", "tags",
-                "customer_titles",
+                "customer_titles", "is_superuser",
             },
         )
+
+    def test_is_superuser_reflects_the_user(self):
+        self.assertTrue(self._get("admin").data["is_superuser"])
+        self.assertFalse(self._get("team_member").data["is_superuser"])
 
     def test_a_user_without_a_picture_has_null_picture_fields(self):
         data = self._get("team_member").data

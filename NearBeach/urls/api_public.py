@@ -7,6 +7,7 @@ from NearBeach.views.api_v1 import (
     kanban_board_api_view,
     kanban_card_api_view,
     kanban_property_api_view,
+    notification_api_view,
     organisation_api_view,
     project_api_view,
     public_link_api_view,
@@ -27,6 +28,7 @@ router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_column', kanban_p
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_level', kanban_property_api_view.KanbanLevelViewSet, basename='kanban_level')
 router.register(r'kanban_board/(?P<kanban_board_id>\d+)/kanban_card', kanban_card_api_view.KanbanCardViewSet, basename='kanban_card')
 router.register(r'kanban_board', kanban_board_api_view.KanbanBoardViewSet, basename="kanban_board")
+router.register(r'notification', notification_api_view.NotificationViewSet, basename='notification')
 router.register(r'organisation/(?P<organisation_id>\d+)/customer', customer_api_view.CustomerViewSet, basename='customer')
 router.register(r'organisation', organisation_api_view.OrganisationViewSet, basename='organisation')
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')

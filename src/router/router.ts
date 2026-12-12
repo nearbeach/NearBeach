@@ -15,6 +15,14 @@ const CustomerPage = () =>
 	import("@/components/customer/customer_page/CustomerPage.vue");
 const DashboardPage = () =>
 	import("@/components/dashboard/dashboard_page/DashboardPage.vue");
+const NewNotification = () =>
+	import("@/components/notification/new_notification/NewNotification.vue");
+const NotificationPage = () =>
+	import("@/components/notification/notification_page/NotificationPage.vue");
+const SearchNotificationPage = () =>
+	import("@/components/notification/search_notification/SearchNotificationPage.vue");
+const SettingsPage = () =>
+	import("@/components/settings/settings_page/SettingsPage.vue");
 const NewObject = () =>
 	import("@/components/new_object/NewObject.vue");
 const NewOrganisation = () =>
@@ -90,6 +98,7 @@ async function fetchObjectMetaData(): Promise<boolean> {
 			first_name: result.first_name,
 			last_name: result.last_name,
 			email: result.email,
+			is_superuser: result.is_superuser === true,
 			profile_picture: result.profile_picture,
 			profile_picture_path: result.profile_picture_path,
 		});
@@ -200,6 +209,45 @@ const routes = [
                 title: (router: RouteLocationNormalized) => `Customer ${router.params.customerId}`,
             },
 		]
+	},
+	{
+		// Administration - the hub is open to anyone with an administration permission, each area says who else
+		path: "/settings",
+		meta: {
+			requiresAdministration: true,
+		},
+		children: [
+			{
+				path: "",
+				component: SettingsPage,
+				name: "Settings",
+				meta: {title: "Settings"},
+			},
+			{
+				path: "notification",
+				meta: {requiresSuperuser: true},
+				children: [
+					{
+						path: "",
+						component: SearchNotificationPage,
+						name: "SearchNotification",
+						meta: {title: "Search Notifications"},
+					},
+					{
+						path: "new",
+						component: NewNotification,
+						name: "NewNotification",
+						meta: {title: "New Notification"},
+					},
+					{
+						path: ":id",
+						component: NotificationPage,
+						name: "Notification",
+						meta: {title: (route: RouteLocationNormalized) => `Notification ${route.params.id}`},
+					},
+				],
+			},
+		],
 	},
 	{
 		path: "/kanban_board",
@@ -415,6 +463,15 @@ router.beforeEach(async (to) => {
     if (mainTitleElement !== null) {
         mainTitleElement.focus();
     }
+
+	// Administration areas - the backend checks again, this only saves the user a page of errors
+	const userStore = useUserStore();
+	if (to.meta.requiresSuperuser && !userStore.is_superuser) {
+		return "/forbidden";
+	}
+	if (to.meta.requiresAdministration && !userStore.is_superuser && !permissionStore.hasAdministrationPermission) {
+		return "/forbidden";
+	}
 
 	// Validated the permissions
 	if (destination === undefined) {

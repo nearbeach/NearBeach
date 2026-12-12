@@ -6,7 +6,7 @@ How NearBeach is put together, for human contributors and AI coding agents. This
 - Docs: https://nearbeach.readthedocs.io
 - Community: https://discord.gg/64uhRztS6n
 
-> **Rewrite in progress (branch `0.32-development`).** The frontend moved from Webpack/Vue to Vite + Vue 3 + TypeScript + Pinia, and the backend is moving from function views to DRF viewsets + a service layer. Only **Organisation, Project, Customer and Public Link** are fully on the new stack. Do not assume other objects (Task, Requirement, Kanban, RFC, Sprint) have API endpoints, services or Vue components yet; their models and fixtures exist.
+> **Rewrite in progress (branch `0.32-development`).** The frontend moved from Webpack/Vue to Vite + Vue 3 + TypeScript + Pinia, and the backend is moving from function views to DRF viewsets + a service layer. Only **Organisation, Project, Customer and Public Link** are fully on the new stack, plus the first administration area, **Notifications** (see "Administration areas"). Do not assume other objects (Task, Requirement, Kanban, RFC, Sprint) have API endpoints, services or Vue components yet; their models and fixtures exist.
 
 ## 1. Stack at a glance
 
@@ -60,7 +60,7 @@ before = AuditService.snapshot(obj)          # raw field values, no queries
 serializer.save(change_user=request.user)
 AuditService.record_update(request, "project", before, obj)   # writes nothing if nothing changed
 ```
-`record_create` / `record_delete` cover the other writes. Every field is logged except the `CommonInfo` bookkeeping ones; names containing password/token/secret are masked; only changed foreign keys cost a lookup (to store a readable label such as the status title). Moving a status whose `higher_order_status` is `Closed` is recorded as `close`. Currently wired into Project, Organisation and Customer; **every new service must do the same**. Read endpoint: `GET /api/v1/project/{id}/audit/` (read permission, paginated, newest first), shown in the Activity tab (`components/object_components/audit/`).
+`record_create` / `record_delete` cover the other writes. Every field is logged except the `CommonInfo` bookkeeping ones; names containing password/token/secret are masked; only changed foreign keys cost a lookup (to store a readable label such as the status title). Moving a status whose `higher_order_status` is `Closed` is recorded as `close`. Currently wired into Project, Organisation, Customer and Notification; **every new service must do the same**. Read endpoint: `GET /api/v1/project/{id}/audit/` (read permission, paginated, newest first), shown in the Activity tab (`components/object_components/audit/`).
 
 GDPR: `settings.AUDIT_RETENTION_DAYS` (env var, default 730) + `python3 manage.py prune_audit` run from cron; `AuditService.scrub_object()` and `anonymise_user()` erase personal data for an erasure request while keeping the fact that a change happened.
 
@@ -84,6 +84,9 @@ Fixture conventions: `docs/007-misc/fixtures/fixture-object-assignment.rst`.
   - `@destination_permission(min_permission_level=N)` – create flows, no id yet.
   - Used together with `@action`. Validate group lists with `check_group_list`.
 - **Permission cache** (`utils/permission_cache.py`): both decorators get the user's level through `get_object_permission` / `get_destination_permission`, cached for `PERMISSION_CACHE_TTL` seconds (default 300, 0 = off). Cache keys carry a version token that is replaced on any `UserGroup`, `PermissionSet` or group-access `ObjectAssignment` change: via signals and via `PermissionAwareQuerySet` (`models/abstraction/permission_queryset.py`), which covers the `queryset.update(is_deleted=True)` soft deletes that fire no signal. Never add a permission-affecting write that bypasses those managers (e.g. raw SQL). Object existence is still checked live. Set `REDIS_URL` for a cache shared between workers; the default per-process cache can serve stale grants to other workers until the TTL expires.
+
+### Administration areas (superuser only)
+Re-implemented from 0.31 piece by piece, starting with **Notifications** (`NotificationViewSet`, `NotificationService`, `NotificationSerializer`, `Notification` model). Admin objects have no `PermissionSet` field, so the viewset uses `permission_classes = [IsSuperUser]` (`utils/api/permissions.py`) instead of the object/destination decorators. Notifications show on the login screen and/or dashboard between `start_date` and `end_date` (`location` is `all`, `dashboard` or `login`). Besides the CRUD routes (`/api/v1/notification/`) there are two read-only actions: `active/?location=dashboard` (any logged in user) and `login/` (public, un-throttled, id/header/message only; the login page loads it before anyone is signed in). The frontend side is `/settings` (hub, `components/settings/settings_page/`) and `/settings/notification[/new|/:id]` (`components/notification/`); routes carry `meta.requiresAdministration` / `meta.requiresSuperuser`, checked in the router guard against `is_superuser` (added to `user/initial_data/`). Hiding the UI is cosmetic - the API enforces it. New admin areas should add a card to the settings hub.
 
 ### Request path
 ```

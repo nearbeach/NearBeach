@@ -5,7 +5,7 @@ NearBeach is an open-source project management system (Organisations, Customers,
 **Read `Architecture.md` before making structural changes.** It is the source of truth for how the parts connect.
 
 ## Status: mid-rewrite (branch `0.32-development`)
-Only Organisation, Project, Customer and Public Link are on the new stack (viewset + service + Vue/Pinia). Other objects have models/fixtures only. Do not copy patterns from `__pycache__` leftovers or old docs mentioning Webpack.
+Only Organisation, Project, Customer, Public Link and the Notifications admin area (`/settings`, superuser-only) are on the new stack (viewset + service + Vue/Pinia). Other objects have models/fixtures only. Do not copy patterns from `__pycache__` leftovers or old docs mentioning Webpack.
 
 ## Map
 - `NearBeach/` Django app: `models/`, `serializers/`, `services/`, `views/api_v1/`, `urls/`, `decorators/check_user_permissions/`, `tests/`

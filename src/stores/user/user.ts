@@ -8,6 +8,7 @@ export const useUserStore = defineStore("user", {
             first_name: "" as string,
             last_name: "" as string,
             email: "" as string,
+            is_superuser: false as boolean,
             profile_picture: "" as string,
             profile_picture_path: "" as string,
         }

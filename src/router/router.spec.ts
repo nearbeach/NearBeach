@@ -30,12 +30,12 @@ const initialData = {
   profile_picture_path: "/media/pic.png",
 };
 
-function mockInitialData(ok = true, status = 200) {
+function mockInitialData(ok = true, status = 200, overrides: Record<string, unknown> = {}) {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({
     ok,
     status,
     statusText: `Response status: ${status}`,
-    json: () => Promise.resolve(initialData),
+    json: () => Promise.resolve({ ...initialData, ...overrides }),
   } as Response);
 }
 
@@ -125,6 +125,48 @@ describe("router", () => {
     await router.push("/project/new");
 
     expect(router.currentRoute.value.name).toBe("NewProject");
+  });
+
+  test("the initial data records whether the user is a superuser", async () => {
+    mockInitialData(true, 200, { is_superuser: true });
+
+    await router.push("/settings");
+
+    expect(useUserStore().is_superuser).toBe(true);
+  });
+
+  test("a superuser can open the notification pages", async () => {
+    mockInitialData(true, 200, { is_superuser: true });
+
+    await router.push("/settings/notification/new");
+    expect(router.currentRoute.value.name).toBe("NewNotification");
+
+    await router.push("/settings/notification/3");
+    expect(router.currentRoute.value.name).toBe("Notification");
+
+    await router.push("/settings/notification");
+    expect(router.currentRoute.value.name).toBe("SearchNotification");
+  });
+
+  test("a user with an administration permission can open the settings hub but not the notifications", async () => {
+    mockInitialData(true, 200, { is_superuser: false });
+
+    await router.push("/settings");
+    expect(router.currentRoute.value.name).toBe("Settings");
+
+    await router.push("/settings/notification");
+    expect(router.currentRoute.value.name).toBe("forbidden");
+  });
+
+  test("a user with no administration permission is sent from settings to forbidden", async () => {
+    mockInitialData(true, 200, {
+      is_superuser: false,
+      permissions: [{ group_id: 1, group_name: "Everyone", project: 2 }],
+    });
+
+    await router.push("/settings");
+
+    expect(router.currentRoute.value.name).toBe("forbidden");
   });
 
   test("unknown paths fall back to the not found page", async () => {
