@@ -11,7 +11,7 @@ from rest_framework.response import Response
 @extend_schema(
     exclude=True,
 )
-class KanbanCardViewSet(viewsets.ViewSet):
+class KanbanCardViewSet(viewsets.GenericViewSet):
     serializer_class = None
 
     @staticmethod
@@ -36,10 +36,10 @@ class KanbanCardViewSet(viewsets.ViewSet):
             status=http_status,
         )
 
-    @destination_permission(min_permission_level=1)
-    def list(self, request, *args, **kwargs) -> Response:
-        """Method for getting a list of all projects through search"""
-        kanban_card_service = KanbanCardService(destination="kanban_card", location_id=0)
+    @object_permission(min_permission_level=1)
+    def list(self, request, kanban_board_id: int, *args, **kwargs) -> Response:
+        """Method for getting a list of the cards on a kanban board through search"""
+        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=kanban_board_id)
         kanban_card_results = kanban_card_service.get_list(request)
 
         page = self.paginate_queryset(kanban_card_results)

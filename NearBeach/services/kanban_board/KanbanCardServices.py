@@ -46,6 +46,17 @@ class KanbanCardService(ObjectServiceAbstraction):
             ).values("group_id"),
         ).exists()
 
+    @staticmethod
+    def _column_and_level_on_board(board_id: int | str, validated_data: Any) -> bool:
+        """The column and level a card is placed in must belong to the card's own board"""
+        column = validated_data.get("kanban_column")
+        level = validated_data.get("kanban_level")
+
+        return all(
+            placement is None or placement.kanban_board_id == int(board_id)
+            for placement in (column, level)
+        )
+
     def create(self, request: AuthenticatedRequest, parent_id: int) -> ServiceResponse:
         """Method for creating a new kanban_card - optionally linked to a project, task, requirement or item"""
         data: Dict[str, Any] = dict(request.data)
@@ -84,6 +95,9 @@ class KanbanCardService(ObjectServiceAbstraction):
         )
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
+
+        if not self._column_and_level_on_board(parent_id, serializer.validated_data):
+            return "Column and level must belong to the card's kanban board", status.HTTP_400_BAD_REQUEST
 
         # Copy across what the object knows
         extra: Dict[str, Any] = {}
@@ -135,29 +149,29 @@ class KanbanCardService(ObjectServiceAbstraction):
                 change_user=request.user,
                 date_modified=timezone.now(),
             )
-            AuditService.record_delete(request, self.destination, self.location_id)
+            AuditService.record_delete(request, "kanban_card", card_id)
 
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
     def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanCard]:  # type: ignore[override]
-        # Correlated EXISTS rather than id__in - on MySQL the IN form walks every kanban_card the user can see
-        # before filtering, where EXISTS lets the database walk kanban_cards and check each one
-        object_assignment_results = ObjectAssignment.objects.filter(
-            kanban_card_id=OuterRef("pk"),
-            is_deleted=False,
-            group_id__in=UserGroup.objects.filter(
-                is_deleted=False,
-                username=request.user,
-            ).values(
-                "group_id",
-            ),
-        )
-
+        # Access is decided by the board (the view has already checked it) - cards have no group of their own
         kanban_card_results = KanbanCard.objects.filter(
-            Exists(object_assignment_results),
             is_deleted=False,
-        )
+            is_archived=False,
+            kanban_board_id=self.location_id,
+        ).select_related(
+            "kanban_column",
+            "kanban_level",
+            "project",
+            "project__organisation",
+            "project__status",
+            "task",
+            "task__organisation",
+            "task__status",
+            "requirement",
+            "requirement_item",
+        ).order_by("sort_number", "id")
 
         # Filter by search parameter in the query string
         search = request.query_params.get("search", None)
@@ -170,11 +184,11 @@ class KanbanCardService(ObjectServiceAbstraction):
                 Q(title__icontains=search) | Q(id=search_id)
             )
 
+        # A card is closed when it sits in a column whose property is Closed
         show_closed = request.query_params.get("show_closed", None)
         if not show_closed == "true":
-            # Hide all the closed
             kanban_card_results = kanban_card_results.exclude(
-                status__higher_order_status="Closed",
+                kanban_column__property="Closed",
             )
 
         return kanban_card_results
@@ -246,6 +260,9 @@ class KanbanCardService(ObjectServiceAbstraction):
         )
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
+
+        if not self._column_and_level_on_board(self.location_id, serializer.validated_data):
+            return "Column and level must belong to the card's kanban board", status.HTTP_400_BAD_REQUEST
 
         # Make sure we update the change user, and log what changed in the same transaction
         with transaction.atomic():

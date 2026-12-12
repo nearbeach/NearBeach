@@ -156,9 +156,21 @@ class KanbanBoardService(ObjectServiceAbstraction):
             is_deleted=False,
             is_archived=False,
             kanban_board_id=self.location_id,
+        ).select_related(
+            "kanban_column",
+            "kanban_level",
+            "project",
+            "project__organisation",
+            "project__status",
+            "task",
+            "task__organisation",
+            "task__status",
+            "requirement",
+            "requirement_item",
         )
         kanban_board_results.user_setting = UserSetting.objects.filter(
             is_deleted=False,
+            username=request.user,
             setting_type=SettingType.KANBAN_BOARD,
             object_id=self.location_id,
         ).first()
