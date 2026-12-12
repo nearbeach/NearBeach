@@ -509,4 +509,17 @@ describe("Permission store - state getters", () => {
 
         expect(permissionStore.getPermissionData).toEqual(permissionStore.permissionData);
     });
+
+    test("processPermissionData maps schedule_object onto scheduled_object", () => {
+        const permissionStore = usePermissionStore();
+        permissionStore.permissionData = [
+            {schedule_object: 2, group_id: 1, group_name: "A"},
+            {schedule_object: 4, group_id: 2, group_name: "B"},
+        ] as unknown as typeof permissionStore.permissionData;
+
+        permissionStore.processPermissionData();
+
+        expect(permissionStore.maximumPermissions.scheduled_object).toBe(4);
+        expect(permissionStore.hasPermission("scheduled_object")).toBe(true);
+    });
 });

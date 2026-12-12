@@ -13,6 +13,7 @@ from NearBeach.views.api_v1 import (
     request_for_change_api_view,
     requirement_api_view,
     requirement_item_api_view,
+    scheduled_object_api_view,
     task_api_view,
 )
 from NearBeach.views.api_v1.search import (
@@ -35,6 +36,7 @@ router.register(r'public_link', public_link_api_view.PublicLinkViewSet, basename
 router.register(r'request_for_change', request_for_change_api_view.RequestForChangeViewSet, basename='request_for_change')
 router.register(r'requirement/(?P<requirement_id>\d+)/requirement_item', requirement_item_api_view.RequirementItemViewSet, basename='requirement_item')
 router.register(r'requirement', requirement_api_view.RequirementViewSet, basename='requirement')
+router.register(r'scheduled_object', scheduled_object_api_view.ScheduledObjectViewSet, basename='scheduled_object')
 router.register(r'task', task_api_view.TaskViewSet, basename='task')
 
 urlpatterns = [

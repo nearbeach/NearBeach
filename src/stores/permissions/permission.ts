@@ -33,6 +33,7 @@ export const usePermissionStore = defineStore('permissions', {
                 project: 0,
                 request_for_change: 0,
                 requirement: 0,
+                scheduled_object: 0,
                 settings: 0,
                 task: 0,
             } as MaximumPermissionInterface,
@@ -75,6 +76,8 @@ export const usePermissionStore = defineStore('permissions', {
             this.maximumPermissions.project = this._getMaximumFieldValue("project");
             this.maximumPermissions.request_for_change = this._getMaximumFieldValue("request_for_change");
             this.maximumPermissions.requirement = this._getMaximumFieldValue("requirement");
+            // The permission set calls this field "schedule_object"
+            this.maximumPermissions.scheduled_object = this._getMaximumFieldValue("schedule_object");
             this.maximumPermissions.settings = this._getMaximumFieldValue("settings");
             this.maximumPermissions.task = this._getMaximumFieldValue("task");
             this.maximumPermissions.organisation = this._getMaximumFieldValue("organisation");
