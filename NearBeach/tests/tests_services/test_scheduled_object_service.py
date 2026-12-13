@@ -40,12 +40,14 @@ class ServiceBase(TestCase):
         # The fixture ships scheduled objects of its own - these tests count rows, so start clean
         ScheduledObject.objects.all().delete()
 
-    def request(self, data=None, username="admin"):
+    @staticmethod
+    def request(data=None, username="admin"):
         return SimpleNamespace(
             data=data or {}, user=User.objects.get(username=username), method="POST", META={}, query_params={},
         )
 
-    def service(self, pk=0):
+    @staticmethod
+    def service(pk=0):
         return ScheduledObjectService(destination="scheduled_object", location_id=pk)
 
     def create(self, **changes):

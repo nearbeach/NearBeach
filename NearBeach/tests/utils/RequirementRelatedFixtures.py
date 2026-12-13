@@ -41,7 +41,8 @@ class RequirementRelatedFixtures:
         super().setUp()
         self._create_requirement_related_rows()
 
-    def _create_requirement_related_rows(self):
+    @staticmethod
+    def _create_requirement_related_rows():
         admin = get_user_model().objects.get(username="admin")
         audit = {"creation_user": admin, "change_user": admin}
 

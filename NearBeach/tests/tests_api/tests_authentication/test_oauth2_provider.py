@@ -67,7 +67,8 @@ class OAuth2ProviderTests(BaseApiClass):
         self.assertEqual(response.status_code, 200, response.content)
         return {"HTTP_AUTHORIZATION": f"Bearer {response.json()['access_token']}"}
 
-    def _get(self, headers, url=READ_URL):
+    @staticmethod
+    def _get(headers, url=READ_URL):
         return APIClient().get(url, **headers)
 
     # ---------- getting a token ----------

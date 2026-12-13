@@ -22,7 +22,8 @@ class AuditLogRecordingTests(BaseApiClass):
     username = "admin"
     password = "Test1234$"
 
-    def entries(self, object_id=1):
+    @staticmethod
+    def entries(object_id=1):
         return AuditLog.objects.filter(object_type="project", object_id=object_id)
 
     def test_update_records_only_the_changed_fields(self):
@@ -144,7 +145,8 @@ class AuditRetentionTests(BaseApiClass):
     username = "admin"
     password = "Test1234$"
 
-    def make_entry(self, age_days, **kwargs):
+    @staticmethod
+    def make_entry(age_days, **kwargs):
         entry = AuditLog.objects.create(
             object_type="project", object_id=1, action=AuditAction.UPDATE, **kwargs
         )

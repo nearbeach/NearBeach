@@ -82,7 +82,8 @@ class ConfigurationTests(SimpleTestCase):
 class EmailTestTests(TestCase):
     fixtures = ["NearBeach_basic_setup.json"]
 
-    def request(self, username="admin"):
+    @staticmethod
+    def request(username="admin"):
         return SimpleNamespace(user=User.objects.get(username=username))
 
     def test_sends_one_email_to_the_users_own_address(self):
@@ -125,7 +126,8 @@ class UploadTestTests(TestCase):
         with mock.patch(f"{SERVICE}.FILE_HANDLER", handler or self.handler):
             return DiagnosticService.run_upload_test(self.request)
 
-    def steps(self, data):
+    @staticmethod
+    def steps(data):
         return {step["name"]: step for step in data["steps"]}
 
     def test_a_working_storage_passes_every_step(self):

@@ -18,7 +18,8 @@ class UserSettingTests(BaseApiClass):
         super().setUp()
         self.existing = self._settings().count()
 
-    def _settings(self, **filters):
+    @staticmethod
+    def _settings(**filters):
         return UserSetting.objects.filter(username__username="admin", **filters)
 
     def test_first_patch_creates_the_setting(self):

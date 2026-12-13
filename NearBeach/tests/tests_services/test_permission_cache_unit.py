@@ -117,7 +117,8 @@ class PermissionCacheUnitTests(SimpleTestCase):
             self.assertEqual(permission_cache._cached("race", build), 0)
         self.assertEqual(build.call_count, 3)
 
-    def test_only_assignments_with_a_group_trigger_signal_invalidation(self):
+    @staticmethod
+    def test_only_assignments_with_a_group_trigger_signal_invalidation():
         with patch.object(permission_cache, "bump_permission_version") as bump:
             permission_cache._bump_for_group_access(SimpleNamespace(group_id=None))
             bump.assert_not_called()

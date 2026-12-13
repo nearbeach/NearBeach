@@ -48,7 +48,8 @@ class LoginHardeningTestBase(APITestCase):
 class BasicAuthenticationTests(LoginHardeningTestBase):
     """HTTP Basic is a password-only way into the API, so it must not be a way around two-factor authentication"""
 
-    def _get(self, header):
+    @staticmethod
+    def _get(header):
         return APIClient().get(API_URL, HTTP_AUTHORIZATION=header)
 
     def test_a_user_without_two_factor_can_still_use_basic(self):
@@ -88,7 +89,8 @@ class BasicAuthenticationTests(LoginHardeningTestBase):
 class ThrottleAddressTests(LoginHardeningTestBase):
     """The login rate limit is only worth anything if a visitor can not pick their own address"""
 
-    def _attempts(self, count, **extra_for):
+    @staticmethod
+    def _attempts(count, **extra_for):
         statuses = []
         for index in range(count):
             extra = extra_for["extra"](index) if "extra" in extra_for else {}
@@ -126,7 +128,8 @@ class ThrottleAddressTests(LoginHardeningTestBase):
 class AdminLoginTests(LoginHardeningTestBase):
     """The Django admin login is a second way in with a password - it needs the same protection"""
 
-    def _post(self, username="admin", password=PASSWORD, otp_token="", client=None):
+    @staticmethod
+    def _post(username="admin", password=PASSWORD, otp_token="", client=None):
         return (client or Client()).post(
             ADMIN_LOGIN_URL + "?next=/admin/",
             {"username": username, "password": password, "otp_token": otp_token, "next": "/admin/"},

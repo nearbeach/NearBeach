@@ -25,13 +25,15 @@ class ObjectStatusServiceTests(TestCase):
     def setUp(self):
         self.user = User.objects.get(username="admin")
 
-    def service(self, destination="project", pk=0):
+    @staticmethod
+    def service(destination="project", pk=0):
         return ObjectStatusService(destination=destination, location_id=pk)
 
     def request(self, data=None, query=None):
         return SimpleNamespace(data=data or {}, user=self.user, method="POST", query_params=query or {}, META={})
 
-    def audit(self, object_type, object_id):
+    @staticmethod
+    def audit(object_type, object_id):
         return AuditLog.objects.filter(object_type=object_type, object_id=object_id)
 
     # --- reading -----------------------------------------------------------------------------------------------

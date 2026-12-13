@@ -94,7 +94,8 @@ class UserGroupService(ObjectServiceAbstraction):
         ids = [row.pk for row in created]
         return UserGroupSerializer(self._list_queryset().filter(pk__in=ids), many=True).data, status.HTTP_201_CREATED
 
-    def _find(self, object_id: Optional[int]) -> Optional[UserGroup]:
+    @staticmethod
+    def _find(object_id: Optional[int]) -> Optional[UserGroup]:
         return UserGroup.objects.filter(pk=object_id, is_deleted=False).select_related("username").first()
 
     @staticmethod

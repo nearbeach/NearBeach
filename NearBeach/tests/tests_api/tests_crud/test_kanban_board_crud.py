@@ -18,7 +18,8 @@ class KanbanBoardCrudTests(BaseApiClass):
     username = "admin"
     password = "Test1234$"
 
-    def _audit(self, board_id, action=None):
+    @staticmethod
+    def _audit(board_id, action=None):
         rows = AuditLog.objects.filter(object_type="kanban_board", object_id=board_id)
         return rows.filter(action=action) if action else rows
 

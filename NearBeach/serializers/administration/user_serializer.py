@@ -35,7 +35,8 @@ class UserAdminSerializer(serializers.ModelSerializer):
 
         return fields
 
-    def validate_username(self, value: str) -> str:
+    @staticmethod
+    def validate_username(value: str) -> str:
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError(_("A user with this username already exists."))
 
