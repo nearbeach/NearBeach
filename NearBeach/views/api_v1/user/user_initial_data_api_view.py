@@ -16,6 +16,7 @@ from NearBeach.models.requirement.requirement import ListOfRequirementStatus, Li
 from NearBeach.models.requirement.requirement_item import ListOfRequirementItemStatus, ListOfRequirementItemType
 from NearBeach.models.task import ListOfTaskStatus
 from NearBeach.models.misc.tag import Tag
+from NearBeach.services.profile.ProfileService import get_user_theme
 from NearBeach.utils.initial_data_cache import get_cached
 from NearBeach.serializers.user.user_initial_data_serializer import (
     UserInitialDataSerializer,
@@ -152,6 +153,7 @@ class UserInitialDataView(APIView):
         user_result.tags = self._get_tags()
         user_result.all_groups = self._get_all_groups()
         user_result.customer_titles = self._get_customer_titles()
+        user_result.theme = get_user_theme(request.user)
 
         # Serialize data
         serializer = UserInitialDataSerializer(user_result)

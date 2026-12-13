@@ -2,6 +2,7 @@ import {createRouter, createWebHistory, type RouteLocationNormalized} from "vue-
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {useObjectMetaDataStore} from "@/stores/object_meta_data/object_meta_data.ts";
 import {useUserStore} from "@/stores/user/user.ts";
+import {applyTheme} from "@/composables/useTheme.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import BadRequestPage from "@/components/error/BadRequestPage/BadRequestPage.vue";
@@ -79,6 +80,9 @@ const RequirementItemPage = () => import("../components/requirement_item/require
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
 const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
+const ProfilePage = () => import("@/components/profile/profile_page/ProfilePage.vue");
+const NewScheduledObject = () => import("@/components/scheduled_object/new_scheduled_object/NewScheduledObject.vue");
+const ScheduledObjectPage = () => import("@/components/scheduled_object/scheduled_object_page/ScheduledObjectPage.vue");
 const NewRequirementItem = () => import("@/components/requirement_item/new_requirement_item/NewRequirementItem.vue");
 
 // Define functions
@@ -135,7 +139,9 @@ async function fetchObjectMetaData(): Promise<boolean> {
 			is_superuser: result.is_superuser === true,
 			profile_picture: result.profile_picture,
 			profile_picture_path: result.profile_picture_path,
+			theme: result.theme,
 		});
+		applyTheme(result.theme);
 
 		return true;
 	} catch (error) {
@@ -506,6 +512,32 @@ const routes = [
 		],
 	},
 	{
+		path: "/scheduled_object",
+		meta: {
+			destination: "scheduled_object",
+		},
+		children: [
+			{
+				path: "",
+				component: SearchPage,
+				name: "SearchScheduledObject",
+				meta: {title: "Search Scheduled Objects"},
+			},
+			{
+				path: "new",
+				component: NewScheduledObject,
+				name: "NewScheduledObject",
+				meta: {title: "New Scheduled Object"},
+			},
+			{
+				path: ":id",
+				component: ScheduledObjectPage,
+				name: "ScheduledObject",
+				meta: {title: (route: RouteLocationNormalized) => `Scheduled Object ${route.params.id}`},
+			},
+		],
+	},
+	{
 		path: "/request_for_change",
 		meta: {
 			destination: "request_for_change",
@@ -567,6 +599,15 @@ const routes = [
             title: "Server Error",
 		},
 		component: ServerErrorPage,
+	},
+	{
+		// No destination - every signed-in user may edit their own profile
+		path: "/profile",
+		component: ProfilePage,
+		name: "profile",
+		meta: {
+			title: "My Profile",
+		},
 	},
 	// Fallback page
 	{

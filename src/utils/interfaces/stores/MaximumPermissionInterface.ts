@@ -8,6 +8,7 @@ export interface MaximumPermissionInterface {
     project: number,
     request_for_change: number,
     requirement: number,
+    scheduled_object: number,
     settings: number,
     task: number,
 }

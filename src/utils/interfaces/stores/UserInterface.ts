@@ -6,4 +6,5 @@ export interface UserInterface {
     email: string,
     profile_picture: string,
     profile_picture_path: string,
+    theme?: string,
 }

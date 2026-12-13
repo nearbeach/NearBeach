@@ -11,6 +11,7 @@ export const useUserStore = defineStore("user", {
             is_superuser: false as boolean,
             profile_picture: "" as string,
             profile_picture_path: "" as string,
+            theme: "light" as string,
         }
     },
 })

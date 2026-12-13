@@ -39,7 +39,10 @@ Setting Up an Integration (Client Credentials)
    ``reporting-bot``), and add it to the groups it needs with a suitable permission set. Give it the least access that
    does the job. Do not reuse a person's account.
 
-2. **Register the application.** In the Django admin site (``/admin/``), under **Django OAuth Toolkit** >
+2. **Register the application.** (Individual users can also register their own applications under **My Profile** >
+   **OAuth applications**; those act as that user. The steps below are for integrations that run as a service user.)
+
+   **Register the application.** In the Django admin site (``/admin/``), under **Django OAuth Toolkit** >
    **Applications** > **Add**:
 
    ============================ ================================================================================
