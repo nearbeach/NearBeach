@@ -10,5 +10,6 @@ export interface MaximumPermissionInterface {
     requirement: number,
     scheduled_object: number,
     settings: number,
+    sprint: number,
     task: number,
 }

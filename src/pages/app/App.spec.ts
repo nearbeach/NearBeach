@@ -30,6 +30,7 @@ describe("App", () => {
             requirement: 4,
             scheduled_object: 4,
             settings: 4,
+            sprint: 0,
             task: 4,
             organisation: 4,
         };
@@ -144,6 +145,7 @@ describe("App - desktop view", () => {
             requirement: 4,
             scheduled_object: 4,
             settings: 4,
+            sprint: 0,
             task: 4,
             organisation: 4,
         };
