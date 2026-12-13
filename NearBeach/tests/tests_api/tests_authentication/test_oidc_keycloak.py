@@ -79,7 +79,8 @@ class KeycloakOidcTests(BaseApiClass):
             return self.discovery
         return KeySet([self.signing_key, self.encryption_key]).as_dict(private=False)
 
-    def _claims(self, **overrides):
+    @staticmethod
+    def _claims(**overrides):
         claims = {
             "iss": ISSUER,
             "aud": CLIENT_ID,

@@ -140,7 +140,8 @@ class ForgottenPasswordEmailTests(PasswordResetTestBase):
         target.refresh_from_db()
         self.assertTrue(target.check_password(NEW_PASSWORD))
 
-    def _emailed_urls(self):
+    @staticmethod
+    def _emailed_urls():
         return re.findall(r"(https?://[^\s\"'<]+/login/reset-password/)", " ".join(
             message.alternatives[0][0] for message in mail.outbox
         ))
@@ -333,7 +334,8 @@ class PasswordResetRevokesTokensTests(PasswordResetTestBase):
         self.assertEqual(response.status_code, 200, response.content)
         return response.json()["access_token"]
 
-    def _status(self, header):
+    @staticmethod
+    def _status(header):
         return APIClient().get("/api/v1/user/initial_data/", HTTP_AUTHORIZATION=header).status_code
 
     def _reset_password(self, user):

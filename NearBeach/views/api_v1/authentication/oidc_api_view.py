@@ -64,7 +64,8 @@ class OidcLoginView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthMinuteThrottle, AuthHourThrottle]
 
-    def get(self, request, slug):
+    @staticmethod
+    def get(request, slug):
         provider = get_object_or_404(_enabled_providers(), slug=slug)
 
         try:
@@ -95,7 +96,8 @@ class OidcCallbackView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [AuthMinuteThrottle, AuthHourThrottle]
 
-    def get(self, request, slug):
+    @staticmethod
+    def get(request, slug):
         provider = get_object_or_404(_enabled_providers(), slug=slug)
 
         # One go per flow - whatever happens next, this state is spent

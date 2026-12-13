@@ -13,7 +13,8 @@ class DiagnosticViewSet(viewsets.ViewSet):
     """Administration diagnostics - superusers only"""
     permission_classes = [IsSuperUser]
 
-    def list(self, request, *args, **kwargs):
+    @staticmethod
+    def list(request, *args, **kwargs):
         data, http_status = DiagnosticService.get_configuration()
 
         return Response(data=data, status=http_status)

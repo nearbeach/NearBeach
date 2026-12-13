@@ -48,12 +48,14 @@ class AdministrationServiceBase(TestCase):
             data=data or {}, user=user or self.admin, method="POST", query_params=query or {}, META={},
         )
 
-    def audit(self, object_type, object_id):
+    @staticmethod
+    def audit(object_type, object_id):
         return AuditLog.objects.filter(object_type=object_type, object_id=object_id)
 
 
 class PermissionSetServiceTests(AdministrationServiceBase):
-    def service(self, pk=0):
+    @staticmethod
+    def service(pk=0):
         return PermissionSetService(destination="permission_set", location_id=pk)
 
     def test_create_defaults_every_level_to_none(self):
@@ -170,7 +172,8 @@ class PermissionSetServiceTests(AdministrationServiceBase):
 
 
 class GroupAdminServiceTests(AdministrationServiceBase):
-    def service(self, pk=0):
+    @staticmethod
+    def service(pk=0):
         return GroupAdminService(destination="group", location_id=pk)
 
     def test_create_with_and_without_a_parent(self):
@@ -274,7 +277,8 @@ class GroupAdminServiceTests(AdministrationServiceBase):
 
 
 class UserAdminServiceTests(AdministrationServiceBase):
-    def service(self, pk=0):
+    @staticmethod
+    def service(pk=0):
         return UserAdminService(destination="user", location_id=pk)
 
     def body(self, **overrides):
@@ -433,7 +437,8 @@ class UserAdminServiceTests(AdministrationServiceBase):
 
 
 class UserGroupServiceTests(AdministrationServiceBase):
-    def service(self):
+    @staticmethod
+    def service():
         return UserGroupService(destination="user_group", location_id=0)
 
     def test_create_adds_every_combination_once(self):

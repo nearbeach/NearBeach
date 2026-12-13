@@ -55,7 +55,8 @@ class AuditSnapshotTests(SimpleTestCase):
 
 
 class AuditPersistenceTests(TestCase):
-    def entry(self, **kwargs):
+    @staticmethod
+    def entry(**kwargs):
         values = {"object_type": "project", "object_id": 1, "action": AuditAction.UPDATE}
         return AuditLog.objects.create(**(values | kwargs))
 

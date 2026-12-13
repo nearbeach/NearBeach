@@ -27,7 +27,8 @@ class RequirementItemCrudBase(BaseApiClass):
         self.assertEqual(response.status_code, 201, response.data)
         return response.data["id"]
 
-    def _entries(self, item_id, action):
+    @staticmethod
+    def _entries(item_id, action):
         return AuditLog.objects.filter(object_type="requirement_item", object_id=item_id, action=action)
 
 

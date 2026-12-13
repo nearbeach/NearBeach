@@ -122,7 +122,8 @@ class GdprTestBase(TestCase):
     def file_exists(self, document):
         return (Path(self.folder) / str(document.document)).exists()
 
-    def audit_rows(self, object_type, object_id):
+    @staticmethod
+    def audit_rows(object_type, object_id):
         return AuditLog.objects.filter(object_type=object_type, object_id=object_id)
 
 
