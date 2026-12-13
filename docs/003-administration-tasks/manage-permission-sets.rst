@@ -13,11 +13,11 @@ Setup of Permission Sets
 
 1. Log into NearBeach as an administrator
 
-2. Choose the "Administration" option in the menu and select the "Permission Sets"
+2. Choose "Settings" (the cog in the top navigation) and select "Permission sets"
 
-3. The "Permission Set List" page will load
+3. The permission set search page will load
 
-4. Click the "Create a new Permission Set" to start creating a new permission list
+4. Click "Add new permission set" and give it a name. You choose what it allows on the next page
 
 .. note::
     There are 4 different levels of permissions;
@@ -35,3 +35,9 @@ Setup of Permission Sets
     - 'Normal Permissions' - Are used to determine a user's permission to objects and different modules within said objects.
     - 'Addon Permissions' - These are extra permissions designed for read only users.
 
+
+.. note::
+    The "Administration Permission Set" created at setup can not be changed or deleted. Only a superuser can give it to someone.
+
+.. note::
+    The administration permissions decide who can use these pages: "Groups", "Permission sets" and "Users" each have a level (1 view, 2 edit, 3 create, 4 delete), and "Assign users to groups" lets someone add and remove people from groups. A superuser can always do everything. Nobody can give out, or give themselves, a higher administration level than they hold.

@@ -1,9 +1,13 @@
 // DashboardPage.spec.ts
-import {describe, test, expect} from "vitest";
+import {afterEach, describe, test, expect, vi} from "vitest";
 import {DashboardPage} from ".";
 import {flushPromises, mount} from "@vue/test-utils";
 import {nextTick} from "vue";
 import i18n from "@/i18n.ts";
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 describe("DashboardPage", () => {
     test("mounting component", () => {
@@ -39,5 +43,31 @@ describe("DashboardPage - A11Y checks", () => {
         // Make sure main-title contains text
         const main_title = wrapper.find("#main-title");
         expect(main_title.text()).not.toBe("");
+    });
+});
+
+
+describe("DashboardPage - notifications", () => {
+    test("shows the active dashboard notifications", async () => {
+        const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+            status: 200,
+            json: () => Promise.resolve([{id: 1, header: "Release", message: "Friday"}]),
+        } as Response);
+
+        const wrapper = mount(DashboardPage, {global: {plugins: [i18n]}});
+        await flushPromises();
+
+        expect(fetchSpy.mock.calls[0][0]).toBe("/api/v1/notification/active/?location=dashboard");
+        expect(wrapper.find(".notification-banner").text()).toContain("Release");
+    });
+
+    test("shows nothing when the notifications can not be loaded", async () => {
+        vi.spyOn(globalThis, "fetch").mockResolvedValue({status: 500} as Response);
+
+        const wrapper = mount(DashboardPage, {global: {plugins: [i18n]}});
+        await flushPromises();
+
+        expect(wrapper.find(".notification-banner").exists()).toBe(false);
+        expect(wrapper.find("#main-title").exists()).toBe(true);
     });
 });

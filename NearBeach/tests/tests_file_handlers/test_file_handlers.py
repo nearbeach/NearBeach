@@ -16,7 +16,7 @@ from django.test import SimpleTestCase
 
 from NearBeach.models.document.document import Document
 from NearBeach.services.document.file_handler.AzureFileHandler import AzureFileHandler
-from NearBeach.services.document.file_handler.GetFileHandler import get_file_handler
+from NearBeach.services.document.file_handler.GetFileHandler import get_file_handler, get_storage_name
 from NearBeach.services.document.file_handler.LocalFileHandler import LocalFileHandler
 from NearBeach.services.document.file_handler.S3FileHandler import S3FileHandler
 
@@ -284,3 +284,20 @@ class GetFileHandlerTests(SimpleTestCase):
 
     def test_empty_values_do_not_count_as_configured(self):
         self.assertIsInstance(self._pick(AWS_ACCESS_KEY_ID="", AZURE_STORAGE_CONNECTION_STRING=None), LocalFileHandler)
+
+
+class GetStorageNameTests(SimpleTestCase):
+    """The name of the storage the settings select - agrees with the handler get_file_handler builds"""
+
+    def test_names_follow_the_same_rules_as_the_handler(self):
+        for name, local_settings in (
+            ("local", {}),
+            ("s3", GetFileHandlerTests.S3),
+            ("azure", GetFileHandlerTests.AZURE),
+            ("s3", {**GetFileHandlerTests.S3, **GetFileHandlerTests.AZURE}),
+        ):
+            with self.subTest(name, local_settings=local_settings):
+                self.assertEqual(get_storage_name(SimpleNamespace(**local_settings)), name)
+
+    def test_empty_values_do_not_count(self):
+        self.assertEqual(get_storage_name(SimpleNamespace(AWS_ACCESS_KEY_ID="", AZURE_STORAGE_CONNECTION_STRING=None)), "local")

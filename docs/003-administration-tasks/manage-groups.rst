@@ -17,13 +17,18 @@ Create User Groups
 
 1. Log into NearBeach as an administrator
 
-2. Choose the "Administration" option in the menu and select the "Groups"
+2. Choose "Settings" (the cog in the top navigation) and select "Groups"
 
-3. The "Group List" page will load
+3. The group search page will load
 
-4. Click the "Create a new Group" to start creating a new permission list
+4. Click "Add new group", give it a name, and optionally choose a parent group
 
-Once the group has been created, you will be able to add permission sets + users. User's have to be connected to a permission set.
+Once the group has been created, you can add users to it from the group's page: tick the users and the permission sets they should hold, then click "Add". Users have to be connected to a permission set.
 
 .. note::
     At least one user in the group should be tagged as group leader.
+
+.. note::
+    The "Administration" group created at setup can not be changed or deleted, so there is always a way back in. Only a superuser can add people to it or remove them.
+
+Deleting a group removes everyone from it and stops it giving access to anything. Groups that were inside it move up a level.

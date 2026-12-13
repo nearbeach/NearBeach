@@ -9,6 +9,8 @@ import SsoPanel from "@/components/login/login_page/sso_panel/SsoPanel.vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {getSafeNextUrl} from "@/composables/getSafeNextUrl.ts";
 import {useSsoProviders} from "@/composables/useSsoProviders.ts";
+import {useActiveNotifications} from "@/composables/useActiveNotifications.ts";
+import NotificationBanner from "@/components/notification/notification_banner/NotificationBanner.vue";
 
 // Define i18y
 const {t} = useI18n();
@@ -22,6 +24,7 @@ const errorMessage = ref<string>('');
 const buttonState = ref(ObjectStateEnum.NoAction);
 const isLoginPage = ref<boolean>(true);
 const {providers: ssoProviders, loadProviders} = useSsoProviders();
+const {notifications, loadNotifications} = useActiveNotifications("login");
 
 // Why a single sign-on attempt came back to the login page
 const SSO_ERROR_MESSAGES: Record<string, string> = {
@@ -40,6 +43,7 @@ onMounted(() => {
 	}
 
 	loadProviders();
+	loadNotifications();
 });
 
 // Methods
@@ -140,6 +144,7 @@ function UserLoggedIn() {
 
 <template>
 	<div class="login">
+		<NotificationBanner class="login-notifications" :notifications="notifications"/>
 		<LoginImage/>
 		<LoginPanel
 			v-show="isLoginPage"
@@ -170,5 +175,15 @@ function UserLoggedIn() {
 	display: flex;
 	flex-direction: row;
 	height: 100%;
+	position: relative;
+
+	> .login-notifications {
+		position: absolute;
+		top: 0.5rem;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(32rem, 94vw);
+		z-index: 1;
+	}
 }
 </style>

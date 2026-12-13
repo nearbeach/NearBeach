@@ -8,11 +8,19 @@ Create New Users
 
 1. Log into NearBeach as an administrator
 
-2. Choose the "Administration" option in the menu and select the "Users"
+2. Choose "Settings" (the cog in the top navigation) and select "Users"
 
-3. The "User List" page will load
+3. The user search page will load
 
-4. Click the "Create a new User" to start creating a new user
+4. Click "Add new user"
+
+5. Fill out the username, email and a password (it has to pass the password rules - not too short, too common or all numbers), then click "Create new user"
+
+.. note::
+    A new user can only sign in once they are in a group. Add them to a group straight after creating them (see below).
+
+.. note::
+    Only a superuser can make someone a superuser, and only a superuser can change, deactivate or reset the password of a superuser. You can not deactivate your own account or remove your own superuser status.
 
 
 Assigning Permissions and Groups to Users
@@ -20,9 +28,9 @@ Assigning Permissions and Groups to Users
 
 1. Log into NearBeach as an administrator
 
-2. Choose the "Administration" option in the menu and select the "Users"
+2. Choose "Settings" (the cog in the top navigation) and select "Users"
 
-3. The "User List" page will load
+3. The user search page will load
 
 4. Search for the user
 
@@ -30,25 +38,28 @@ Assigning Permissions and Groups to Users
 
 6. User information page will load
 
-7. Scroll to the "User List" section
+7. Scroll to the "Groups and permission sets" section
 
-8. Click on the "Add User" button
-
-9. A permission modal will appear. Select the correct permission set and group. Click "Add user" to add the permission sets and groups to the user
+8. In "Add people", tick the groups and permission sets to give them, then click "Add". Every group ticked is combined with every permission set ticked
 
 
 .. note::
-    To annotate that the user is a team leader for that group - tick the checkbox for that group
+    To annotate that the user is a team leader for that group - tick the "Group leader" checkbox on that group's row
 
+
+Resetting a Password
+====================
+
+Open the user, click "Reset password", and type the new password twice. The password has to pass the same rules as a new user's. The password is never shown or logged - the audit log only records that it changed, and the user is signed out of their other sessions.
 
 Removing User from system
 =========================
 
 1. Log into NearBeach as an administrator
 
-2. Choose the "Administration" option in the menu and select the "Users"
+2. Choose "Settings" (the cog in the top navigation) and select "Users"
 
-3. The "User List" page will load
+3. The user search page will load
 
 4. Search for the user
 
@@ -56,11 +67,11 @@ Removing User from system
 
 6. User information page will load
 
-7. Scroll to the "User List" section
+7. Scroll to the "Groups and permission sets" section
 
-8. Remove all groups and permissions the user has. This will effectively remove them from the system. They will not be able to log into NearBeach
+8. Click "Remove" on every row. This will effectively remove them from the system. They will not be able to log into NearBeach
 
-9. Un-tick the "User Active" tick box and then save
+9. Switch "Active" to "No" and then click "Update user"
 
 NearBeach does not recommend deleting users. As a delete command will cause a cascade of deletes, and will delete any object that has been modified by the user, or created by them. This will result in data loss.
 

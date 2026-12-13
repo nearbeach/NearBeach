@@ -149,10 +149,14 @@ class AuditService:
         destination: str,
         before: Snapshot,
         instance: models.Model,
+        status_is_a_name: bool = False,
     ) -> Optional[AuditLog]:
         """
         Log the difference between `before` (taken ahead of the save) and the instance now.
         Returns None, and writes nothing, when no logged field changed.
+
+        A change to `status` is logged as a status change (or a close). Pass `status_is_a_name` when the object
+        is itself a status - its `status` field is its name, and renaming one is a plain update.
         """
         changes = cls.diff(before, cls.snapshot(instance), instance)
         if not changes:
@@ -162,7 +166,7 @@ class AuditService:
         summary = str(_("Updated"))
 
         # Closing is the change people most want to find, so name it
-        if "status" in changes:
+        if "status" in changes and not status_is_a_name:
             action = str(AuditAction.STATUS_CHANGE)
             summary = str(_("Status changed"))
             new_status = getattr(instance, "status", None)

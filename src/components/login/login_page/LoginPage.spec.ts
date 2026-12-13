@@ -21,6 +21,18 @@ vi.mock("@/composables/useSsoProviders.ts", async () => {
   };
 });
 
+// Same for the notifications - see useActiveNotifications.spec.ts
+const { loadNotificationsMock } = vi.hoisted(() => ({ loadNotificationsMock: vi.fn() }));
+vi.mock("@/composables/useActiveNotifications.ts", async () => {
+  const { ref } = await import("vue");
+  return {
+    useActiveNotifications: () => ({
+      notifications: ref([{ id: 1, header: "Maintenance", message: "Down tonight" }]),
+      loadNotifications: loadNotificationsMock,
+    }),
+  };
+});
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
@@ -67,6 +79,14 @@ describe("LoginPage", () => {
     expect(wrapper.findComponent(LoginImage).exists()).toBe(true);
     expect(wrapper.findComponent(LoginPanel).isVisible()).toBe(true);
     expect(wrapper.findComponent(TwoFactorPanel).isVisible()).toBe(false);
+  });
+
+  test("loads and shows the notifications for the login screen", () => {
+    wrapper = mountLoginPage();
+
+    expect(loadNotificationsMock).toHaveBeenCalled();
+    expect(wrapper.find(".notification-banner").text()).toContain("Maintenance");
+    expect(wrapper.find(".notification-banner").text()).toContain("Down tonight");
   });
 
   test("renders TwoFactorPanel after successful login attempt", async () => {
