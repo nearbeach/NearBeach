@@ -15,7 +15,6 @@ from NearBeach.services.abstraction.object_services_abstraction import (
     ObjectId,
     ServiceResponse,
 )
-from NearBeach.utils.enums.audit_enums import AuditAction
 
 DESTINATION = "oauth_application"
 Application = get_application_model()

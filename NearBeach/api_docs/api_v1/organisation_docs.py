@@ -8,8 +8,6 @@ work out what they return - every one is described here with `request=` / `respo
 """
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, OpenApiTypes, extend_schema
 
-from NearBeach.serializers.customer_link_serializer import CustomerLinkSerializer
-from NearBeach.serializers.customer_serializer import CustomerSerializer
 from NearBeach.serializers.documentation.document_delete_serializer import DocumentDeleteSerializer
 from NearBeach.serializers.documentation.document_serializer import DocumentSerializer
 from NearBeach.serializers.documentation.file_system_serializer import FileSystemSerializer

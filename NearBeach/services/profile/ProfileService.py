@@ -3,7 +3,6 @@
 import os
 from typing import Any, Dict, Optional
 
-from django.conf import settings
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password

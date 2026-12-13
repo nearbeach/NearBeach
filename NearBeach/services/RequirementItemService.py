@@ -1,8 +1,7 @@
 from rest_framework import status
 
-from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import Exists, OuterRef, QuerySet, Q, F
+from django.db.models import Exists, OuterRef, QuerySet, Q
 from django.utils import timezone
 
 from NearBeach.models.requirement.requirement_item import RequirementItem
@@ -15,7 +14,6 @@ from NearBeach.services.abstraction.object_services_abstraction import (
     ServiceResponse,
 )
 from NearBeach.services.AuditService import AuditService
-from NearBeach.utils.api.check_group_list import check_group_list
 
 
 class RequirementItemService(ObjectServiceAbstraction):

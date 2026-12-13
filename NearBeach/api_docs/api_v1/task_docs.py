@@ -25,7 +25,6 @@ from NearBeach.serializers.task_serializer import (
     TaskSerializer,
 )
 from NearBeach.serializers.public_link_serializer import PublicLinkSerializer
-from NearBeach.serializers.sprint_serializer import SprintSerializer
 from NearBeach.serializers.user_list_serializer import UserListSerializer
 
 TAGS = ["Tasks"]

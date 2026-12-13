@@ -9,16 +9,11 @@ work out what they return - every one is described here with `request=` / `respo
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, OpenApiTypes, extend_schema
 
 from NearBeach.serializers.audit_log_serializer import AuditLogSerializer
-from NearBeach.serializers.customer_link_serializer import CustomerLinkSerializer
-from NearBeach.serializers.customer_serializer import CustomerSerializer
 from NearBeach.serializers.documentation.document_delete_serializer import DocumentDeleteSerializer
 from NearBeach.serializers.documentation.document_serializer import DocumentSerializer
 from NearBeach.serializers.documentation.file_system_serializer import FileSystemSerializer
-from NearBeach.serializers.group_and_user_serializer import GroupAndUserSerializer
-from NearBeach.serializers.group_list_serializer import GroupListSerializer
 from NearBeach.serializers.object_data.link_serializer import LinkSerializer
 from NearBeach.serializers.object_data.note_serializer import NoteSerializer
-from NearBeach.serializers.organisation_link_serializer import OrganisationLinkSerializer
 from NearBeach.serializers.requirement_item_serializer import (
     RequirementItemDetailSerializer,
     RequirementItemPatchSerializer,
@@ -26,7 +21,6 @@ from NearBeach.serializers.requirement_item_serializer import (
 )
 from NearBeach.serializers.public_link_serializer import PublicLinkSerializer
 from NearBeach.serializers.sprint_serializer import SprintSerializer
-from NearBeach.serializers.user_list_serializer import UserListSerializer
 
 TAGS = ["RequirementItems"]
 

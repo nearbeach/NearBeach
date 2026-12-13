@@ -4,7 +4,7 @@ from rest_framework import status
 
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import Exists, OuterRef, QuerySet, Q, F, Max
+from django.db.models import QuerySet, Q, F, Max
 from django.utils import timezone
 
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
@@ -17,7 +17,6 @@ from NearBeach.services.abstraction.object_services_abstraction import (
     ServiceResponse,
 )
 from NearBeach.services.AuditService import AuditService
-from NearBeach.utils.api.check_group_list import check_group_list
 
 
 # The objects a card can be linked to. A requirement item has no group of its own - its requirement holds the access

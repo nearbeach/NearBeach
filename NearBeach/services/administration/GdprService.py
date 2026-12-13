@@ -16,7 +16,7 @@ their values, and the erasure is recorded in the audit log without any personal 
 import logging
 import re
 import uuid
-from typing import Any, Dict, List, Optional, Set, Tuple, cast
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from django.contrib.auth.models import User
 from django.db import models, transaction
