@@ -28,7 +28,7 @@ def totp_token(device):
     return str(totp.token()).zfill(device.digits)
 
 
-class LoginHardeningTestBase(APITestCase):
+class LoginHardeningTestBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
     def setUp(self):
@@ -45,7 +45,7 @@ class LoginHardeningTestBase(APITestCase):
         return TOTPDevice.objects.create(user=User.objects.get(username=username), name="phone", confirmed=True)
 
 
-class BasicAuthenticationTests(LoginHardeningTestBase):
+class BasicAuthenticationTests(LoginHardeningTestBase, APITestCase):
     """HTTP Basic is a password-only way into the API, so it must not be a way around two-factor authentication"""
 
     @staticmethod
@@ -86,7 +86,7 @@ class BasicAuthenticationTests(LoginHardeningTestBase):
         self.assertEqual(response.json()["status"], "success")
 
 
-class ThrottleAddressTests(LoginHardeningTestBase):
+class ThrottleAddressTests(LoginHardeningTestBase, APITestCase):
     """The login rate limit is only worth anything if a visitor can not pick their own address"""
 
     @staticmethod
@@ -125,7 +125,7 @@ class ThrottleAddressTests(LoginHardeningTestBase):
         self.assertEqual(other, [401])
 
 
-class AdminLoginTests(LoginHardeningTestBase):
+class AdminLoginTests(LoginHardeningTestBase, APITestCase):
     """The Django admin login is a second way in with a password - it needs the same protection"""
 
     @staticmethod

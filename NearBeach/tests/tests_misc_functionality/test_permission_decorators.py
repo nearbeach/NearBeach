@@ -18,7 +18,7 @@ def view_returning_the_level(request, *args, **kwargs):
     return kwargs["user_level"]
 
 
-class DecoratorTestBase(TestCase):
+class DecoratorTestBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
     def setUp(self):
@@ -30,7 +30,7 @@ class DecoratorTestBase(TestCase):
         return SimpleNamespace(path=path, user=User.objects.get(username=username))
 
 
-class ObjectPermissionTests(DecoratorTestBase):
+class ObjectPermissionTests(DecoratorTestBase, TestCase):
     def call(self, path, username="team_member", minimum=1, **decorator_kwargs):
         view = object_permission(minimum, **decorator_kwargs)(view_returning_the_level)
         return view(self.request(path, username))
@@ -111,7 +111,7 @@ class ObjectPermissionTests(DecoratorTestBase):
             self.call("/api/v1/requirement_item/99999/")
 
 
-class AdditivePermissionTests(DecoratorTestBase):
+class AdditivePermissionTests(DecoratorTestBase, TestCase):
     """read_only_extra has project=1 and project_note=1 in one permission set; read_only has no extras"""
 
     def call(self, username, additive_permission="project_note", minimum=2, path="/api/v1/project/2/"):
@@ -167,7 +167,7 @@ class AdditivePermissionTests(DecoratorTestBase):
             self.call("read_only")
 
 
-class DestinationPermissionTests(DecoratorTestBase):
+class DestinationPermissionTests(DecoratorTestBase, TestCase):
     """For routes with no object id (list, create): the level is the user's highest in any group"""
 
     def call(self, path, username="team_member", minimum=1):

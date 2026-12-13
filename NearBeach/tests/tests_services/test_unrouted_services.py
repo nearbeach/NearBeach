@@ -15,7 +15,7 @@ from NearBeach.services.organisation.OrganisationService import OrganisationServ
 from NearBeach.services.sprint.SprintService import SprintService
 
 
-class ServiceTestBase(TestCase):
+class ServiceTestBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
     def setUp(self):
@@ -26,7 +26,7 @@ class ServiceTestBase(TestCase):
         return SimpleNamespace(data=data or {}, user=self.user, method=method)
 
 
-class OrganisationServiceTests(ServiceTestBase):
+class OrganisationServiceTests(ServiceTestBase, TestCase):
     service = OrganisationService(destination="organisation", location_id=1)
     body = {"name": "Acme", "website": "https://acme.example", "email": "hello@acme.example"}
 
@@ -155,7 +155,7 @@ class OrganisationServiceTests(ServiceTestBase):
         self.assertEqual(self._list(search="Hidden"), [])
 
 
-class CustomerServiceTests(ServiceTestBase):
+class CustomerServiceTests(ServiceTestBase, TestCase):
     service = CustomerService(destination="project", location_id=1)
     body = {"title": 1, "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.org"}
 
@@ -196,7 +196,7 @@ class CustomerServiceTests(ServiceTestBase):
 
 
 
-class SprintServiceTests(ServiceTestBase):
+class SprintServiceTests(ServiceTestBase, TestCase):
     @staticmethod
     def service(pk=1):
         return SprintService(destination="sprint", location_id=pk)
@@ -239,7 +239,7 @@ class SprintServiceTests(ServiceTestBase):
         self.assertEqual(self.service(99999).update(self.request({"title": "x"}, "PATCH"), 99999)[1], status.HTTP_404_NOT_FOUND)
 
 
-class SprintLinkSerializerTests(ServiceTestBase):
+class SprintLinkSerializerTests(ServiceTestBase, TestCase):
     """This module could not even be imported (it took Requirement from the wrong place)"""
 
     def test_a_project_or_a_requirement_can_be_chosen(self):

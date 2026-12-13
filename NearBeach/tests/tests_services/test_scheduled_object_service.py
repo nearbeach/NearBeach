@@ -33,7 +33,7 @@ def body(**changes):
     return data
 
 
-class ServiceBase(TestCase):
+class ServiceBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
     def setUp(self):
@@ -56,7 +56,7 @@ class ServiceBase(TestCase):
         return data
 
 
-class ScheduledObjectServiceTests(ServiceBase):
+class ScheduledObjectServiceTests(ServiceBase, TestCase):
     def test_create_saves_schedule_template_groups_and_audit(self):
         data = self.create()
         scheduled = ScheduledObject.objects.get(pk=data["id"])
@@ -135,7 +135,7 @@ class ScheduledObjectServiceTests(ServiceBase):
         self.assertEqual(ids("no_group"), [])
 
 
-class ScheduledObjectRunServiceTests(ServiceBase):
+class ScheduledObjectRunServiceTests(ServiceBase, TestCase):
     monday = datetime.date(2026, 1, 5)
 
     def test_creates_task_with_groups_dates_and_audit_then_not_again(self):

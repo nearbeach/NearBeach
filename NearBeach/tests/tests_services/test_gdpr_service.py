@@ -39,7 +39,7 @@ from NearBeach.services.document.file_handler.LocalFileHandler import LocalFileH
 SERVICE = "NearBeach.services.administration.GdprService"
 
 
-class GdprTestBase(TestCase):
+class GdprTestBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
     def setUp(self):
@@ -127,7 +127,7 @@ class GdprTestBase(TestCase):
         return AuditLog.objects.filter(object_type=object_type, object_id=object_id)
 
 
-class SearchTests(GdprTestBase):
+class SearchTests(GdprTestBase, TestCase):
     def test_finds_customers_by_every_word_across_name_email_and_id(self):
         organisation = self.make_organisation()
         jane = self.make_customer(organisation)
@@ -190,7 +190,7 @@ class SearchTests(GdprTestBase):
         self.assertEqual(GdprService.search(self.request(query={}))[1], status.HTTP_400_BAD_REQUEST)
 
 
-class PreviewTests(GdprTestBase):
+class PreviewTests(GdprTestBase, TestCase):
     def test_a_customer_preview_offers_the_organisations_objects_that_mention_them(self):
         organisation = self.make_organisation()
         other_organisation = self.make_organisation("Other")
@@ -319,7 +319,7 @@ class PreviewTests(GdprTestBase):
         self.assertEqual(GdprService.preview(self.request(query={"type": "banana", "id": 1}))[1], status.HTTP_400_BAD_REQUEST)
 
 
-class EraseCustomerTests(GdprTestBase):
+class EraseCustomerTests(GdprTestBase, TestCase):
     def setUp(self):
         super().setUp()
         self.organisation = self.make_organisation()
@@ -460,7 +460,7 @@ class EraseCustomerTests(GdprTestBase):
         self.assertFalse(Customer.objects.filter(pk=self.customer.pk).exists())
 
 
-class EraseOrganisationTests(GdprTestBase):
+class EraseOrganisationTests(GdprTestBase, TestCase):
     def setUp(self):
         super().setUp()
         self.organisation = self.make_organisation()
@@ -535,7 +535,7 @@ class EraseOrganisationTests(GdprTestBase):
         self.assertTrue(Project.objects.filter(pk=self.objects.project.pk).exists())
 
 
-class EraseUserTests(GdprTestBase):
+class EraseUserTests(GdprTestBase, TestCase):
     def setUp(self):
         super().setUp()
         self.person = User.objects.create_user("leaving", "leaving@example.com", "Unused-pw-1!", first_name="Lee", last_name="Leaving")

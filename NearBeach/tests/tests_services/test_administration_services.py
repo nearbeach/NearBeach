@@ -22,7 +22,7 @@ from NearBeach.services.administration.UserAdminService import UserAdminService
 from NearBeach.services.administration.UserGroupService import UserGroupService
 
 
-class AdministrationServiceBase(TestCase):
+class AdministrationServiceBase:
     fixtures = ["NearBeach_basic_setup.json"]
     password = "Str0ng-and-Unusual-pw-9!"
 
@@ -53,7 +53,7 @@ class AdministrationServiceBase(TestCase):
         return AuditLog.objects.filter(object_type=object_type, object_id=object_id)
 
 
-class PermissionSetServiceTests(AdministrationServiceBase):
+class PermissionSetServiceTests(AdministrationServiceBase, TestCase):
     @staticmethod
     def service(pk=0):
         return PermissionSetService(destination="permission_set", location_id=pk)
@@ -171,7 +171,7 @@ class PermissionSetServiceTests(AdministrationServiceBase):
         self.assertEqual(http_status, status.HTTP_201_CREATED)
 
 
-class GroupAdminServiceTests(AdministrationServiceBase):
+class GroupAdminServiceTests(AdministrationServiceBase, TestCase):
     @staticmethod
     def service(pk=0):
         return GroupAdminService(destination="group", location_id=pk)
@@ -276,7 +276,7 @@ class GroupAdminServiceTests(AdministrationServiceBase):
         self.assertIn("Fresh", [group.name for group in UserInitialDataView._get_all_groups()])
 
 
-class UserAdminServiceTests(AdministrationServiceBase):
+class UserAdminServiceTests(AdministrationServiceBase, TestCase):
     @staticmethod
     def service(pk=0):
         return UserAdminService(destination="user", location_id=pk)
@@ -436,7 +436,7 @@ class UserAdminServiceTests(AdministrationServiceBase):
         self.assertEqual(list(updates.get().changes), ["first_name"])
 
 
-class UserGroupServiceTests(AdministrationServiceBase):
+class UserGroupServiceTests(AdministrationServiceBase, TestCase):
     @staticmethod
     def service():
         return UserGroupService(destination="user_group", location_id=0)
