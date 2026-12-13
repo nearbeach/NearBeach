@@ -128,6 +128,11 @@ async function updateData() {
 				>
 					{{ t('general_detail_component.back_to_requirement') }}
 				</RouterLink>
+				<RouterLink v-if="objectStore.destination === 'change_task'"
+					:to="`/request_for_change/${objectStore.parent_id}/`"
+				>
+					{{ t('change_task.back_to_request_for_change') }}
+				</RouterLink>
 			</p>
 		</WlkCardHeader>
 		<WlkTextInput

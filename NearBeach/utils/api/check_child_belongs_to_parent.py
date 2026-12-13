@@ -1,10 +1,12 @@
 from django.db.models import Manager
 
+from NearBeach.models.request_for_change.change_task import ChangeTask
 from NearBeach.models.requirement.requirement_item import RequirementItem
 from NearBeach.utils.api.get_destination import get_child_object_from_url
 
 # child destination -> (parent destination, child objects, name of the field holding the parent's id)
 _CHILD_OBJECTS: dict[str, tuple[str, Manager, str]] = {
+    "change_task": ("request_for_change", ChangeTask.objects, "request_for_change_id"),
     "requirement_item": ("requirement", RequirementItem.objects, "requirement_id"),
 }
 

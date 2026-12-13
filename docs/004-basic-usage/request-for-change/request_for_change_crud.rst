@@ -19,23 +19,84 @@ Create New Request For Change
 
 #. In the dropdown, click on the option "New Request for Change"
 
-#. The "New Request for Change" wizard will load. The steps are broken down into;
+#. Give the request for change a title and choose the group it belongs to, then click "Create". Nothing else is
+   needed at this point - you are taken straight to the new draft.
 
-    #. **Description** - A basic description/summary of the RFC and what it entails
+#. Fill out the rest of the draft. Each section saves on its own:
 
-    #. **Detail** - Detailing the priorty of the RFC along with those responsible
+    #. **General details** - the title and the description
 
-    #. **Risk** - Outlining the risk of the RFC, and the implications if RFC is not implemented
+    #. **Change details** - type, version number, change lead, priority, risk, impact and the implementation start,
+       end and release dates. The change lead has to belong to one of the groups of the request for change.
 
-    #. **Implementation** - Outline of the process around implementing
+    #. **Plans** (tabs) - the risk and impact analysis, the implementation plan, the back out plan and the test plan
 
-    #. **Back out** - Outline of the back out plan if something goes wrong
+    #. **Run sheet** (tab) - the change tasks (see below). The start, end and release dates follow the change tasks
+       as they are added.
 
-    #. **Test plan** - Outline the test plan to make sure all services are functioning
+#. Once everything is filled out, click "Submit for approval" (see "Starting Request For Change").
 
-#. Fill out all the fields with appropriate information and submit. You will be redirected to the newly created RFC draft.
+.. note:: Only a draft can be edited. After it has been submitted only the change lead can be changed.
 
-#. You will now be able to create the run sheet, by adding in "Change Tasks". Once completed, submit the RFC for approval
+Search for Request For Change
+=============================
+
+#. In the navigation menu at the top of the page. Click on the option "Find Objects"
+
+#. In the dropdown, click on the option "List all Objects"
+
+#. The "Search" page will load. Use the search field to search for your required request for change.
+
+.. note:: Spaces are considered wildcards in this search.
+
+Update Request For Change
+=========================
+
+#. Use the method above to find the appropriate Request for Change you wish to edit.
+
+#. Edit the fields while the request for change is a draft. Click the "Update" button under each section to save it.
+
+Create Change Tasks
+===================
+
+.. image:: run-sheet-screenshot.png
+    :width: 600
+    :alt: Screenshot of the Run Sheet under the Request for Change
+
+**Assumption:** You are currently on a draft of a Request for Change
+
+#. Open the "Run sheet" tab and click on "New change task"
+
+#. Fill out the title, the start and end date, the assigned user and the QA user. Only members of the groups of the
+   request for change can be chosen.
+
+#. Click "Create". You are taken to the new change task, which also appears on the run sheet.
+
+Update Change Tasks
+===================
+
+.. image:: run-sheet-list-screenshot.png
+    :width: 600
+    :alt: Screenshot of the run sheet list
+
+#. Find the Change Task you would like to edit on the run sheet, and click on it
+
+#. Edit the title, description, dates, people, "required by" and downtime, then save
+
+#. The "Blocks" tab defines which change tasks have to finish before this one can start. A change task can not block
+   itself, and two change tasks can not wait on each other.
+
+#. The "Activity" tab lists every change that was made to the change task
+
+#. To delete the change task (draft only, full permission needed) click "Delete change task" and confirm
+
+#. To navigate back to the Request for Change, click on the "Back to the request for change" link at the top of the page
+
+.. note:: The run sheet can only be changed while the request for change is a draft.
+
+Starting Request For Change").
+
+.. note:: Only a draft can be edited. After it has been submitted only the change lead can be changed.
 
 Search for Request For Change
 =============================
@@ -112,3 +173,22 @@ Starting Request For Change
 #. At least one team leader from each group has to approve with no rejections
 
 #. If there are no team leaders for the groups, an auto approval process will occur
+
+#. Every group that has a group leader has to approve. A group leader sees "Approve" and "Reject" buttons while the
+   request for change is waiting. Any rejection rejects the whole request for change.
+
+#. Once every group has approved, the request for change and all its change tasks become "Approved"
+
+Running The Request For Change
+==============================
+
+#. An approved request for change is started with the "Start / resume" button. A waiting or rejected request for
+   change can be sent "Back to draft" to be changed and submitted again.
+
+#. While it is started, the request for change can be paused, sent to QA, finished or failed.
+
+#. While it is started, each change task on the run sheet can be started, paused, sent to QA, finished or failed.
+   Finishing or failing a change task has to be confirmed. A change task that is blocked by a change task that has not
+   finished can not be started.
+
+#. A request for change can only be finished once every change task is finished, rejected or failed.

@@ -110,6 +110,7 @@ export const usePermissionStore = defineStore('permissions', {
             const allowed_destinations = [
                 "kanban_board",
                 "project",
+                "request_for_change",
                 "requirement",
                 "task"
             ];

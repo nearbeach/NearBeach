@@ -1,11 +1,13 @@
 from NearBeach.utils.enums.request_for_change_enums import RequestForChangeStatus, RequestForChangePriority, \
-    RequestForChangeType, RequestForChangeRisk, RequestForChangeImpact
+    RequestForChangeType, RequestForChangeRisk, RequestForChangeImpact, RequestForChangeApproval
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
-from NearBeach.models.request_for_change.request_for_change import RequestForChange
+from NearBeach.models.request_for_change.request_for_change import RequestForChange, RequestForChangeGroupApproval
 from NearBeach.serializers.abstraction.meta_data_serializer_mixin import MetaDataSerializerMixin
 from NearBeach.serializers.abstraction.base_object_serializer import BaseObjectSerializer
 from NearBeach.serializers.enum_serializer import EnumField
 from NearBeach.serializers.group_serializer import GroupSerializer
+from NearBeach.serializers.user.user_field import UserField
 from NearBeach.serializers.user.user_serializer import UserSerializer
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 
@@ -17,9 +19,9 @@ class RequestForChangeSerializer(MetaDataSerializerMixin, serializers.ModelSeria
         enum=RequestForChangeImpact,
         required=False,
     )
-    lead = UserSerializer(
-        # TODO - set the write ability
-        read_only=True,
+    lead = UserField(
+        required=False,
+        allow_null=True,
     )
     priority = EnumField(
         enum=RequestForChangePriority,
@@ -29,26 +31,46 @@ class RequestForChangeSerializer(MetaDataSerializerMixin, serializers.ModelSeria
         enum=RequestForChangeRisk,
         required=False,
     )
+    # Only ever changed through the submit / approve / reject / status actions
     status = EnumField(
         enum=RequestForChangeStatus,
-        required=False,
+        read_only=True,
     )
     type = EnumField(
         enum=RequestForChangeType,
         required=False,
+        allow_null=True,
     )
 
+    def validate(self, attrs):
+        """Dates must run start <= end <= release (checked against the stored values for a PATCH)"""
+        instance = self.instance
+        dates = {}
+        for name in ("implementation_start_date", "implementation_end_date", "implementation_release_date"):
+            dates[name] = attrs[name] if name in attrs else getattr(instance, name, None)
+
+        start, end, release = (
+            dates["implementation_start_date"],
+            dates["implementation_end_date"],
+            dates["implementation_release_date"],
+        )
+        if start is not None and end is not None and end < start:
+            raise serializers.ValidationError(
+                {"implementation_end_date": _("The end date can not be before the start date")}
+            )
+        if end is not None and release is not None and release < end:
+            raise serializers.ValidationError(
+                {"implementation_release_date": _("The release date can not be before the end date")}
+            )
+
+        return attrs
+
     def create(self, validated_data):
-        """Method for creating a request_for_change"""
+        """Method for creating a request_for_change - everything but the title and groups is filled in later"""
         group_list = validated_data.pop("group_list", [])
 
-        # Extract data we need
-        validated_data["priority"] = RequestForChangePriority.MEDIUM
-        validated_data["risk"] = RequestForChangeRisk.MODERATE
-        validated_data["status"] = RequestForChangeStatus.DRAFT
-        validated_data["type"] = RequestForChangeType.MEDIUM
-
         # Create the request_for_change
+        validated_data["status"] = RequestForChangeStatus.DRAFT
         request_for_change = RequestForChange.objects.create(**validated_data)
 
         # Create the group list
@@ -108,7 +130,40 @@ class RequestForChangeSerializer(MetaDataSerializerMixin, serializers.ModelSeria
             "implementation_plan",
             "backout_plan",
             "test_plan",
+            "group_list",
+            "user_list",
+            "date_created",
+            "date_modified",
+            "meta_data",
         ]
+
+
+class RequestForChangeGroupApprovalSerializer(serializers.ModelSerializer):
+    """One group's approval of a request for change"""
+
+    approval = EnumField(
+        enum=RequestForChangeApproval,
+        read_only=True,
+    )
+    group = GroupSerializer(
+        read_only=True,
+    )
+    can_approve = serializers.BooleanField(
+        read_only=True,
+        help_text="True when the signed in user leads this group and its approval is still waiting",
+    )
+
+    class Meta:
+        model = RequestForChangeGroupApproval
+        fields = ["group_approval_id", "group", "approval", "can_approve"]
+
+
+class RequestForChangeStatusSerializer(serializers.Serializer):
+    """Body for moving a request for change on to another status"""
+
+    status = EnumField(
+        enum=RequestForChangeStatus,
+    )
 
 
 class RequestForChangeDetailSerializer(RequestForChangeSerializer):

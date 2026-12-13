@@ -3,7 +3,10 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from NearBeach.models.customer import Customer
+from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.project import Project
+from NearBeach.models.request_for_change.change_task import ChangeTask, ChangeTaskBlock
+from NearBeach.models.request_for_change.request_for_change import RequestForChange
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 
 
@@ -43,4 +46,38 @@ class ListQueryCountTests(BaseApiClass):
             customer.save()
         large, _ = self._count("/api/v1/organisation/1/customer/")
 
+        self.assertEqual(small, large)
+
+    def test_request_for_change_list_query_count_does_not_grow_with_rows(self):
+        _, response = self._count("/api/v1/request_for_change/")
+        self.assertGreater(len(response.data["results"]), 1)
+
+        small, _ = self._count("/api/v1/request_for_change/")
+        for rfc in RequestForChange.objects.filter(is_deleted=False):
+            rfc.pk = None
+            rfc.save()
+            ObjectAssignment.objects.create(
+                group_id=1, request_for_change=rfc, change_user_id=1, creation_user_id=1
+            )
+        # New group access rows reset the permission cache - warm it again before counting
+        self._count("/api/v1/request_for_change/")
+        large, response = self._count("/api/v1/request_for_change/")
+
+        self.assertGreater(len(response.data["results"]), 2)
+        self.assertEqual(small, large)
+
+    def test_change_task_list_query_count_does_not_grow_with_rows(self):
+        url = "/api/v1/request_for_change/2/change_task/"
+        self._count(url)
+        small, _ = self._count(url)
+
+        first = ChangeTask.objects.get(pk=2)
+        for _ in range(4):
+            task = ChangeTask.objects.get(pk=2)
+            task.pk = None
+            task.save()
+            ChangeTaskBlock.objects.create(change_task_blocks=first, blocked_change_task=task, change_user_id=1, creation_user_id=1)
+        large, response = self._count(url)
+
+        self.assertEqual(len(response.data), 5)
         self.assertEqual(small, large)

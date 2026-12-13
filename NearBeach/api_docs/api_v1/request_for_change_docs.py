@@ -9,8 +9,6 @@ work out what they return - every one is described here with `request=` / `respo
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, OpenApiTypes, extend_schema
 
 from NearBeach.serializers.audit_log_serializer import AuditLogSerializer
-from NearBeach.serializers.customer_link_serializer import CustomerLinkSerializer
-from NearBeach.serializers.customer_serializer import CustomerSerializer
 from NearBeach.serializers.documentation.document_delete_serializer import DocumentDeleteSerializer
 from NearBeach.serializers.documentation.document_serializer import DocumentSerializer
 from NearBeach.serializers.documentation.file_system_serializer import FileSystemSerializer
@@ -18,14 +16,14 @@ from NearBeach.serializers.group_and_user_serializer import GroupAndUserSerializ
 from NearBeach.serializers.group_list_serializer import GroupListSerializer
 from NearBeach.serializers.object_data.link_serializer import LinkSerializer
 from NearBeach.serializers.object_data.note_serializer import NoteSerializer
-from NearBeach.serializers.organisation_link_serializer import OrganisationLinkSerializer
 from NearBeach.serializers.request_for_change_serializer import (
     RequestForChangeDetailSerializer,
+    RequestForChangeGroupApprovalSerializer,
     RequestForChangePatchSerializer,
+    RequestForChangeStatusSerializer,
     RequestForChangeSerializer,
 )
 from NearBeach.serializers.public_link_serializer import PublicLinkSerializer
-from NearBeach.serializers.sprint_serializer import SprintSerializer
 from NearBeach.serializers.user_list_serializer import UserListSerializer
 
 TAGS = ["RequestForChanges"]
@@ -65,14 +63,14 @@ REQUEST_FOR_CHANGE_SCHEMA = {
     ),
     "create": _doc(
         "Create a request_for_change",
-        "Requires permission level 3 or above. `group_list` is required and must only contain groups "
-        "the user belongs to.",
+        "Requires permission level 3 or above. Only `title` and `group_list` are needed - `group_list` must only contain groups "
+        "the user belongs to. Everything else is filled out later, before the request_for_change is submitted.",
         responses=_responses({201: RequestForChangeSerializer}, 400, 403),
     ),
     "retrieve": _doc("Get a request_for_change", responses=_responses({200: RequestForChangeDetailSerializer}, 403, 404)),
     "partial_update": _doc(
         "Update a request_for_change",
-        "Send only the fields to change. Groups, users and organisation have their own endpoints, and "
+        "Send only the fields to change. Only a Draft can be edited (the lead can always change). `lead` is a user id of someone in the request_for_change's groups, and `status` is read only (see the submit, approve, reject and status endpoints). Groups and users have their own endpoints, and "
         "`status` is the id of a request_for_change status. The response is the updated request_for_change in this same shape. "
         "`meta_data` is merged into the stored JSON object (JSON Merge Patch): keys you send are added or "
         "updated, keys you leave out are kept, and a key set to `null` is deleted. It must be an object and "
@@ -91,21 +89,6 @@ REQUEST_FOR_CHANGE_SCHEMA = {
         "field that moved as `{field: {old, new}}`. Requires read permission. Entries are removed after the "
         "configured retention period.",
         responses=_responses({200: AuditLogSerializer(many=True)}, 403, 404),
-    ),
-    "customer": _doc(
-        "List customers linked to a request_for_change",
-        responses=_responses({200: CustomerSerializer(many=True)}, 403, 404),
-    ),
-    "customer_create": _doc(
-        "Link a customer to a request_for_change",
-        "Returns the complete list of customers linked to the request_for_change.",
-        request=CustomerLinkSerializer,
-        responses=_responses({201: CustomerSerializer(many=True)}),
-    ),
-    "customer_delete": _doc(
-        "Unlink a customer from a request_for_change",
-        parameters=[_path_id("customer_pk", "ID of the customer link")],
-        responses=_responses({204: None}),
     ),
     "documents": _doc(
         "List documents and folders of a request_for_change",
@@ -192,19 +175,6 @@ REQUEST_FOR_CHANGE_SCHEMA = {
         parameters=[_path_id("note_pk", "ID of the note")],
         responses=_responses({204: None}),
     ),
-    "organisation": _doc(
-        "Get the organisation linked to a request_for_change",
-        responses=_responses({200: OrganisationLinkSerializer}),
-    ),
-    "organisation_create": _doc(
-        "Link an organisation to a request_for_change",
-        request=OrganisationLinkSerializer,
-        responses=_responses({201: OrganisationLinkSerializer}),
-    ),
-    "organisation_delete": _doc(
-        "Unlink the organisation from a request_for_change",
-        responses=_responses({204: None}),
-    ),
     "public_link": _doc(
         "List public links of a request_for_change",
         responses=_responses({200: PublicLinkSerializer(many=True)}, 403, 404),
@@ -236,20 +206,40 @@ REQUEST_FOR_CHANGE_SCHEMA = {
         ],
         responses=_responses({204: None}),
     ),
-    "sprint": _doc(
-        "List sprints of a request_for_change",
-        responses=_responses({200: SprintSerializer(many=True)}, 403, 404),
+    "approvals": _doc(
+        "List the group approvals of a request_for_change",
+        "One row per group assigned when the request_for_change was submitted. `can_approve` is true when the "
+        "signed in user leads the group and its approval is still waiting.",
+        responses=_responses({200: RequestForChangeGroupApprovalSerializer(many=True)}, 403, 404),
     ),
-    "sprint_create": _doc(
-        "Create a sprint on a request_for_change",
-        "`start_date` and `end_date` are required.",
-        request=SprintSerializer,
-        responses=_responses({201: SprintSerializer}),
+    "approve": _doc(
+        "Approve a request_for_change as a group leader",
+        "Approves for every group the user leads on this request_for_change. Once no group is waiting the "
+        "request_for_change (and its change tasks) become Approved. 403 when the user leads none of the waiting groups.",
+        request=None,
+        responses=_responses({200: RequestForChangeStatusSerializer}, 400, 403, 404),
     ),
-    "sprint_delete": _doc(
-        "Delete a sprint from a request_for_change",
-        parameters=[_path_id("sprint_pk", "ID of the sprint")],
-        responses=_responses({204: None}),
+    "reject": _doc(
+        "Reject a request_for_change as a group leader",
+        "Rejects the whole request_for_change. 403 when the user leads none of the waiting groups.",
+        request=None,
+        responses=_responses({200: RequestForChangeStatusSerializer}, 400, 403, 404),
+    ),
+    "change_status": _doc(
+        "Move a request_for_change through its life cycle",
+        "Allowed moves: Waiting/Rejected -> Draft, Approved -> Started, Started -> Paused / Ready for QA / "
+        "Finished / Failed, Paused -> Started / Failed, Ready for QA -> Started / Finished / Failed. Submitting, "
+        "approving and rejecting have their own endpoints. Requires edit permission (level 2).",
+        request=RequestForChangeStatusSerializer,
+        responses=_responses({200: RequestForChangeStatusSerializer}),
+    ),
+    "submit": _doc(
+        "Submit a draft request_for_change for approval",
+        "Every field needed by the approvers (description, type, lead, the three dates, risk and impact analysis, "
+        "implementation, backout and test plans) has to be filled out - a 400 lists the missing ones. Creates one "
+        "approval per group; groups without a group leader approve themselves. Requires edit permission (level 2).",
+        request=None,
+        responses=_responses({200: RequestForChangeStatusSerializer}),
     ),
     "users_list_create": _doc(
         "Add a user to a request_for_change",

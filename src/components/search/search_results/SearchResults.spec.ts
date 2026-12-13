@@ -148,4 +148,22 @@ describe("SearchResults", () => {
             title: "Test 1",
         });
     });
+
+    test("a request for change status is shown by its label and coloured by its value", async () => {
+        const store = useSearchStore();
+        store.searchResults = [
+            {id: 9, title: "RFC 9", status: {value: 5, label: "Finished"}},
+        ] as never;
+
+        const wrapper = mount(SearchResults, {
+            global: {
+                plugins: [router, i18n],
+            },
+        });
+        await flushPromises();
+
+        const searchCard = wrapper.findComponent({name: "SearchCard"});
+        expect(searchCard.props("status")).toBe("Finished");
+        expect(searchCard.props("higherOrderStatus")).toBe("closed");
+    });
 });

@@ -26,12 +26,24 @@ class RequestForChange(CommonInfo, MetaDataAbstraction):
         blank=True,
         default="",
     )
+    # A new request for change only has a title and groups - the rest is filled out before it is submitted
     type = models.IntegerField(
         choices=RequestForChangeType,
+        null=True,
+        blank=True,
     )
-    implementation_start_date = models.DateTimeField()
-    implementation_end_date = models.DateTimeField()
-    implementation_release_date = models.DateTimeField()
+    implementation_start_date = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    implementation_end_date = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    implementation_release_date = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
     version_number = models.CharField(
         max_length=25,
         blank=True,
@@ -39,11 +51,14 @@ class RequestForChange(CommonInfo, MetaDataAbstraction):
     )
     status = models.IntegerField(
         choices=RequestForChangeStatus,
+        default=RequestForChangeStatus.DRAFT,
     )
     lead = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="RfcLead",
+        null=True,
+        blank=True,
     )
     priority = models.IntegerField(
         choices=RequestForChangePriority,

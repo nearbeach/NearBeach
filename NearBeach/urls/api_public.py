@@ -3,6 +3,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 from NearBeach.views.api_v1 import (
     administration_api_view,
+    change_task_api_view,
     coffee_api_view,
     customer_api_view,
     diagnostic_api_view,
@@ -47,7 +48,7 @@ router.register(r'organisation', organisation_api_view.OrganisationViewSet, base
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')
 router.register(r'sprint', sprint_api_view.SprintViewSet, basename='sprint')
 router.register(r'public_link', public_link_api_view.PublicLinkViewSet, basename='public_link')
-# router.register(r'request_for_change/(?P<request_for_change_id>\d+)/change_task', requirement_item_api_view.RequirementItemViewSet, basename='requirement_item')
+router.register(r'request_for_change/(?P<request_for_change_id>\d+)/change_task', change_task_api_view.ChangeTaskViewSet, basename='change_task')
 router.register(r'request_for_change', request_for_change_api_view.RequestForChangeViewSet, basename='request_for_change')
 router.register(r'requirement/(?P<requirement_id>\d+)/requirement_item', requirement_item_api_view.RequirementItemViewSet, basename='requirement_item')
 router.register(r'requirement', requirement_api_view.RequirementViewSet, basename='requirement')

@@ -13,15 +13,12 @@ from NearBeach.serializers.audit_log_serializer import AuditLogSerializer
 from NearBeach.serializers.request_for_change_serializer import RequestForChangeSerializer
 from NearBeach.services.AuditService import AuditService
 from NearBeach.services.PublicLinkService import PublicLinkService
-from NearBeach.services.customer.CustomerLinkService import CustomerLinkService
 from NearBeach.services.LinkListService import LinkListService
 from NearBeach.services.NoteService import NoteService
-from NearBeach.services.organisation.OrganisationLinkService import OrganisationLinkService
 from NearBeach.services.document.DocumentMiddlemanService import DocumentMiddlemanService
 from NearBeach.services.document.DocumentService import DocumentService
 from NearBeach.services.GroupService import GroupService
 from NearBeach.services.UserService import UserService
-from NearBeach.services.sprint.SprintLinkService import SprintLinkService
 from NearBeach.services.abstraction.object_services_abstraction import AuthenticatedRequest
 
 
@@ -47,6 +44,57 @@ class RequestForChangeViewSet(viewsets.ModelViewSet):
     @action(
         methods=["GET"],
         detail=True,
+        url_path="approvals",
+        pagination_class=None,
+    )
+    def approvals(self, request, pk, *args, **kwargs) -> Response:
+        data, http_status = RequestForChangeService(
+            destination="request_for_change", location_id=pk
+        ).get_approvals(request)
+
+        return Response(data=data, status=http_status)
+
+    @object_permission(min_permission_level=1)
+    @action(methods=["POST"], detail=True, url_path="approve")
+    def approve(self, request, pk, *args, **kwargs) -> Response:
+        # Only the leader of one of the groups can approve - the service checks that
+        data, http_status = RequestForChangeService(
+            destination="request_for_change", location_id=pk
+        ).approve(request)
+
+        return Response(data=data, status=http_status)
+
+    @object_permission(min_permission_level=1)
+    @action(methods=["POST"], detail=True, url_path="reject")
+    def reject(self, request, pk, *args, **kwargs) -> Response:
+        data, http_status = RequestForChangeService(
+            destination="request_for_change", location_id=pk
+        ).reject(request)
+
+        return Response(data=data, status=http_status)
+
+    @object_permission(min_permission_level=2)
+    @action(methods=["POST"], detail=True, url_path="status")
+    def change_status(self, request, pk, *args, **kwargs) -> Response:
+        data, http_status = RequestForChangeService(
+            destination="request_for_change", location_id=pk
+        ).change_status(request)
+
+        return Response(data=data, status=http_status)
+
+    @object_permission(min_permission_level=2)
+    @action(methods=["POST"], detail=True, url_path="submit")
+    def submit(self, request, pk, *args, **kwargs) -> Response:
+        data, http_status = RequestForChangeService(
+            destination="request_for_change", location_id=pk
+        ).submit(request)
+
+        return Response(data=data, status=http_status)
+
+    @object_permission(min_permission_level=1)
+    @action(
+        methods=["GET"],
+        detail=True,
         url_path="audit",
     )
     def audit(self, request, pk, *args, **kwargs) -> Response:
@@ -59,54 +107,6 @@ class RequestForChangeViewSet(viewsets.ModelViewSet):
         return Response(
             data={"Issue with pagination of object"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
-
-    @object_permission(min_permission_level=1)
-    @action(
-        methods=["GET"],
-        detail=True,
-        url_path="customer",
-        pagination_class=None,
-    )
-    def customer(self, request, pk, *args, **kwargs) -> Response:
-        customer_service = CustomerLinkService(destination="request_for_change", location_id=pk)
-
-        # Get customer links
-        data, http_status = customer_service.get_list(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @customer.mapping.post
-    def customer_create(self, request, pk, *args, **kwargs) -> Response:
-        customer_service = CustomerLinkService(destination="request_for_change", location_id=pk)
-
-        # Create Link
-        data, http_status = customer_service.create(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @action(
-        methods=["DELETE"],
-        detail=True,
-        url_path=r"customer/(?P<customer_pk>\d+)",
-    )
-    def customer_delete(self, request, pk, customer_pk, *args, **kwargs) -> Response:
-        customer_service = CustomerLinkService(destination="request_for_change", location_id=pk)
-
-        # Create Link
-        data, http_status = customer_service.delete(request, customer_pk)
-
-        return Response(
-            data=data,
-            status=http_status,
         )
 
     @staticmethod
@@ -350,50 +350,6 @@ class RequestForChangeViewSet(viewsets.ModelViewSet):
             status=http_status,
         )
 
-    @object_permission(min_permission_level=1)
-    @action(
-        methods=["GET"],
-        detail=True,
-        url_path="organisation",
-    )
-    def organisation(self, request, pk, *args, **kwargs) -> Response:
-        organisation_link_service = OrganisationLinkService(
-            destination="request_for_change",
-            location_id=pk
-        )
-        data, http_status = organisation_link_service.get_list(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @organisation.mapping.post
-    def organisation_create(self, request, pk, *args, **kwargs) -> Response:
-        organisation_service = OrganisationLinkService(
-            destination="request_for_change", location_id=pk
-        )
-        data, http_status = organisation_service.create(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @organisation.mapping.delete
-    def organisation_delete(self, request, pk, *args, **kwargs) -> Response:
-        organisation_service = OrganisationLinkService(
-            destination="request_for_change", location_id=pk
-        )
-        data, http_status = organisation_service.delete(request, pk)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
     @staticmethod
     @object_permission(min_permission_level=2)
     def partial_update(request, pk, *args, **kwargs) -> Response:
@@ -463,51 +419,6 @@ class RequestForChangeViewSet(viewsets.ModelViewSet):
     def retrieve(request, pk, *args, **kwargs) -> Response:
         request_for_change_service = RequestForChangeService(destination="request_for_change", location_id=pk)
         data, http_status = request_for_change_service.retrieve(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=1)
-    @action(
-        methods=["GET"],
-        detail=True,
-        url_path="sprint",
-        pagination_class=None,
-    )
-    def sprint(self, request, pk, *args, **kwargs):
-        sprint_link_service = SprintLinkService(
-            destination="request_for_change",
-            location_id=pk,
-        )
-        data, http_status = sprint_link_service.get_list(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @sprint.mapping.post
-    def sprint_create(self, request, pk, *args, **kwargs):
-        sprint_link_service = SprintLinkService(destination="request_for_change", location_id=pk)
-        data, http_status = sprint_link_service.create(request)
-
-        return Response(
-            data=data,
-            status=http_status,
-        )
-
-    @object_permission(min_permission_level=2)
-    @action(
-        methods=["DELETE"],
-        detail=True,
-        url_path=r"sprint/(?P<sprint_pk>\d+)"
-    )
-    def sprint_delete(self, request, pk, sprint_pk, *args, **kwargs):
-        sprint_link_service = SprintLinkService(destination="request_for_change", location_id=pk)
-        data, http_status = sprint_link_service.delete(request, sprint_pk)
 
         return Response(
             data=data,

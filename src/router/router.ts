@@ -81,6 +81,8 @@ const TaskPage = () => import("@/components/task/TaskPage.vue");
 const RequirementPage = () => import("@/components/requirement/RequirementPage.vue");
 const RequirementItemPage = () => import("../components/requirement_item/requirement_item_page/RequirementItemPage.vue");
 const RequestForChangePage = () => import("@/components/request_for_change/RequestForChange.vue");
+const ChangeTaskPage = () => import("@/components/change_task/change_task_page/ChangeTaskPage.vue");
+const NewChangeTask = () => import("@/components/change_task/new_change_task/NewChangeTask.vue");
 const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
 const ProfilePage = () => import("@/components/profile/profile_page/ProfilePage.vue");
@@ -576,20 +578,37 @@ const routes = [
                 path: "",
                 component: SearchPage,
                 name: "SearchRequestForChange",
-                title: "Search Request For Change",
+                meta: {title: "Search Request For Change"},
             },
 			{
                 path: "new",
                 component: NewObject,
                 name: "NewRequestForChange",
-                title: "New Request For Change",
+                meta: {title: "New Request For Change"},
             },
 			{
                 path: ":id",
                 component: RequestForChangePage,
                 name: "RequestForChange",
-                title: (router: RouteLocationNormalized) => `Request for Change ${router.params.id}`
+                meta: {title: (route: RouteLocationNormalized) => `Request for Change ${route.params.id}`},
             },
+			{
+				path: ":parentId/change_task/new",
+				component: NewChangeTask,
+				name: "NewChangeTask",
+				props: true,
+				meta: {title: "New Change Task"},
+			},
+			{
+				path: ":parentId/change_task/:id",
+				component: ChangeTaskPage,
+				meta: {
+					destination: "change_task",
+					title: (route: RouteLocationNormalized) => `Change Task ${route.params.id}`,
+				},
+				name: "ChangeTask",
+				props: true,
+			},
 		],
 	},
 	// Errors
