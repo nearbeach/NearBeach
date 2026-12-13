@@ -8,6 +8,7 @@ import {WlkButton} from "whelk-ui";
 import {useErrorStore} from "@/stores/error/error.ts";
 import type {ResponseInterface} from "@/utils/interfaces/ResponseInterface.ts";
 import type {ObjectInterface} from "@/utils/interfaces/stores/ObjectInterface.ts";
+import type {StatusInterface} from "@/utils/interfaces/stores/StatusInterface.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -20,7 +21,9 @@ const objectStore = useObjectStore();
 const isLoaded = ref<boolean>(false);
 const nextLink = ref<string | null>(null);
 const previousLink = ref<string | null>(null);
-const requirementLinkList = ref<ObjectInterface[]>([]);
+// Requirement items always carry a full status, never a kanban one
+type RequirementItem = ObjectInterface & {status: StatusInterface};
+const requirementLinkList = ref<RequirementItem[]>([]);
 const searchModel = ref<string>("");
 const searchTimeout = ref<number>(0);
 
@@ -72,7 +75,7 @@ async function loadData(url: string | null): Promise<void> {
 			// Fill out the appropriate references
 			nextLink.value = data.next;
 			previousLink.value = data.previous;
-			requirementLinkList.value = data.results as ObjectInterface[];
+			requirementLinkList.value = data.results as RequirementItem[];
 
 			// Notify user data is now loaded
 			isLoaded.value = true;

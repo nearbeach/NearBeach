@@ -1,5 +1,6 @@
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp.plugins.otp_email.models import EmailDevice
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
@@ -77,6 +78,7 @@ class AuthenticationView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=None, responses={200: None})
     def post(self, request):
         """Function to authenticate a user."""
         serializer = AuthenticationSerializer(data=request.data)

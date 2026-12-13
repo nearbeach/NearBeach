@@ -41,7 +41,7 @@ class ProjectNoteListTests(ProjectNoteBase):
 
         self.assertEqual(
             set(note),
-            {"id", "note", "first_name", "last_name", "username", "profile_picture", "date_modified", "can_edit"},
+            {"id", "note", "first_name", "last_name", "username", "profile_picture", "profile_picture_path", "date_modified", "can_edit"},
         )
         self.assertEqual((note["first_name"], note["last_name"]), ("Team", "Leader"))
         self.assertEqual(note["username"], self.leader.pk)

@@ -6,11 +6,15 @@ Fixture data for task 2 ("Task - QA Team"):
  - organisation 1 ("NearBeach Incorporate") whose customers are 1 and 2
 """
 
+from django.conf import settings
+
 from NearBeach.models.customer import Customer
+from NearBeach.models.document.document import Document
 from NearBeach.models.misc.note import ObjectNote
 from NearBeach.models.object_assignment.customer_assignment import CustomerAssignment
 from NearBeach.models.organisation import Organisation
 from NearBeach.models.task import Task
+from NearBeach.models.user import UserProfilePicture
 from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_task import (
     QA_PROJECT_URL,
     TeamLeaderTaskBase,
@@ -41,10 +45,34 @@ class TaskNoteListTests(TaskNoteBase):
 
         self.assertEqual(
             set(note),
-            {"id", "note", "first_name", "last_name", "username", "profile_picture", "date_modified", "can_edit"},
+            {
+                "id", "note", "first_name", "last_name", "username", "profile_picture", "profile_picture_path",
+                "date_modified", "can_edit",
+            },
         )
         self.assertEqual((note["first_name"], note["last_name"]), ("Team", "Leader"))
         self.assertEqual(note["username"], self.leader.pk)
+
+    def test_note_rows_link_to_the_authors_profile_picture(self):
+        document = Document.objects.create(
+            description="picture.jpg",
+            document="private/picture.jpg",
+            creation_user=self.leader,
+            change_user=self.leader,
+        )
+        UserProfilePicture.objects.create(
+            username=self.leader, document=document, creation_user=self.leader, change_user=self.leader
+        )
+
+        note = self.client.get(NOTES_URL).data[0]
+
+        self.assertEqual(note["profile_picture"], str(document.key))
+        self.assertEqual(note["profile_picture_path"], f"{settings.PRIVATE_MEDIA_URL}{document.key}")
+
+    def test_note_rows_without_a_profile_picture_have_no_path(self):
+        note = self.client.get(NOTES_URL).data[0]
+
+        self.assertIsNone(note["profile_picture_path"])
 
     def test_can_edit_is_only_true_for_the_users_own_notes(self):
         admin_note = self._admin_note()

@@ -61,7 +61,7 @@ class NoteService(ObjectServiceAbstraction):
             username=F('change_user'),
             first_name=F('change_user__first_name'),
             last_name=F('change_user__last_name'),
-            profile_picture=F('change_user__userprofilepicture__document_id__document'),
+            profile_picture=F('change_user__userprofilepicture__document__key'),
             can_edit=Case(
                 When(change_user=request.user, then=Value('true')),
                 default=Value('false')
@@ -114,7 +114,7 @@ class NoteService(ObjectServiceAbstraction):
             username=F('change_user'),
             first_name=F('change_user__first_name'),
             last_name=F('change_user__last_name'),
-            profile_picture=F('change_user__userprofilepicture__document_id__document'),
+            profile_picture=F('change_user__userprofilepicture__document__key'),
             can_edit=Case(
                 When(change_user=request.user, then=Value('true')),
                 default=Value('false')
