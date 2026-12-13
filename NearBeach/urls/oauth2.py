@@ -1,7 +1,8 @@
 """URL patterns for NearBeach's OAuth2 provider
 
 Only the protocol endpoints are exposed. django-oauth-toolkit's own application management pages are left out on
-purpose - they let any signed-in user register an application. Applications are managed in the Django admin site.
+purpose. A signed-in user manages their own applications in My Profile (/api/v1/profile/oauth_applications/, owned by
+and acting as that user only); service-user applications for integrations are still registered in the Django admin site.
 """
 from django.urls import path
 from oauth2_provider import views

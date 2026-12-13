@@ -32,8 +32,16 @@ class BaseApiClass(APITestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+        # Same for the signed-in profile endpoints
+        throttle_patcher = patch(
+            "NearBeach.utils.throttle.ProfileSensitiveThrottle.ProfileSensitiveThrottle.allow_request",
+            return_value=True,
+        )
+        throttle_patcher.start()
+        self.addCleanup(throttle_patcher.stop)
+
         self._login_user()
-    
+
     def _login_user(self):
         """Private Method for logging user in"""
         if self.username == "":

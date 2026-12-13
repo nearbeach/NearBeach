@@ -22,6 +22,14 @@ async function mountMenu() {
 	return wrapper;
 }
 
+// The profile link is always there - the settings link is the one that depends on permission
+function settingsItem(wrapper: Awaited<ReturnType<typeof mountMenu>>) {
+	return (
+		wrapper.findAllComponents(NavMenuItem).find((item) => item.props("destination") === "settings") ??
+		wrapper.findComponent({name: "no-settings-link"})
+	);
+}
+
 describe("NavSettingMenu", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
@@ -33,35 +41,42 @@ describe("NavSettingMenu", () => {
 		expect(wrapper.findComponent(NavMenuLogout).exists()).toBe(true);
 	});
 
+	test("always offers the profile link, even without any permission", async () => {
+		const wrapper = await mountMenu();
+		const item = wrapper
+			.findAllComponents(NavMenuItem)
+			.find((link) => link.props("destination") === "profile");
+
+		expect(item?.props()).toMatchObject({routeAddress: "/profile", title: "My Profile"});
+	});
+
 	test("hides the settings link from people without administration permission", async () => {
 		usePermissionStore().hasAdministrationPermission = false;
 
 		const wrapper = await mountMenu();
 
-		expect(wrapper.findComponent(NavMenuItem).exists()).toBe(false);
+		expect(settingsItem(wrapper).exists()).toBe(false);
 	});
 
 	test("shows the settings link to people with administration permission", async () => {
 		usePermissionStore().hasAdministrationPermission = true;
 
 		const wrapper = await mountMenu();
-		const item = wrapper.findComponent(NavMenuItem);
+		const item = settingsItem(wrapper);
 
 		expect(item.exists()).toBe(true);
-		expect(item.props("destination")).toBe("settings");
-		expect(item.props("routeAddress")).toBe("/settings");
-		expect(item.props("title")).toBe("Settings");
+		expect(item.props()).toMatchObject({destination: "settings", routeAddress: "/settings", title: "Settings"});
 	});
 
 	test("the settings link follows the permission when it changes", async () => {
 		const permissionStore = usePermissionStore();
 		const wrapper = await mountMenu();
-		expect(wrapper.findComponent(NavMenuItem).exists()).toBe(false);
+		expect(settingsItem(wrapper).exists()).toBe(false);
 
 		permissionStore.hasAdministrationPermission = true;
 		await flushPromises();
 
-		expect(wrapper.findComponent(NavMenuItem).exists()).toBe(true);
+		expect(settingsItem(wrapper).exists()).toBe(true);
 	});
 
 	test("having permission on a single object type does not show settings", async () => {
@@ -73,7 +88,7 @@ describe("NavSettingMenu", () => {
 
 		const wrapper = await mountMenu();
 
-		expect(wrapper.findComponent(NavMenuItem).exists()).toBe(false);
+		expect(settingsItem(wrapper).exists()).toBe(false);
 	});
 
 	test("any one administration permission is enough to show settings", async () => {
@@ -85,6 +100,6 @@ describe("NavSettingMenu", () => {
 
 		const wrapper = await mountMenu();
 
-		expect(wrapper.findComponent(NavMenuItem).exists()).toBe(true);
+		expect(settingsItem(wrapper).exists()).toBe(true);
 	});
 });

@@ -2,9 +2,14 @@
 import {useNavStore} from '@/stores/nav/nav.ts';
 import {Menu} from '@lucide/vue'
 import {computed} from 'vue';
+import i18n from '@/i18n.ts';
+import router from '@/router/router.ts';
+import {useUserStore} from '@/stores/user/user.ts';
+import ProfilePicture from '@/components/prefab/profile_picture/ProfilePicture.vue';
 
 // Stores
 const navStore = useNavStore();
+const userStore = useUserStore();
 
 // Computed
 const toggleMenuText = computed(() => {
@@ -13,7 +18,13 @@ const toggleMenuText = computed(() => {
 		: 'Open Navigation Menu';
 });
 
+const profileLabel = computed(() => i18n.global.t('header.profile_aria_label'));
+
 // Methods
+function openProfile(): void {
+	router.push('/profile');
+}
+
 function openNav(): void {
 	navStore.toggleNav();
 }
@@ -29,8 +40,13 @@ function openNav(): void {
 			</button>
 		</div>
 		<div class="nearbeach-logo" aria-hidden="true"></div>
-		<div class="header--profile">
-		</div>
+		<button class="header--profile"
+		        type="button"
+		        :aria-label="profileLabel"
+		        v-on:click="openProfile"
+		>
+			<ProfilePicture :url="userStore.profile_picture_path" :name="userStore.first_name"/>
+		</button>
 	</header>
 </template>
 
@@ -91,6 +107,10 @@ header {
 		border-radius: 50%;
 		object-fit: cover;
 		background-color: #0a3069;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		overflow: hidden;
 
 		@media (--small-screen) {
 			width: 32px;

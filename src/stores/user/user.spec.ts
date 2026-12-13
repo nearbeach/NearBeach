@@ -15,6 +15,7 @@ describe("User store", () => {
         expect(userStore.first_name).toBe("");
         expect(userStore.last_name).toBe("");
         expect(userStore.email).toBe("");
+        expect(userStore.theme).toBe("light");
         expect(userStore.profile_picture).toBe("");
         expect(userStore.profile_picture_path).toBe("");
     });

@@ -1,3 +1,5 @@
+from rest_framework import serializers
+
 from NearBeach.serializers.customer_title_serializer import CustomerTitleSerializer
 from NearBeach.serializers.group_serializer import GroupSerializer
 from NearBeach.serializers.object_data.status.object_status_serializer import ObjectStatusSerializer
@@ -42,6 +44,8 @@ class UserInitialDataSerializer(UserSerializer):
         allow_null=True,
     )
 
+    theme = serializers.CharField(read_only=True, default="light")
+
     class Meta:
         model = UserSerializer.Meta.model
         fields = UserSerializer.Meta.fields + [
@@ -51,4 +55,5 @@ class UserInitialDataSerializer(UserSerializer):
             'object_types',
             'tags',
             'customer_titles',
+            'theme',
         ]
