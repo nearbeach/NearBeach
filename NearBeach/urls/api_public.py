@@ -14,6 +14,7 @@ from NearBeach.views.api_v1 import (
     notification_api_view,
     organisation_api_view,
     project_api_view,
+    sprint_api_view,
     public_link_api_view,
     request_for_change_api_view,
     requirement_api_view,
@@ -44,6 +45,7 @@ router.register(r'notification', notification_api_view.NotificationViewSet, base
 router.register(r'organisation/(?P<organisation_id>\d+)/customer', customer_api_view.CustomerViewSet, basename='customer')
 router.register(r'organisation', organisation_api_view.OrganisationViewSet, basename='organisation')
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')
+router.register(r'sprint', sprint_api_view.SprintViewSet, basename='sprint')
 router.register(r'public_link', public_link_api_view.PublicLinkViewSet, basename='public_link')
 # router.register(r'request_for_change/(?P<request_for_change_id>\d+)/change_task', requirement_item_api_view.RequirementItemViewSet, basename='requirement_item')
 router.register(r'request_for_change', request_for_change_api_view.RequestForChangeViewSet, basename='request_for_change')

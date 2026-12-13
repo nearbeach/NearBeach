@@ -1,6 +1,7 @@
 from NearBeach.models.request_for_change.change_task import ChangeTask
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.requirement.requirement_item import RequirementItem
+from NearBeach.models.sprint.sprint import Sprint
 from NearBeach.utils.api.object_to_permission_set_mapping import get_object_permission_set
 import logging
 
@@ -17,6 +18,7 @@ def _is_child_object(object_type: str) -> bool:
         "change_task",
         "kanban_card",
         "requirement_item",
+        "sprint",
     ]
 def get_parent_object(destination: str, location_id: int) -> tuple[str | None, int | None]:
     """Get parent object from the destination and location id
@@ -31,6 +33,18 @@ def get_parent_object(destination: str, location_id: int) -> tuple[str | None, i
     try:
         if not _is_child_object(destination):
             return destination, location_id
+
+        # A sprint has no groups of its own - it takes the access of the project or requirement that owns it
+        if destination == "sprint":
+            sprint = Sprint.objects.filter(is_deleted=False, pk=location_id).first()
+            if sprint is None:
+                # Unknown or deleted - let the caller's existence check answer 404
+                return destination, location_id
+            if sprint.project_id is not None:
+                return "project", sprint.project_id
+            if sprint.requirement_id is not None:
+                return "requirement", sprint.requirement_id
+            return None, None
 
         # Get child object and parent destination
         child_object = _object_mapping[destination].filter(

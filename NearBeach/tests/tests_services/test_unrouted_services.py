@@ -238,16 +238,6 @@ class SprintServiceTests(ServiceTestBase):
     def test_update_of_an_unknown_sprint_is_not_found(self):
         self.assertEqual(self.service(99999).update(self.request({"title": "x"}, "PATCH"), 99999)[1], status.HTTP_404_NOT_FOUND)
 
-    def test_methods_that_are_not_built_yet_say_so(self):
-        service = self.service()
-        for call in (
-            lambda: service.create(self.request()),
-            lambda: service.delete(self.request(), 1),
-            lambda: service.get_list(self.request()),
-        ):
-            with self.assertRaises(NotImplementedError):
-                call()
-
 
 class SprintLinkSerializerTests(ServiceTestBase):
     """This module could not even be imported (it took Requirement from the wrong place)"""

@@ -35,6 +35,7 @@ export const usePermissionStore = defineStore('permissions', {
                 requirement: 0,
                 scheduled_object: 0,
                 settings: 0,
+                sprint: 0,
                 task: 0,
             } as MaximumPermissionInterface,
             userGroups: [] as SelectOptionInterface[],
@@ -79,6 +80,8 @@ export const usePermissionStore = defineStore('permissions', {
             // The permission set calls this field "schedule_object"
             this.maximumPermissions.scheduled_object = this._getMaximumFieldValue("schedule_object");
             this.maximumPermissions.settings = this._getMaximumFieldValue("settings");
+            // A sprint has no level of its own - it takes the level of the project or requirement that owns it
+            this.maximumPermissions.sprint = Math.max(this.maximumPermissions.project, this.maximumPermissions.requirement);
             this.maximumPermissions.task = this._getMaximumFieldValue("task");
             this.maximumPermissions.organisation = this._getMaximumFieldValue("organisation");
         },

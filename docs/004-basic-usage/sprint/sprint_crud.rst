@@ -37,3 +37,14 @@ If you require to add this object to an existing sprint
 #. Select the sprint you want to add the current object too
 
 #. Click the save button
+
+
+Sprint Page
+-----------
+
+Open a sprint from the Sprints menu (search, with an option to include finished sprints) or from the project or requirement that owns it.
+
+* **Start sprint** moves a Draft sprint to Current; **Finish sprint** moves a Current sprint to Finished. Nothing is moved when a sprint finishes, and a finished sprint can no longer be changed or deleted.
+* **Add to sprint** searches the tasks, requirement items and projects you can reach (closed objects are left out) and adds them. Remove takes them out again.
+* The timeline shows each task and project as a bar inside the sprint dates. Changing a date on a row changes the task or project itself.
+* Story points are added up from the sprint's members; completed points are those of closed members.
