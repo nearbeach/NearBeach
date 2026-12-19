@@ -158,7 +158,7 @@ describe("AuditComponent", () => {
 
     expect(wrapper.text()).toContain(i18n.global.t("audit_component.loading"));
     expect(wrapper.find(".empty").exists()).toBe(false);
-    resolveResponse({ status: 200, json: async () => structuredClone(secondPage) } as Response);
+    resolveResponse({status: 200, json: () => Promise.resolve(structuredClone(secondPage))} as Response);
     await flushPromises();
     expect(wrapper.findAll(".audit-entry")).toHaveLength(1);
     expect(wrapper.text()).not.toContain(i18n.global.t("audit_component.loading"));
@@ -166,8 +166,19 @@ describe("AuditComponent", () => {
 
   test("unknown actions and anonymous actors render without a changes list", async () => {
     const page = structuredClone(secondPage);
-    page.results[0]!.action = "future_action";
-    page.results[0]!.username = "";
+
+    // Check that we have an entry
+    const entry = page.results[0];
+    if (!entry) throw new Error("secondPage fixture has no results");
+
+    // Set the entry
+    entry.action = "future_action";
+    entry.username = "";
+
+    // Feed back into the page
+    page.results[0] = entry;
+
+    // Mock page
     mockFetch([page]);
     const wrapper = mount(AuditComponent, { global: { plugins: [i18n] } });
     await flushPromises();
@@ -175,7 +186,7 @@ describe("AuditComponent", () => {
     expect(wrapper.find("strong").text()).toBe("future_action");
     expect(wrapper.find(".audit-header > span").exists()).toBe(false);
     expect(wrapper.find(".audit-changes").exists()).toBe(false);
-    expect(wrapper.find("time").attributes("datetime")).toBe(page.results[0]!.date_created);
+    expect(wrapper.find("time").attributes("datetime")).toBe(page.results[0].date_created);
   });
 
   test.each([

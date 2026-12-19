@@ -4,7 +4,6 @@ import {required, WlkButton, WlkModalFooter, WlkTextInput} from "whelk-ui";
 import {computed, ref} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
-import {useObjectStore} from "@/stores/object/object.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import type {DocumentItemInterface} from "@/utils/interfaces/documents/DocumentItemInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
@@ -19,7 +18,6 @@ const emit = defineEmits(["closeModal"]);
 // Define object store
 const documentationStore = useDocumentationStore();
 const errorStore = useErrorStore();
-const objectStore = useObjectStore();
 
 // Define refs
 const descriptionModel = ref("");

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
-import { WlkButton, WlkSelect, WlkTextInput } from "whelk-ui";
+import { WlkSelect, WlkTextInput } from "whelk-ui";
 import { useErrorStore } from "@/stores/error/error.ts";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
 import i18n from "@/i18n.ts";

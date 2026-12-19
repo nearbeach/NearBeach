@@ -3,7 +3,6 @@ import {required, WlkSelect} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {ref, onMounted} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
-import {useObjectStore} from "@/stores/object/object.ts";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {getObjectUrl} from "@/composables/getObjectUrl.ts";
@@ -16,7 +15,6 @@ const emit = defineEmits(["updateRelationship"]);
 
 // Define object store
 const errorStore = useErrorStore();
-const objectStore = useObjectStore();
 const permissionStore = usePermissionStore();
 
 // Define props

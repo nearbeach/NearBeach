@@ -93,16 +93,19 @@ async function signIn() {
 		}
 	);
 
-	// Depending on the status code - depends what we do next
+	// Depending on the status code - depends on what we do next
 	switch (response.status) {
 		case 200: {
 			// Username and Password are correct
 			const data: { status: string } = await response.json();
 
 			// Depends on the status - initiates the correct action
-			data.status === "success"
-				? UserLoggedIn()
-				: ActiveTwoFactorPanel();
+			if (data.status === "success") {
+				UserLoggedIn();
+            } else {
+				ActiveTwoFactorPanel();
+            }
+
 			break;
 		}
 		case 401:

@@ -2,7 +2,6 @@
 import {WlkButton, required, WlkTextInput, WlkModalFooter} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {computed, ref} from "vue";
-import {useObjectStore} from "@/stores/object/object.ts";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
@@ -19,9 +18,6 @@ const errorStore = useErrorStore();
 
 // Define emits
 const emit = defineEmits(["closeModal"]);
-
-// Define object store
-const objectStore = useObjectStore();
 
 // Define refs
 const newFolderModel = ref<string>("")

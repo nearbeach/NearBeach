@@ -4,7 +4,6 @@ import {WlkButton, WlkFileUpload, WlkModalFooter, WlkTextInput} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
-import {useObjectStore} from "@/stores/object/object.ts";
 import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import type {DocumentItemInterface} from "@/utils/interfaces/documents/DocumentItemInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
@@ -16,7 +15,6 @@ const {t} = useI18n();
 // Define stores
 const documentationStore = useDocumentationStore();
 const errorStore = useErrorStore();
-const objectStore = useObjectStore();
 
 // Define emits
 const emit = defineEmits(["closeModal"]);

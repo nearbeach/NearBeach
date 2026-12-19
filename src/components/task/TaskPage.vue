@@ -8,7 +8,6 @@ import {DocumentComponent} from "@/components/object_components/document";
 import {AuditComponent} from "@/components/object_components/audit";
 import {NotesComponent} from "@/components/object_components/notes";
 import {LinkObjects} from "@/components/object_components/link_objects";
-import {SprintLinks} from "@/components/object_components/sprint_links";
 import type {TabHeaderInterface} from "whelk-ui";
 import {WlkCard, WlkTabs} from "whelk-ui";
 import {onMounted} from "vue";
