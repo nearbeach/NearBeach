@@ -128,7 +128,7 @@ class UserGroupService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[UserGroup]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[UserGroup]:
         results = self._list_queryset()
 
         # An id that is not a number can match nothing

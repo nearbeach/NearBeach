@@ -42,7 +42,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
             destination="organisation",
             location_id=pk
         )
-        data, http_status = organisation_services.delete(request, None)
+        data, http_status = organisation_services.delete(request, 0)
 
         return Response(
             data=data,
@@ -120,7 +120,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     def partial_update(request, pk, *args, **kwargs) -> Response:
         organisation_service = OrganisationService(destination="organisation", location_id=pk)
-        data, http_status = organisation_service.update(request, None)
+        data, http_status = organisation_service.update(request, 0)
 
         return Response(
             data=data,

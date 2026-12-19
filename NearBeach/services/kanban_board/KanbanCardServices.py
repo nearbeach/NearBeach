@@ -153,7 +153,7 @@ class KanbanCardService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanCard]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanCard]:
         # Access is decided by the board (the view has already checked it) - cards have no group of their own
         kanban_card_results = KanbanCard.objects.filter(
             is_deleted=False,

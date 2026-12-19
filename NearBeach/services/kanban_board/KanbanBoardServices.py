@@ -52,7 +52,7 @@ class KanbanBoardService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
         kanban_board = KanbanBoard.objects.filter(
             pk=self.location_id,
             is_deleted=False,
@@ -72,7 +72,7 @@ class KanbanBoardService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanBoard]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanBoard]:
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every kanban_board the user can see
         # before filtering, where EXISTS lets the database walk kanban_boards and check each one
         object_assignment_results = ObjectAssignment.objects.filter(
@@ -186,7 +186,7 @@ class KanbanBoardService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
         # Get kanban_board
         kanban_board = KanbanBoard.objects.get(pk=self.location_id)
 

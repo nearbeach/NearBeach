@@ -78,7 +78,7 @@ class PermissionSetService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[PermissionSet]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[PermissionSet]:
         results = PermissionSet.objects.filter(is_deleted=False)
 
         search = request.query_params.get("search", "") or ""

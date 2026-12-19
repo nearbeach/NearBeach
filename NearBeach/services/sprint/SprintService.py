@@ -98,7 +98,7 @@ class SprintService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Sprint]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Sprint]:
         sprints = Sprint.objects.filter(is_deleted=False).select_related("project", "requirement")
 
         if not request.user.is_superuser:

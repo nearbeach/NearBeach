@@ -47,7 +47,7 @@ class NotificationService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Notification]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Notification]:
         results = Notification.objects.filter(is_deleted=False)
 
         # Every word has to appear in the header or the message

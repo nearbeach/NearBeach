@@ -50,7 +50,7 @@ class TaskService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:  # type: ignore[override]
+    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
         task = Task.objects.filter(
             pk=self.location_id,
             is_deleted=False,
@@ -70,7 +70,7 @@ class TaskService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Task]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Task]:
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every task the user can see
         # before filtering, where EXISTS lets the database walk tasks and check each one
         object_assignment_results = ObjectAssignment.objects.filter(
@@ -152,7 +152,7 @@ class TaskService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
         # Get task
         task = Task.objects.get(pk=self.location_id)
 

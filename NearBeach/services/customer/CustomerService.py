@@ -56,7 +56,7 @@ class CustomerService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Customer]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Customer]:
         customer_results = (Customer.objects.filter(
             is_deleted=False,
             organisation_id=self.location_id,

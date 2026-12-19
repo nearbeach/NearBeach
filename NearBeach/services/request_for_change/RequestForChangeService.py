@@ -98,7 +98,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:  # type: ignore[override]
+    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
         request_for_change = RequestForChange.objects.filter(
             pk=self.location_id,
             is_deleted=False,
@@ -118,7 +118,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequestForChange]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequestForChange]:
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every request_for_change the user can see
         # before filtering, where EXISTS lets the database walk request_for_changes and check each one
         object_assignment_results = ObjectAssignment.objects.filter(
@@ -205,7 +205,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, unused: None) -> ServiceResponse:  # type: ignore[override]
+    def update(self, request: AuthenticatedRequest, unused: None) -> ServiceResponse:
         # Get request_for_change
         request_for_change = RequestForChange.objects.get(pk=self.location_id)
 

@@ -72,7 +72,7 @@ class GroupAdminService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Group]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Group]:
         results = Group.objects.filter(is_deleted=False).select_related("parent_group")
 
         search = request.query_params.get("search", "") or ""

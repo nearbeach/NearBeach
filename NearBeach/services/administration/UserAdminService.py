@@ -40,7 +40,7 @@ class UserAdminService(ObjectServiceAbstraction):
         return {"detail": "Users can not be deleted - deactivate them instead."}, status.HTTP_405_METHOD_NOT_ALLOWED
 
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[User]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[User]:
         results = User.objects.all()
 
         is_active = request.query_params.get("is_active")

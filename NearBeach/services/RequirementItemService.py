@@ -66,7 +66,7 @@ class RequirementItemService(ObjectServiceAbstraction):
         return {}, status.HTTP_204_NO_CONTENT
 
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequirementItem]:  # type: ignore[override]
+    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequirementItem]:
         # Requirement items have no group rows of their own - they take their access from their requirement.
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every requirement the user can see
         # before filtering, where EXISTS lets the database walk requirement_items and check each one
