@@ -25,7 +25,10 @@ const props = defineProps({
 });
 
 // Define model
-const model = defineModel({required: true})
+const model = defineModel({
+	type: String,
+	required: true
+});
 
 // Define computed
 const componentId = computed<string>(() => {
