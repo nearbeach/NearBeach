@@ -69,6 +69,13 @@ const areas = computed(() => [
 		description: t("settings_page.diagnostic_description"),
 		isVisible: userStore.is_superuser,
 	},
+	{
+		key: "scheduled_object",
+		to: "/scheduled_object/",
+		title: t("nav_menu.scheduled_object_title"),
+		description: t("nav_menu.scheduled_object_title"),
+		isVisible: canView(READ_FIELDS.permission_set),
+	}
 ].filter((area) => area.isVisible));
 </script>
 

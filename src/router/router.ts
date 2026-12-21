@@ -72,8 +72,6 @@ const NotFoundPage = () =>
 	import("@/components/error/NotFoundPage/NotFoundPage.vue");
 const ProjectPage = () =>
 	import("@/components/project/ProjectPage.vue");
-const SprintListPage = () => import("@/components/sprint/sprint_list_page/SprintListPage.vue");
-const NewSprint = () => import("@/components/sprint/new_sprint/NewSprint.vue");
 const SprintPage = () => import("@/components/sprint/sprint_page/SprintPage.vue");
 const SearchPage = () => import("@/components/search/SearchPage.vue");
 const SearchOrganisationPage = () => import("@/components/organisation/search_organisation/SearchOrganisationPage.vue");
@@ -195,30 +193,13 @@ const routes = [
 		],
 	},
 	{
-		path: "/sprint",
+		path: "/sprint/:id",
+		component: SprintPage,
 		meta: {
 			destination: "sprint",
+			title: (route: RouteLocationNormalized) => `Sprint ${route.params.id}`,
 		},
-		children: [
-			{
-				path: "",
-				component: SprintListPage,
-				name: "SearchSprint",
-				meta: {title: "Search Sprints"}
-			},
-			{
-				path: "new",
-				component: NewSprint,
-				name: "NewSprint",
-				meta: {title: "New Sprint"}
-			},
-			{
-				path: ":id",
-				component: SprintPage,
-				name: "Sprint",
-				meta: {title: (route: RouteLocationNormalized) => `Sprint ${route.params.id}`}
-			},
-		],
+		name: "Sprint",
 	},
 	{
 		path: "/public_link",

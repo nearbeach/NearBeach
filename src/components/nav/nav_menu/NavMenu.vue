@@ -104,28 +104,6 @@ function canUserCreate(object: string) {
 	</NavMenuItem>
 
 	<NavMenuItem
-		v-if="permissionStore.maximumPermissions.sprint > 0"
-		destination="sprint"
-		route-address="/sprint"
-		:route-address-new="canUserCreate('sprint')"
-		:override-aria-label="t('nav_menu.sprint_aria_label')"
-		:title="t('nav_menu.sprint_title')"
-	>
-		<component :is="Timer" :size="14"/>
-	</NavMenuItem>
-
-	<NavMenuItem
-		v-if="permissionStore.maximumPermissions.scheduled_object > 0"
-		destination="scheduled_object"
-		route-address="/scheduled_object"
-		:route-address-new="canUserCreate('scheduled_object')"
-		:override-aria-label="t('nav_menu.scheduled_object_aria_label')"
-		:title="t('nav_menu.scheduled_object_title')"
-	>
-		<component :is="CalendarClock" :size="14"/>
-	</NavMenuItem>
-
-	<NavMenuItem
 		v-if="permissionStore.maximumPermissions.request_for_change > 0"
 		destination="request_for_change"
 		route-address="/request_for_change"
