@@ -1,4 +1,5 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 NEW = {
     "header": "New notification",
@@ -9,7 +10,7 @@ NEW = {
 }
 
 
-class ApiNoLogInNotificationPermissionTests(BaseApiClass):
+class ApiNoLogInNotificationPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_notification(self):
         """Test - API permissions for notifications (only superusers manage notifications; anyone may read the login ones)"""

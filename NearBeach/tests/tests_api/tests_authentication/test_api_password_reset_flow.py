@@ -24,6 +24,7 @@ from NearBeach.models.misc.misc import ExtendsAuthToken
 
 from NearBeach.services.AsyncEmailService import AsyncEmailService
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 FORGOTTEN_URL = "/api/v1/authentication/forgotten-password/"
 RESET_API_URL = "/api/v1/authentication/reset-password/"
@@ -78,7 +79,7 @@ class PasswordResetTestBase(BaseApiClass):
         ).status_code == 200
 
 
-class ForgottenPasswordEmailTests(PasswordResetTestBase):
+class ForgottenPasswordEmailTests(PasswordResetTestBase, APITestCase):
     def _forgot(self, email):
         return self.client.post(FORGOTTEN_URL, {"email": email}, format="json")
 
@@ -167,7 +168,7 @@ def urlsafe_b64(uid):
     return force_str(urlsafe_base64_decode(uid))
 
 
-class PasswordResetApiTests(PasswordResetTestBase):
+class PasswordResetApiTests(PasswordResetTestBase, APITestCase):
     def test_a_valid_link_sets_the_new_password(self):
         uid, token = self._link(self._user())
 
@@ -310,7 +311,7 @@ class PasswordResetApiTests(PasswordResetTestBase):
         self.assertEqual(other_session.get("/api/v1/project/").status_code, 403)
 
 
-class PasswordResetRevokesTokensTests(PasswordResetTestBase):
+class PasswordResetRevokesTokensTests(PasswordResetTestBase, APITestCase):
     """A new password must also end API access that was set up with the old one"""
 
     def setUp(self):
@@ -384,7 +385,7 @@ class PasswordResetRevokesTokensTests(PasswordResetTestBase):
         self.assertEqual(self._status(f"Token {token}"), 200)
 
 
-class ResetPasswordPageTests(PasswordResetTestBase):
+class ResetPasswordPageTests(PasswordResetTestBase, APITestCase):
     def _page(self, **params):
         return self.client.get(RESET_PAGE_URL, params)
 

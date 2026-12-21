@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyChangeTaskPermissionTests(BaseApiClass):
+class ApiReadOnlyChangeTaskPermissionTests(BaseApiClass, APITestCase):
     username = "read_only"
     password = "Test1234$"
 

@@ -1,10 +1,11 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 # A password that passes the validators - for the users created and reset below
 PASSWORD = "Role-Test-Pw-4829!"
 
 
-class ApiNoLogInAdministrationPermissionTests(BaseApiClass):
+class ApiNoLogInAdministrationPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_administration(self):
         """Test - API permissions for the administration endpoints (no administration levels, so nothing is allowed)"""

@@ -4,11 +4,12 @@ Fixture data: kanban board 1 has columns 1-5 and levels 1-2; card 1 sits in colu
 """
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 CARD_URL = "/api/v1/kanban_board/1/kanban_card/1/"
 
 
-class KanbanCardUpdateTests(BaseApiClass):
+class KanbanCardUpdateTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

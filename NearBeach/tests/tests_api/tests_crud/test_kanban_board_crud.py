@@ -9,12 +9,13 @@ from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models import PublicLink
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 BOARDS = "/api/v1/kanban_board/"
 
 
 
-class KanbanBoardCrudTests(BaseApiClass):
+class KanbanBoardCrudTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

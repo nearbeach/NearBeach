@@ -7,9 +7,10 @@ from NearBeach.models.permission.permission_set import PermissionSet
 from NearBeach.models.user import UserGroup
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.permission_cache import get_destination_permission, get_object_permission
+from rest_framework.test import APITestCase
 
 
-class PermissionCacheTests(BaseApiClass):
+class PermissionCacheTests(BaseApiClass, APITestCase):
     """The permission decorators cache their lookups - the cache must never outlive a permission change"""
     username = "read_only"
     password = "Test1234$"
@@ -91,7 +92,7 @@ class PermissionCacheTests(BaseApiClass):
         self.assertEqual(self.client.get("/api/v1/project/2/").status_code, 404)
 
 
-class PermissionCacheInvalidationTests(BaseApiClass):
+class PermissionCacheInvalidationTests(BaseApiClass, APITestCase):
     """Exercise the model managers and signals against previously cached answers."""
 
     def setUp(self):

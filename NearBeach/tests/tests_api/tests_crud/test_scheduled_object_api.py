@@ -3,9 +3,10 @@ from NearBeach.models.audit_log import AuditLog
 from NearBeach.models.misc.misc import ScheduledObject
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.tests.tests_services.test_scheduled_object_service import body
+from rest_framework.test import APITestCase
 
 
-class ScheduledObjectApiTests(BaseApiClass):
+class ScheduledObjectApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
     url = "/api/v1/scheduled_object/"

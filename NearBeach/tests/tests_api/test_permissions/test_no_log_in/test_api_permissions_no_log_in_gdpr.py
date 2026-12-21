@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInGdprPermissionTests(BaseApiClass):
+class ApiNoLogInGdprPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_gdpr(self):
         """Test - API permissions for the GDPR wizard (only superusers may use the GDPR wizard)"""

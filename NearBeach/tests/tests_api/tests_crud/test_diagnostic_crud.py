@@ -14,12 +14,13 @@ from django.test import override_settings
 from NearBeach.models.document.document import Document
 from NearBeach.services.document.file_handler.LocalFileHandler import LocalFileHandler
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 ROOT = "/api/v1/administration/diagnostic"
 SECRET = "super-secret-value-0123456789"
 
 
-class DiagnosticApiTests(BaseApiClass):
+class DiagnosticApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

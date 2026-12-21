@@ -26,6 +26,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_task import
     QA_PROJECT_URL,
     TeamLeaderTaskBase,
 )
+from rest_framework.test import APITestCase
 
 DOCUMENTS_URL = f"{QA_PROJECT_URL}documents/"
 
@@ -85,7 +86,7 @@ class TaskDocumentBase(TeamLeaderTaskBase):
         return self.client.delete(f"{DOCUMENTS_URL}{key}/", {"type": doc_type}, format="json")
 
 
-class TaskDocumentListTests(TaskDocumentBase):
+class TaskDocumentListTests(TaskDocumentBase, APITestCase):
     def test_list_has_the_documents_folders_and_upload_limit(self):
         response = self.client.get(DOCUMENTS_URL)
 
@@ -137,7 +138,7 @@ class TaskDocumentListTests(TaskDocumentBase):
         self.assertEqual(self.client.get("/api/v1/task/9999/documents/").status_code, 404)
 
 
-class TaskFolderTests(TaskDocumentBase):
+class TaskFolderTests(TaskDocumentBase, APITestCase):
     # ---------- create ----------
     def test_create_returns_the_folder(self):
         response = self._create_folder("New folder")
@@ -277,7 +278,7 @@ class TaskFolderTests(TaskDocumentBase):
         self.assertEqual(response.status_code, 404)
 
 
-class TaskDocumentLinkTests(TaskDocumentBase):
+class TaskDocumentLinkTests(TaskDocumentBase, APITestCase):
     # ---------- create ----------
     def test_create_returns_the_link(self):
         response = self._create_link("My link", "https://example.org/mine")
@@ -389,7 +390,7 @@ class TaskDocumentLinkTests(TaskDocumentBase):
         self.assertEqual(response.status_code, 404)
 
 
-class TaskDocumentUploadTests(TaskDocumentBase):
+class TaskDocumentUploadTests(TaskDocumentBase, APITestCase):
     # ---------- create ----------
     def test_upload_returns_the_document(self):
         response = self._upload("report.txt", b"hello", "Quarterly report")

@@ -9,6 +9,7 @@ from joserfc.jwk import KeySet, RSAKey
 from NearBeach.models.authentication.oidc_provider import OidcIdentity, OidcProvider
 from NearBeach.services.OidcService import OidcService
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 HOST = "https://keycloak.example.com"
 ISSUER = f"{HOST}/realms/nearbeach"
@@ -29,7 +30,7 @@ def keycloak_discovery(issuer=ISSUER):
     }
 
 
-class KeycloakOidcTests(BaseApiClass):
+class KeycloakOidcTests(BaseApiClass, APITestCase):
     """Tests using the shapes Keycloak really sends
 
     Notes

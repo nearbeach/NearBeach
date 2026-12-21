@@ -4,11 +4,12 @@ from django.test.utils import CaptureQueriesContext
 
 from NearBeach.models.project import ListOfProjectStatus, Project
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 ROOT = "/api/v1/administration/object_status"
 
 
-class ObjectStatusApiTests(BaseApiClass):
+class ObjectStatusApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

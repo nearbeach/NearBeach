@@ -2,9 +2,10 @@ from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.tests.utils.RequirementRelatedFixtures import RequirementRelatedFixtures
 from rest_framework.test import APIClient, APIRequestFactory
 from unittest.mock import patch
+from rest_framework.test import APITestCase
 
 
-class ApiNoGroupPermissionTests(RequirementRelatedFixtures, BaseApiClass):
+class ApiNoGroupPermissionTests(RequirementRelatedFixtures, BaseApiClass, APITestCase):
     username = "no_group"
     password = "Test1234$"
 

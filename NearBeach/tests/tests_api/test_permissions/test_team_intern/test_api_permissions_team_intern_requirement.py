@@ -1,8 +1,9 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.tests.utils.RequirementRelatedFixtures import RequirementRelatedFixtures
+from rest_framework.test import APITestCase
 
 
-class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass):
+class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, APITestCase):
     username = "team_intern"
     password = "Test1234$"
 

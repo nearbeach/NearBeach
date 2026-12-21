@@ -9,12 +9,13 @@ from NearBeach.models.sprint.sprint import Sprint
 from NearBeach.models.sprint.sprint_object_assignment import SprintObjectAssignment
 from NearBeach.models.task import Task
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 SPRINT_URL = "/api/v1/sprint/"
 DATES = {"start_date": "2030-01-01T00:00:00Z", "end_date": "2030-01-14T00:00:00Z"}
 
 
-class SprintApiTests(BaseApiClass):
+class SprintApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -131,7 +132,7 @@ class SprintApiTests(BaseApiClass):
         self.assertEqual(self.client.get(f"{SPRINT_URL}1/audit/").data["count"], 1)
 
 
-class SprintListQueryTests(BaseApiClass):
+class SprintListQueryTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -154,7 +155,7 @@ class SprintListQueryTests(BaseApiClass):
         return len(queries)
 
 
-class SprintPointsTests(BaseApiClass):
+class SprintPointsTests(BaseApiClass, APITestCase):
     """Sprint 1 holds tasks 1 and 2 (fixture) - the list works the points out from the members"""
     username = "admin"
     password = "Test1234$"

@@ -9,6 +9,7 @@ from NearBeach.models.request_for_change.change_task import ChangeTask, ChangeTa
 from NearBeach.models.request_for_change.request_for_change import RequestForChange
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.enums.request_for_change_enums import RequestForChangeStatus
+from rest_framework.test import APITestCase
 
 RFC_URL = "/api/v1/request_for_change/"
 LIST_URL = "/api/v1/request_for_change/2/change_task/"
@@ -44,7 +45,7 @@ class ChangeTaskBase(BaseApiClass):
         self.assertEqual(response.status_code, 200, response.data)
 
 
-class ChangeTaskCrudTests(ChangeTaskBase):
+class ChangeTaskCrudTests(ChangeTaskBase, APITestCase):
     def test_list_only_has_the_tasks_of_the_request_for_change(self):
         response = self.client.get(LIST_URL)
 
@@ -158,7 +159,7 @@ class ChangeTaskCrudTests(ChangeTaskBase):
         self.assertEqual(self.client.get(LIST_URL).status_code, 404)
 
 
-class ChangeTaskAuditTests(ChangeTaskBase):
+class ChangeTaskAuditTests(ChangeTaskBase, APITestCase):
     def entries(self, task_id):
         return AuditLog.objects.filter(object_type="change_task", object_id=task_id)
 
@@ -195,7 +196,7 @@ class ChangeTaskAuditTests(ChangeTaskBase):
         self.assertEqual([row["action"] for row in response.data["results"]], ["create"])
 
 
-class ChangeTaskStatusTests(ChangeTaskBase):
+class ChangeTaskStatusTests(ChangeTaskBase, APITestCase):
     def status_of(self, task_id):
         return ChangeTask.objects.get(pk=task_id).status
 
@@ -250,7 +251,7 @@ class ChangeTaskStatusTests(ChangeTaskBase):
         self.assertEqual(done.status_code, 200, done.data)
 
 
-class ChangeTaskBlockTests(ChangeTaskBase):
+class ChangeTaskBlockTests(ChangeTaskBase, APITestCase):
     def block(self, task_id, blocker_id):
         return self.client.post(f"{LIST_URL}{task_id}/block/", {"blocked_by": blocker_id}, format="json")
 

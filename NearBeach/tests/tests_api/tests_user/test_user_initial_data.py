@@ -7,6 +7,7 @@ from NearBeach.models.misc.tag import Tag
 from NearBeach.models.project import ListOfProjectStatus
 from NearBeach.models.user import Group, PermissionSet, UserGroup, UserProfilePicture
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/user/initial_data/"
 # The object permission levels of each fixture user: group -> {field: level}
@@ -23,7 +24,7 @@ LEVELS = {
 }
 
 
-class UserInitialDataTests(BaseApiClass):
+class UserInitialDataTests(BaseApiClass, APITestCase):
     def _get(self, username=None):
         # force_login: a user in no group can not log in through the api, but can still hold a session
         self.client.logout()

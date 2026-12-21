@@ -1,9 +1,10 @@
 # Two-factor authentication is covered in test_api_login_two_factor.py
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiAuthenticationLoginTests(BaseApiClass):
+class ApiAuthenticationLoginTests(BaseApiClass, APITestCase):
     def test_successful_logins(self):
         """Test - API Authentication successfully logs everyone in"""
         data_list = [

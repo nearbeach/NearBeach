@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from NearBeach.models.misc.misc import Notification
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
 def payload(**overrides):
@@ -21,7 +22,7 @@ def payload(**overrides):
     }
 
 
-class NotificationCrudTests(BaseApiClass):
+class NotificationCrudTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -93,7 +94,7 @@ class NotificationCrudTests(BaseApiClass):
         self.assertTrue(Notification.objects.get(pk=1).is_deleted)
 
 
-class NotificationPublicLoginTests(BaseApiClass):
+class NotificationPublicLoginTests(BaseApiClass, APITestCase):
     """Nobody is logged in"""
 
     def test_login_endpoint_shows_only_id_header_and_message(self):

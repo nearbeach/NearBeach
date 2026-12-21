@@ -1,9 +1,10 @@
 from django.contrib.auth.models import User
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoGroupPublicLinkPermissionTests(BaseApiClass):
+class ApiNoGroupPublicLinkPermissionTests(BaseApiClass, APITestCase):
     """A public link is readable by any logged-in user - their group and permission set do not matter"""
     username = "no_group"
     password = "Test1234$"

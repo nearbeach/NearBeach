@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.ScheduledObjectPermissionBase import ScheduledObjectPermissionBase
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyScheduledObjectPermissionTests(ScheduledObjectPermissionBase):
+class ApiReadOnlyScheduledObjectPermissionTests(ScheduledObjectPermissionBase, APITestCase):
     username = "read_only"
     password = "Test1234$"
     def test_api_permissions_read_only_scheduled_object(self):

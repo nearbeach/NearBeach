@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInRequestForChangePermissionTests(BaseApiClass):
+class ApiNoLogInRequestForChangePermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_request_for_change(self):
         """Test - API permissions for Request for change as not_logged_in (fixture RFC 1 is in group 1, RFC 2 in group 2)"""

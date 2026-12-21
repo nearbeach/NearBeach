@@ -1,8 +1,9 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.tests.utils.RequirementRelatedFixtures import RequirementRelatedFixtures
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInPermissionTests(RequirementRelatedFixtures, BaseApiClass):
+class ApiNoLogInPermissionTests(RequirementRelatedFixtures, BaseApiClass, APITestCase):
     def test_api_permissions_no_log_in_requirement_item(self):
         """Test - API Not logged-in users for RequirementItem"""
         data_list = [

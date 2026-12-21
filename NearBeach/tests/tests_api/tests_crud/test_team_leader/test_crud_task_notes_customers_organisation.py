@@ -19,6 +19,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_task import
     QA_PROJECT_URL,
     TeamLeaderTaskBase,
 )
+from rest_framework.test import APITestCase
 
 NOTES_URL = f"{QA_PROJECT_URL}notes/"
 CUSTOMER_URL = f"{QA_PROJECT_URL}customer/"
@@ -33,7 +34,7 @@ class TaskNoteBase(TeamLeaderTaskBase):
         return ObjectNote.objects.create(task_id=2, note=text, creation_user=self.admin, change_user=self.admin)
 
 
-class TaskNoteListTests(TaskNoteBase):
+class TaskNoteListTests(TaskNoteBase, APITestCase):
     def test_list_has_the_notes_of_the_task(self):
         response = self.client.get(NOTES_URL)
 
@@ -94,7 +95,7 @@ class TaskNoteListTests(TaskNoteBase):
         self.assertEqual(self.client.get("/api/v1/task/9999/notes/").status_code, 404)
 
 
-class TaskNoteCreateTests(TaskNoteBase):
+class TaskNoteCreateTests(TaskNoteBase, APITestCase):
     def _create(self, note="<p>A new note</p>"):
         return self.client.post(NOTES_URL, {"note": note}, format="json")
 
@@ -145,7 +146,7 @@ class TaskNoteCreateTests(TaskNoteBase):
         self.assertEqual(self.client.post("/api/v1/task/9999/notes/", {"note": "x"}, format="json").status_code, 404)
 
 
-class TaskNoteUpdateTests(TaskNoteBase):
+class TaskNoteUpdateTests(TaskNoteBase, APITestCase):
     def _patch(self, note_id, body):
         return self.client.patch(f"{NOTES_URL}{note_id}/", body, format="json")
 
@@ -206,7 +207,7 @@ class TaskNoteUpdateTests(TaskNoteBase):
         self.assertEqual(self._patch(8, {"note": "x"}).status_code, 404)
 
 
-class TaskNoteDeleteTests(TaskNoteBase):
+class TaskNoteDeleteTests(TaskNoteBase, APITestCase):
     def test_deleting_own_note(self):
         response = self.client.delete(f"{NOTES_URL}8/")
 
@@ -246,7 +247,7 @@ class TaskNoteDeleteTests(TaskNoteBase):
         self.assertFalse(ObjectNote.objects.get(pk=OTHER_PROJECT_NOTE).is_deleted)
 
 
-class TaskCustomerTests(TeamLeaderTaskBase):
+class TaskCustomerTests(TeamLeaderTaskBase, APITestCase):
     def _add(self, customer_id):
         return self.client.post(CUSTOMER_URL, {"id": customer_id}, format="json")
 
@@ -363,7 +364,7 @@ class TaskCustomerTests(TeamLeaderTaskBase):
         self.assertEqual(self.client.delete("/api/v1/task/9999/customer/1/").status_code, 404)
 
 
-class TaskOrganisationTests(TeamLeaderTaskBase):
+class TaskOrganisationTests(TeamLeaderTaskBase, APITestCase):
     def setUp(self):
         super().setUp()
         self.second_org = Organisation.objects.create(

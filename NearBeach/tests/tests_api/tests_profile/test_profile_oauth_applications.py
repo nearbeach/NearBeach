@@ -7,6 +7,7 @@ from oauth2_provider.models import get_application_model
 
 from NearBeach.models import AuditLog
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/profile/oauth_applications/"
 Application = get_application_model()
@@ -19,7 +20,7 @@ CODE_APP = {
 }
 
 
-class ProfileOAuthApplicationTests(BaseApiClass):
+class ProfileOAuthApplicationTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

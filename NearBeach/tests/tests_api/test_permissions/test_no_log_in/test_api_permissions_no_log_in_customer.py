@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInPermissionTests(BaseApiClass):
+class ApiNoLogInPermissionTests(BaseApiClass, APITestCase):
     """Not logged-in users - every organisation and customer endpoint is refused"""
 
     def test_api_permissions_no_log_in_customers(self):

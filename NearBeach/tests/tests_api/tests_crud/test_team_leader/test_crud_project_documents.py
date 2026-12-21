@@ -26,6 +26,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_project imp
     QA_PROJECT_URL,
     TeamLeaderProjectBase,
 )
+from rest_framework.test import APITestCase
 
 DOCUMENTS_URL = f"{QA_PROJECT_URL}documents/"
 
@@ -85,7 +86,7 @@ class ProjectDocumentBase(TeamLeaderProjectBase):
         return self.client.delete(f"{DOCUMENTS_URL}{key}/", {"type": doc_type}, format="json")
 
 
-class ProjectDocumentListTests(ProjectDocumentBase):
+class ProjectDocumentListTests(ProjectDocumentBase, APITestCase):
     def test_list_has_the_documents_folders_and_upload_limit(self):
         response = self.client.get(DOCUMENTS_URL)
 
@@ -137,7 +138,7 @@ class ProjectDocumentListTests(ProjectDocumentBase):
         self.assertEqual(self.client.get("/api/v1/project/9999/documents/").status_code, 404)
 
 
-class ProjectFolderTests(ProjectDocumentBase):
+class ProjectFolderTests(ProjectDocumentBase, APITestCase):
     # ---------- create ----------
     def test_create_returns_the_folder(self):
         response = self._create_folder("New folder")
@@ -277,7 +278,7 @@ class ProjectFolderTests(ProjectDocumentBase):
         self.assertEqual(response.status_code, 404)
 
 
-class ProjectDocumentLinkTests(ProjectDocumentBase):
+class ProjectDocumentLinkTests(ProjectDocumentBase, APITestCase):
     # ---------- create ----------
     def test_create_returns_the_link(self):
         response = self._create_link("My link", "https://example.org/mine")
@@ -389,7 +390,7 @@ class ProjectDocumentLinkTests(ProjectDocumentBase):
         self.assertEqual(response.status_code, 404)
 
 
-class ProjectDocumentUploadTests(ProjectDocumentBase):
+class ProjectDocumentUploadTests(ProjectDocumentBase, APITestCase):
     # ---------- create ----------
     def test_upload_returns_the_document(self):
         response = self._upload("report.txt", b"hello", "Quarterly report")

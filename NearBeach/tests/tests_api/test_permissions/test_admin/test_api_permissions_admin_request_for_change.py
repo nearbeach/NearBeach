@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiAdminRequestForChangePermissionTests(BaseApiClass):
+class ApiAdminRequestForChangePermissionTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

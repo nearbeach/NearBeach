@@ -7,12 +7,13 @@ from NearBeach.models.audit_log import AuditLog
 from NearBeach.models.kanban_board.kanban_board import KanbanColumn, KanbanLevel
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 COLUMNS = "/api/v1/kanban_board/1/kanban_column/"
 LEVELS = "/api/v1/kanban_board/1/kanban_level/"
 
 
-class KanbanColumnTests(BaseApiClass):
+class KanbanColumnTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -98,7 +99,7 @@ class KanbanColumnTests(BaseApiClass):
         self.assertEqual([row["id"] for row in response.data], [1, 3, 4, 5])
 
 
-class KanbanLevelTests(BaseApiClass):
+class KanbanLevelTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

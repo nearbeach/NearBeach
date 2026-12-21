@@ -13,12 +13,13 @@ from NearBeach.models.project import Project
 from NearBeach.services.AuditService import AuditService
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.enums.audit_enums import AuditAction
+from rest_framework.test import APITestCase
 
 PROJECT_URL = "/api/v1/project/1/"
 AUDIT_URL = "/api/v1/project/1/audit/"
 
 
-class AuditLogRecordingTests(BaseApiClass):
+class AuditLogRecordingTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -93,7 +94,7 @@ class AuditLogRecordingTests(BaseApiClass):
         self.assertEqual(entry.changes["name"]["new"], "Renamed Org")
 
 
-class AuditLogReadTests(BaseApiClass):
+class AuditLogReadTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -120,7 +121,7 @@ class AuditLogReadTests(BaseApiClass):
         self.assertEqual(self.client.get(AUDIT_URL).data["count"], 0)
 
 
-class AuditServiceUnitTests(BaseApiClass):
+class AuditServiceUnitTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -141,7 +142,7 @@ class AuditServiceUnitTests(BaseApiClass):
             entry.save()
 
 
-class AuditRetentionTests(BaseApiClass):
+class AuditRetentionTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -195,7 +196,7 @@ class AuditRetentionTests(BaseApiClass):
         self.assertNotEqual(entry.username, "admin")
 
 
-class AuditTransactionTests(BaseApiClass):
+class AuditTransactionTests(BaseApiClass, APITestCase):
     """An audit failure must roll back the associated service mutation."""
 
     username = "admin"

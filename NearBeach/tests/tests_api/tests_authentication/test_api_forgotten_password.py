@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiForgottenPasswordTests(BaseApiClass):
+class ApiForgottenPasswordTests(BaseApiClass, APITestCase):
     def test_password_reset_with_user(self):
         """Test - API Forgotten password with existing user"""
         data_list = [

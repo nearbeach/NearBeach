@@ -3,11 +3,12 @@ from django.test.utils import CaptureQueriesContext
 
 from NearBeach.models.misc.tag import Tag
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/user/initial_data/"
 
 
-class InitialDataCacheTests(BaseApiClass):
+class InitialDataCacheTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

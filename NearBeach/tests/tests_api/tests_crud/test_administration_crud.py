@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from NearBeach.models.permission.permission_set import PermissionSet
 from NearBeach.models.user import UserGroup
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 PASSWORD = "Admin-Crud-Pw-5731!"
 ROOT = "/api/v1/administration"
@@ -37,7 +38,7 @@ def make_delegate(admin, **levels):
     return user
 
 
-class AdministrationLevelTests(BaseApiClass):
+class AdministrationLevelTests(BaseApiClass, APITestCase):
     """What each level of each administration field allows: 1 view, 2 edit, 3 create, 4 delete"""
 
     def check_levels(self, field, resource, create_body, update_body, delete_url_for):
@@ -152,7 +153,7 @@ class AdministrationLevelTests(BaseApiClass):
         self.assertFalse(User.objects.get(pk=delegate.pk).is_superuser)
 
 
-class AdministrationBehaviourTests(BaseApiClass):
+class AdministrationBehaviourTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

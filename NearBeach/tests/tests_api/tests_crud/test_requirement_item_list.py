@@ -5,11 +5,12 @@ In the fixture requirement 1 (item 1) is in the Administration group and require
 """
 from NearBeach.models.requirement.requirement_item import RequirementItem
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 ITEM_LIST_URL = "/api/v1/requirement/{requirement_id}/requirement_item/"
 
 
-class RequirementItemListAsAdminTests(BaseApiClass):
+class RequirementItemListAsAdminTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -34,7 +35,7 @@ class RequirementItemListAsAdminTests(BaseApiClass):
         self.assertEqual([item["id"] for item in response.data["results"]], [2])
 
 
-class RequirementItemListAsTeamLeaderTests(BaseApiClass):
+class RequirementItemListAsTeamLeaderTests(BaseApiClass, APITestCase):
     """The team leader is only in the QA Team"""
     username = "team_leader"
     password = "Test1234$"

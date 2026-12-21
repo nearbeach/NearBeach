@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInDiagnosticPermissionTests(BaseApiClass):
+class ApiNoLogInDiagnosticPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_diagnostic(self):
         """Test - API permissions for the administration diagnostics (only superusers may use the diagnostics)"""

@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyPublicLinkPermissionTests(BaseApiClass):
+class ApiReadOnlyPublicLinkPermissionTests(BaseApiClass, APITestCase):
     """A public link is readable by any logged-in user - their group and permission set do not matter"""
     username = "read_only"
     password = "Test1234$"

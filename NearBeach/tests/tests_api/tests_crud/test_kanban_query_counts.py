@@ -7,9 +7,10 @@ from NearBeach.models.kanban_board.kanban_board import KanbanBoard
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class KanbanQueryCountTests(BaseApiClass):
+class KanbanQueryCountTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

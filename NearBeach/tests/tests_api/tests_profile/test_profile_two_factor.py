@@ -11,6 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from NearBeach.models import AuditLog
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 BASE = "/api/v1/profile/two_factor/"
 PASSWORD = "Test1234$"
@@ -22,7 +23,7 @@ def current_code(device):
     return str(totp.token()).zfill(device.digits)
 
 
-class ProfileTwoFactorTests(BaseApiClass):
+class ProfileTwoFactorTests(BaseApiClass, APITestCase):
     username = "admin"
     password = PASSWORD
 

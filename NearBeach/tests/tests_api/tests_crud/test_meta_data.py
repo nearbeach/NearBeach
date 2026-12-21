@@ -15,6 +15,7 @@ from NearBeach.models.organisation import Organisation
 from NearBeach.models.project import Project
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.meta_data import META_DATA_MAX_BYTES, merge_meta_data
+from rest_framework.test import APITestCase
 
 ORGANISATION_URL = "/api/v1/organisation/1/"
 CUSTOMER_URL = "/api/v1/organisation/1/customer/1/"
@@ -95,7 +96,7 @@ class MetaDataModelTests(SimpleTestCase):
                 self.assertFalse(issubclass(model, MetaDataAbstraction))
 
 
-class MetaDataApiTests(BaseApiClass):
+class MetaDataApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -218,7 +219,7 @@ class MetaDataApiTests(BaseApiClass):
         self.assertNotIn("internal", json.dumps(response.data))
 
 
-class MetaDataReadOnlyTests(BaseApiClass):
+class MetaDataReadOnlyTests(BaseApiClass, APITestCase):
     username = "read_only"
     password = "Test1234$"
 

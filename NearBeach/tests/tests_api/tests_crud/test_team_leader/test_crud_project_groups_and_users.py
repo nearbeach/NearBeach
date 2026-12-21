@@ -16,6 +16,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_project imp
     QA_PROJECT_URL,
     TeamLeaderProjectBase,
 )
+from rest_framework.test import APITestCase
 
 GROUPS_URL = f"{QA_PROJECT_URL}groups/"
 USERS_URL = f"{QA_PROJECT_URL}users/"
@@ -39,7 +40,7 @@ class GroupsAndUsersBase(TeamLeaderProjectBase):
         return ObjectAssignment.objects.filter(project_id=project_id, assigned_user_id=user_id)
 
 
-class ProjectGroupListTests(GroupsAndUsersBase):
+class ProjectGroupListTests(GroupsAndUsersBase, APITestCase):
     def test_list_has_the_groups_and_users_of_the_project(self):
         response = self.client.get(GROUPS_URL)
 
@@ -82,7 +83,7 @@ class ProjectGroupListTests(GroupsAndUsersBase):
         self.assertEqual(self.client.get("/api/v1/project/9999/groups/").status_code, 404)
 
 
-class ProjectGroupAddTests(GroupsAndUsersBase):
+class ProjectGroupAddTests(GroupsAndUsersBase, APITestCase):
     def _add(self, *groups):
         return self.client.post(GROUPS_URL, {"group_list": list(groups)}, format="json")
 
@@ -167,7 +168,7 @@ class ProjectGroupAddTests(GroupsAndUsersBase):
         self.assertEqual(response.status_code, 404)
 
 
-class ProjectGroupRemoveTests(GroupsAndUsersBase):
+class ProjectGroupRemoveTests(GroupsAndUsersBase, APITestCase):
     def setUp(self):
         super().setUp()
         # A second group so there is one that can be removed
@@ -232,7 +233,7 @@ class ProjectGroupRemoveTests(GroupsAndUsersBase):
         self.assertEqual(self.client.delete(f"/api/v1/project/9999/groups/{EMPTY_GROUP}/").status_code, 404)
 
 
-class ProjectUserAddTests(GroupsAndUsersBase):
+class ProjectUserAddTests(GroupsAndUsersBase, APITestCase):
     def _add(self, *users):
         return self.client.post(USERS_URL, {"user_list": list(users)}, format="json")
 
@@ -301,7 +302,7 @@ class ProjectUserAddTests(GroupsAndUsersBase):
         self.assertEqual(response.status_code, 404)
 
 
-class ProjectUserRemoveTests(GroupsAndUsersBase):
+class ProjectUserRemoveTests(GroupsAndUsersBase, APITestCase):
     def test_removing_a_user(self):
         response = self.client.delete(f"{USERS_URL}{READ_ONLY}/")
 

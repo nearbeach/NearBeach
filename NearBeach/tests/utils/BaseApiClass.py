@@ -1,12 +1,17 @@
 from collections import namedtuple
-from rest_framework.test import APITestCase, APIClient, APIRequestFactory
+from rest_framework.test import APIClient, APIRequestFactory
 from unittest.mock import patch
 
 from django.core.cache import cache
 
 
-class BaseApiClass(APITestCase):
-    """Abstracted Base Api class for testing"""
+class BaseApiClass:
+    """Abstracted Base Api class for testing
+
+    A mixin, not a test case: list it before `APITestCase` on every concrete class
+    (`class MyTests(BaseApiClass, APITestCase)`). Keeping it out of the TestCase tree means the
+    test runner does not collect it as an empty test class.
+    """
     fixtures = ["NearBeach_basic_setup.json"]
     username = ""
     password = ""

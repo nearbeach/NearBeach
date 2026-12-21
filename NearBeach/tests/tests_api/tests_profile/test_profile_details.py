@@ -6,11 +6,12 @@ from django.contrib.auth.models import User
 
 from NearBeach.models import AuditLog, UserSetting
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/profile/"
 
 
-class ProfileDetailsTests(BaseApiClass):
+class ProfileDetailsTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

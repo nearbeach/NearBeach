@@ -1,8 +1,9 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.tests.utils.RequirementRelatedFixtures import RequirementRelatedFixtures
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyPermissionTests(RequirementRelatedFixtures, BaseApiClass):
+class ApiReadOnlyPermissionTests(RequirementRelatedFixtures, BaseApiClass, APITestCase):
     username = "read_only"
     password = "Test1234$"
 

@@ -4,9 +4,10 @@ Fixture data: kanban board 1 is admin only (group 1), kanban board 2 belongs to 
 and card 2. Board 999 does not exist. Kanban board permission level for this role: 3.
 """
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiTeamMemberKanbanPermissionTests(BaseApiClass):
+class ApiTeamMemberKanbanPermissionTests(BaseApiClass, APITestCase):
     username = "team_member"
     password = "Test1234$"
 

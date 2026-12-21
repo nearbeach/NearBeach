@@ -7,12 +7,13 @@ and card 2 (column 6 / level 3).
 from NearBeach.models.audit_log import AuditLog
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 BOARD_1 = "/api/v1/kanban_board/1/kanban_card/"
 BOARD_2 = "/api/v1/kanban_board/2/kanban_card/"
 
 
-class KanbanCardCrudTests(BaseApiClass):
+class KanbanCardCrudTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

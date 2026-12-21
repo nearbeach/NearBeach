@@ -7,11 +7,12 @@ from django.urls import resolve
 
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 PROJECT_URL = "/api/v1/task/1/"
 
 
-class TaskBadInputTests(BaseApiClass):
+class TaskBadInputTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

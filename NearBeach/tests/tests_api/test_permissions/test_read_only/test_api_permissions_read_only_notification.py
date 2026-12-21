@@ -1,4 +1,5 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 NEW = {
     "header": "New notification",
@@ -9,7 +10,7 @@ NEW = {
 }
 
 
-class ApiReadOnlyNotificationPermissionTests(BaseApiClass):
+class ApiReadOnlyNotificationPermissionTests(BaseApiClass, APITestCase):
     username = "read_only"
     password = "Test1234$"
 

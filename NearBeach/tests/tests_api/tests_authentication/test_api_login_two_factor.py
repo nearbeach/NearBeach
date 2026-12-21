@@ -10,13 +10,14 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.enums.login_status_enum import LoginStatusEnum
+from rest_framework.test import APITestCase
 
 LOGIN_URL = "/api/v1/authentication/"
 USERNAME = "team_member"
 PASSWORD = "Test1234$"
 
 
-class ApiAuthenticationTwoFactorTests(BaseApiClass):
+class ApiAuthenticationTwoFactorTests(BaseApiClass, APITestCase):
     """Two-factor tests - TOTP (authenticator app) and Email devices
 
     Notes

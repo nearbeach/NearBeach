@@ -1,9 +1,10 @@
 from django.contrib.auth.models import User
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoGroupDiagnosticPermissionTests(BaseApiClass):
+class ApiNoGroupDiagnosticPermissionTests(BaseApiClass, APITestCase):
     username = "no_group"
     password = "Test1234$"
 

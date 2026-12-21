@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 NEW = {
     "header": "New notification",
@@ -11,7 +12,7 @@ NEW = {
 }
 
 
-class ApiNoGroupNotificationPermissionTests(BaseApiClass):
+class ApiNoGroupNotificationPermissionTests(BaseApiClass, APITestCase):
     username = "no_group"
     password = "Test1234$"
 

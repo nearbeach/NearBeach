@@ -13,6 +13,7 @@ from django.contrib.auth import get_user_model
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.task import ListOfTaskStatus, Task
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 PROJECT_LIST_URL = "/api/v1/task/"
 QA_PROJECT_URL = "/api/v1/task/2/"
@@ -60,7 +61,7 @@ class TeamLeaderTaskBase(BaseApiClass):
         return task
 
 
-class TaskCreateTests(TeamLeaderTaskBase):
+class TaskCreateTests(TeamLeaderTaskBase, APITestCase):
     def test_create_saves_the_fields_that_were_sent(self):
         response = self._create_task(
             title="Fully specified",
@@ -184,7 +185,7 @@ class TaskCreateTests(TeamLeaderTaskBase):
         self.assertEqual([group["id"] for group in retrieved.data["group_list"]], [QA_GROUP])
 
 
-class TaskListTests(TeamLeaderTaskBase):
+class TaskListTests(TeamLeaderTaskBase, APITestCase):
     def _titles(self, query=""):
         response = self.client.get(f"{PROJECT_LIST_URL}{query}")
         self.assertEqual(response.status_code, 200, response.data)
@@ -277,7 +278,7 @@ class TaskListTests(TeamLeaderTaskBase):
         self.assertIn("Finished work", titles)
 
 
-class TaskRetrieveTests(TeamLeaderTaskBase):
+class TaskRetrieveTests(TeamLeaderTaskBase, APITestCase):
     def test_retrieve_returns_the_task_fields(self):
         response = self.client.get(QA_PROJECT_URL)
 
@@ -331,7 +332,7 @@ class TaskRetrieveTests(TeamLeaderTaskBase):
         self.assertEqual(self.client.get(f"{PROJECT_LIST_URL}{task.pk}/").status_code, 404)
 
 
-class TaskUpdateTests(TeamLeaderTaskBase):
+class TaskUpdateTests(TeamLeaderTaskBase, APITestCase):
     def _patch(self, body, url=QA_PROJECT_URL):
         return self.client.patch(url, body, format="json")
 
@@ -464,7 +465,7 @@ class TaskUpdateTests(TeamLeaderTaskBase):
         self.assertEqual(Task.objects.get(pk=task.pk).title, "Gone")
 
 
-class TaskDeleteTests(TeamLeaderTaskBase):
+class TaskDeleteTests(TeamLeaderTaskBase, APITestCase):
     def test_delete_answers_204_with_no_body(self):
         response = self.client.delete(QA_PROJECT_URL)
 

@@ -9,6 +9,7 @@ from PIL import Image
 from NearBeach.models import UserProfilePicture
 from NearBeach.models.document.document import Document
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/profile/picture/"
 
@@ -19,7 +20,7 @@ def png(name="me.png", size=(8, 8)):
     return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
-class ProfilePictureTests(BaseApiClass):
+class ProfilePictureTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

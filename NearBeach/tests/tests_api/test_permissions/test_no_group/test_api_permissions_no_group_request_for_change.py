@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoGroupRequestForChangePermissionTests(BaseApiClass):
+class ApiNoGroupRequestForChangePermissionTests(BaseApiClass, APITestCase):
     username = "no_group"
     password = "Test1234$"
 

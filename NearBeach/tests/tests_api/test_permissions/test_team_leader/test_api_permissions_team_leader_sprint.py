@@ -1,10 +1,11 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 # Sprint 1 = project 1, sprint 2 = project 2, sprint 3 = requirement 1 (NearBeach_basic_setup.json).
 # A sprint takes the access of its project or requirement, so the expected codes follow the project tests.
 
 
-class ApiTeamLeaderSprintPermissionTests(BaseApiClass):
+class ApiTeamLeaderSprintPermissionTests(BaseApiClass, APITestCase):
     username = "team_leader"
     password = "Test1234$"
 

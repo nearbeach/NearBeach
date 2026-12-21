@@ -15,6 +15,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_project imp
     QA_PROJECT_URL,
     TeamLeaderProjectBase,
 )
+from rest_framework.test import APITestCase
 
 NOTES_URL = f"{QA_PROJECT_URL}notes/"
 CUSTOMER_URL = f"{QA_PROJECT_URL}customer/"
@@ -29,7 +30,7 @@ class ProjectNoteBase(TeamLeaderProjectBase):
         return ObjectNote.objects.create(project_id=2, note=text, creation_user=self.admin, change_user=self.admin)
 
 
-class ProjectNoteListTests(ProjectNoteBase):
+class ProjectNoteListTests(ProjectNoteBase, APITestCase):
     def test_list_has_the_notes_of_the_project(self):
         response = self.client.get(NOTES_URL)
 
@@ -66,7 +67,7 @@ class ProjectNoteListTests(ProjectNoteBase):
         self.assertEqual(self.client.get("/api/v1/project/9999/notes/").status_code, 404)
 
 
-class ProjectNoteCreateTests(ProjectNoteBase):
+class ProjectNoteCreateTests(ProjectNoteBase, APITestCase):
     def _create(self, note="<p>A new note</p>"):
         return self.client.post(NOTES_URL, {"note": note}, format="json")
 
@@ -117,7 +118,7 @@ class ProjectNoteCreateTests(ProjectNoteBase):
         self.assertEqual(self.client.post("/api/v1/project/9999/notes/", {"note": "x"}, format="json").status_code, 404)
 
 
-class ProjectNoteUpdateTests(ProjectNoteBase):
+class ProjectNoteUpdateTests(ProjectNoteBase, APITestCase):
     def _patch(self, note_id, body):
         return self.client.patch(f"{NOTES_URL}{note_id}/", body, format="json")
 
@@ -178,7 +179,7 @@ class ProjectNoteUpdateTests(ProjectNoteBase):
         self.assertEqual(self._patch(3, {"note": "x"}).status_code, 404)
 
 
-class ProjectNoteDeleteTests(ProjectNoteBase):
+class ProjectNoteDeleteTests(ProjectNoteBase, APITestCase):
     def test_deleting_own_note(self):
         response = self.client.delete(f"{NOTES_URL}3/")
 
@@ -218,7 +219,7 @@ class ProjectNoteDeleteTests(ProjectNoteBase):
         self.assertFalse(ObjectNote.objects.get(pk=OTHER_PROJECT_NOTE).is_deleted)
 
 
-class ProjectCustomerTests(TeamLeaderProjectBase):
+class ProjectCustomerTests(TeamLeaderProjectBase, APITestCase):
     def _add(self, customer_id):
         return self.client.post(CUSTOMER_URL, {"id": customer_id}, format="json")
 
@@ -335,7 +336,7 @@ class ProjectCustomerTests(TeamLeaderProjectBase):
         self.assertEqual(self.client.delete("/api/v1/project/9999/customer/1/").status_code, 404)
 
 
-class ProjectOrganisationTests(TeamLeaderProjectBase):
+class ProjectOrganisationTests(TeamLeaderProjectBase, APITestCase):
     def setUp(self):
         super().setUp()
         self.second_org = Organisation.objects.create(

@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInChangeTaskPermissionTests(BaseApiClass):
+class ApiNoLogInChangeTaskPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_change_task(self):
         """Test - API permissions for Change task as not_logged_in (fixture RFC 1 and its task 1 are in group 1, RFC 2 and task 2 in group 2)"""

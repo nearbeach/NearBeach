@@ -5,9 +5,10 @@ from unittest import mock
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.services.document.file_handler.LocalFileHandler import LocalFileHandler
+from rest_framework.test import APITestCase
 
 
-class ApiAdminDiagnosticPermissionTests(BaseApiClass):
+class ApiAdminDiagnosticPermissionTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

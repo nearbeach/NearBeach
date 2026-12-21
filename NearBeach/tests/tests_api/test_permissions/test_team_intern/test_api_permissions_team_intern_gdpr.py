@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiTeamInternGdprPermissionTests(BaseApiClass):
+class ApiTeamInternGdprPermissionTests(BaseApiClass, APITestCase):
     username = "team_intern"
     password = "Test1234$"
 

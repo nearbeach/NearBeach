@@ -11,6 +11,7 @@ from joserfc.jwk import RSAKey
 from NearBeach.models.authentication.oidc_provider import OidcIdentity, OidcProvider
 from NearBeach.models.user import UserGroup
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 ISSUER = "https://idp.example.com/realms/nearbeach"
 CLIENT_ID = "nearbeach"
@@ -23,7 +24,7 @@ METADATA = {
 }
 
 
-class OidcLoginTests(BaseApiClass):
+class OidcLoginTests(BaseApiClass, APITestCase):
     """Tests for single sign-on through an OpenID Connect provider
 
     Notes

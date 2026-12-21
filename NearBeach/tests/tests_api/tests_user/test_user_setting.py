@@ -5,12 +5,13 @@ password used throughout the role tests.
 """
 from NearBeach.models import UserSetting
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/user/setting/"
 BOARD_SETTING = {"setting_type": "KANBAN_BOARD", "object_id": 2, "setting_data": {"can_drag_cards": False}}
 
 
-class UserSettingTests(BaseApiClass):
+class UserSettingTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -120,7 +121,7 @@ class UserSettingTests(BaseApiClass):
         self.assertEqual(response.data["user_setting"]["setting_data"]["can_drag_cards"], False)
 
 
-class UserSettingNotLoggedInTests(BaseApiClass):
+class UserSettingNotLoggedInTests(BaseApiClass, APITestCase):
     def test_it_is_refused_and_saves_nothing(self):
         before = UserSetting.objects.count()
 

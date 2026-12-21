@@ -4,11 +4,12 @@ from django.contrib.auth.models import User
 from NearBeach.models.customer import Customer
 from NearBeach.models.project import ListOfProjectStatus, Project
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 ROOT = "/api/v1/administration/gdpr"
 
 
-class GdprApiTests(BaseApiClass):
+class GdprApiTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

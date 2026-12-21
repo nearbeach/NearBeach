@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.ScheduledObjectPermissionBase import ScheduledObjectPermissionBase
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInScheduledObjectPermissionTests(ScheduledObjectPermissionBase):
+class ApiNoLogInScheduledObjectPermissionTests(ScheduledObjectPermissionBase, APITestCase):
 
     def test_api_permissions_not_loggin_scheduled_object(self):
         """Test - API permissions for Scheduled Objects: not logged in"""

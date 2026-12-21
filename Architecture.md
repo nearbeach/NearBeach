@@ -177,7 +177,7 @@ CI: CircleCI (backend on Python 3.12, frontend on Node 23 + Vitest + Playwright)
 
 ## 6. Testing
 
-- Base class `NearBeach/tests/utils/BaseApiClass.py`: loads `NearBeach_basic_setup.json`, clears cache, disables auth throttling.
+- Base mixin `NearBeach/tests/utils/BaseApiClass.py` (used as `class XTests(BaseApiClass, APITestCase)`; shared bases stay plain classes so no empty `TestCase` is collected): loads `NearBeach_basic_setup.json`, clears cache, disables auth throttling.
 - Other fixtures: `NearBeach_no_setup.json`, `NearBeach_gdpr_setup.json`.
 - `tests_api/test_permissions/` has one folder per role: admin, no_group, no_log_in, no_permission, read_only, team_intern, team_leader, team_member. New endpoints need coverage across these roles.
 - Seed users in the dev DB: `admin`, `team_leader`, `team_member`, `team_intern`, `read_only`, `read_only_extra`, `team_no_permissions`, `no_group`, `dark_admin`.

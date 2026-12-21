@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInObjectStatusPermissionTests(BaseApiClass):
+class ApiNoLogInObjectStatusPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_object_status(self):
         """Test - API permissions for the object status administration (only superusers may edit the statuses)"""

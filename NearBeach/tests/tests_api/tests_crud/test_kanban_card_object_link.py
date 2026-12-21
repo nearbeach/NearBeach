@@ -10,6 +10,7 @@ from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.user import UserGroup
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 CARD_LIST_URL = "/api/v1/kanban_board/1/kanban_card/"
 
@@ -18,7 +19,7 @@ def body(**extra):
     return {"kanban_column": 1, "kanban_level": 1, **extra}
 
 
-class KanbanCardObjectLinkTests(BaseApiClass):
+class KanbanCardObjectLinkTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

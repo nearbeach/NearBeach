@@ -5,9 +5,10 @@ Each role makes the same calls in the same order: list, create, edit, delete. Cr
 delete 4. A user with no group cannot log in at all, so has no case here. The create call gives the board a second item so the delete is not refused as the last one.
 """
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class KanbanPropertyPermissionBase(BaseApiClass):
+class KanbanPropertyPermissionBase(BaseApiClass, APITestCase):
     password = "Test1234$"
     expected: tuple[int, int, int, int] = (403, 403, 403, 403)
 
@@ -62,7 +63,7 @@ class NoPermissionTests(KanbanPropertyPermissionBase):
     username = "team_no_permissions"
 
 
-class NotLoggedInTests(BaseApiClass):
+class NotLoggedInTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

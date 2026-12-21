@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyProfilePermissionTests(BaseApiClass):
+class ApiReadOnlyProfilePermissionTests(BaseApiClass, APITestCase):
     """Profile is about the signed-in user themselves, so every logged-in role may use it - whatever their groups"""
     username = "read_only"
     password = "Test1234$"

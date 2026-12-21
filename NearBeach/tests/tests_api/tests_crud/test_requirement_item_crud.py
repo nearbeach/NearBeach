@@ -9,6 +9,7 @@ from NearBeach.models.audit_log import AuditLog
 from NearBeach.models.requirement.requirement_item import RequirementItem
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.enums.audit_enums import AuditAction
+from rest_framework.test import APITestCase
 
 QA_REQUIREMENT_URL = "/api/v1/requirement/2/requirement_item/"
 QA_GROUP = 2
@@ -32,7 +33,7 @@ class RequirementItemCrudBase(BaseApiClass):
         return AuditLog.objects.filter(object_type="requirement_item", object_id=item_id, action=action)
 
 
-class RequirementItemCreateTests(RequirementItemCrudBase):
+class RequirementItemCreateTests(RequirementItemCrudBase, APITestCase):
     def test_create_puts_the_item_in_the_requirement_of_the_url(self):
         response = self._create()
 
@@ -97,7 +98,7 @@ class RequirementItemCreateTests(RequirementItemCrudBase):
         self.assertEqual(RequirementItem.objects.count(), before)
 
 
-class RequirementItemUpdateTests(RequirementItemCrudBase):
+class RequirementItemUpdateTests(RequirementItemCrudBase, APITestCase):
     def test_updating_an_item_changes_that_item(self):
         item_id = self._create_item()
 
@@ -139,7 +140,7 @@ class RequirementItemUpdateTests(RequirementItemCrudBase):
         self.assertEqual(RequirementItem.objects.get(pk=1).title, original_title)
 
 
-class RequirementItemDeleteTests(RequirementItemCrudBase):
+class RequirementItemDeleteTests(RequirementItemCrudBase, APITestCase):
     def test_deleting_an_item_is_a_soft_delete(self):
         item_id = self._create_item()
 

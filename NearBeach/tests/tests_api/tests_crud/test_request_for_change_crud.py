@@ -14,6 +14,7 @@ from NearBeach.models.request_for_change.request_for_change import (
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.enums.request_for_change_enums import RequestForChangeApproval, RequestForChangeStatus
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/request_for_change/"
 
@@ -28,7 +29,7 @@ def make_rfc(group_ids):
     return rfc
 
 
-class RequestForChangeCreateTests(BaseApiClass):
+class RequestForChangeCreateTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -87,7 +88,7 @@ class RequestForChangeCreateTests(BaseApiClass):
         self.assertEqual(submit.data["status"]["value"], RequestForChangeStatus.APPROVED)
 
 
-class RequestForChangeEditTests(BaseApiClass):
+class RequestForChangeEditTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -137,7 +138,7 @@ class RequestForChangeEditTests(BaseApiClass):
         self.assertEqual(self.client.get(f"{URL}1/").status_code, 404)
 
 
-class RequestForChangeWorkflowTests(BaseApiClass):
+class RequestForChangeWorkflowTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

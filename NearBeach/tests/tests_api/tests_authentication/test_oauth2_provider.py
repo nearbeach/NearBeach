@@ -19,6 +19,7 @@ from NearBeach.models.user import UserGroup
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from NearBeach.utils.oauth2.authentication import NearBeachOAuth2Authentication
 from NearBeach.utils.oauth2.permissions import OAuth2ScopePermission
+from rest_framework.test import APITestCase
 
 TOKEN_URL = "/o/token/"
 READ_URL = "/api/v1/user/initial_data/"
@@ -27,7 +28,7 @@ SERVICE_USER = "team_member"
 SCOPE_MESSAGE = "does not have the scope"
 
 
-class OAuth2ProviderTests(BaseApiClass):
+class OAuth2ProviderTests(BaseApiClass, APITestCase):
     """Tests for NearBeach acting as an OAuth2 provider for its API
 
     Notes
@@ -225,7 +226,7 @@ class OAuth2ProviderTests(BaseApiClass):
         self.assertEqual(set(flows["clientCredentials"]["scopes"]), {"read", "write"})
 
 
-class OAuth2AuthorizationCodeTests(BaseApiClass):
+class OAuth2AuthorizationCodeTests(BaseApiClass, APITestCase):
     """The authorization code flow, for apps acting on behalf of a person who signs in to NearBeach"""
 
     REDIRECT = "https://app.example.com/callback"

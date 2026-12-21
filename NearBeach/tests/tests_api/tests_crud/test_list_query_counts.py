@@ -8,9 +8,10 @@ from NearBeach.models.project import Project
 from NearBeach.models.request_for_change.change_task import ChangeTask, ChangeTaskBlock
 from NearBeach.models.request_for_change.request_for_change import RequestForChange
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ListQueryCountTests(BaseApiClass):
+class ListQueryCountTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

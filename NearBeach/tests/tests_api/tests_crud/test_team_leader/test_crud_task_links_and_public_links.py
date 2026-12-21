@@ -13,6 +13,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_task import
     QA_PROJECT_URL,
     TeamLeaderTaskBase,
 )
+from rest_framework.test import APITestCase
 
 LINK_URL = f"{QA_PROJECT_URL}link_list/"
 PUBLIC_LINK_URL = f"{QA_PROJECT_URL}public_link/"
@@ -22,7 +23,7 @@ OTHER_PUBLIC_LINK = "1c1067e9-563f-4419-9dac-e87d757ecb37"
 OTHER_PROJECT_LINK = 43  # task 1 -> project 1
 
 
-class TaskLinkListTests(TeamLeaderTaskBase):
+class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
     def _create(self, object_type="project", object_id=2, object_relation="relates"):
         return self.client.post(
             LINK_URL,
@@ -306,7 +307,7 @@ class TaskLinkListTests(TeamLeaderTaskBase):
         self.assertEqual(self.client.delete("/api/v1/task/9999/link_list/48/").status_code, 404)
 
 
-class TaskPublicLinkTests(TeamLeaderTaskBase):
+class TaskPublicLinkTests(TeamLeaderTaskBase, APITestCase):
     def _ids(self):
         return [link["id"] for link in self.client.get(PUBLIC_LINK_URL).data]
 

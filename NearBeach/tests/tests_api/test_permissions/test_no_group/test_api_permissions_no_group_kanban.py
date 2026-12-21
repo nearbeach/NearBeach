@@ -5,10 +5,11 @@ Fixture data: kanban board 1 is admin only, kanban board 2 belongs to group 2 an
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from rest_framework.test import APIClient, APIRequestFactory
 from unittest.mock import patch
+from rest_framework.test import APITestCase
 
 
 
-class ApiNoGroupKanbanPermissionTests(BaseApiClass):
+class ApiNoGroupKanbanPermissionTests(BaseApiClass, APITestCase):
     username = "no_group"
     password = "Test1234$"
 

@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInPublicLinkPermissionTests(BaseApiClass):
+class ApiNoLogInPublicLinkPermissionTests(BaseApiClass, APITestCase):
     """Not logged-in users - the public link api still needs a log in"""
 
     def test_api_permissions_no_log_in_public_link(self):

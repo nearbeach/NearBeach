@@ -4,11 +4,12 @@ Fixture data: organisation 1 ("NearBeach Incorporate") has customers 1 and 2.
 """
 from NearBeach.models.customer import Customer
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 CUSTOMER_URL = "/api/v1/organisation/1/customer/1/"
 
 
-class CustomerUpdateTests(BaseApiClass):
+class CustomerUpdateTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

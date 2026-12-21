@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiReadOnlyObjectStatusPermissionTests(BaseApiClass):
+class ApiReadOnlyObjectStatusPermissionTests(BaseApiClass, APITestCase):
     username = "read_only"
     password = "Test1234$"
 

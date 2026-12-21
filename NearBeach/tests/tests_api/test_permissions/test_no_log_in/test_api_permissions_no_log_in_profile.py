@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInProfilePermissionTests(BaseApiClass):
+class ApiNoLogInProfilePermissionTests(BaseApiClass, APITestCase):
     """Not logged-in users can not reach any profile endpoint"""
 
     def test_api_permissions_no_log_in_profile(self):

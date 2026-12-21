@@ -6,9 +6,10 @@ The first half checks the real responses, the second half checks the generated O
 from drf_spectacular.generators import SchemaGenerator
 
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ResponseShapeTests(BaseApiClass):
+class ResponseShapeTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
@@ -63,7 +64,7 @@ class ResponseShapeTests(BaseApiClass):
             self.assertNotIn(field, response.data)
 
 
-class GeneratedSchemaTests(BaseApiClass):
+class GeneratedSchemaTests(BaseApiClass, APITestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

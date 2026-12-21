@@ -4,12 +4,13 @@ from knox.models import get_token_model
 
 from NearBeach.models import AuditLog
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 URL = "/api/v1/profile/password/"
 NEW_PASSWORD = "Brand-new-Pass-9876!"
 
 
-class ProfilePasswordTests(BaseApiClass):
+class ProfilePasswordTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

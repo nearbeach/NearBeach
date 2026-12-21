@@ -3,9 +3,10 @@
 Fixture data: kanban board 1 is admin only, kanban board 2 belongs to group 2 and holds card 2. Every call is refused.
 """
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInKanbanPermissionTests(BaseApiClass):
+class ApiNoLogInKanbanPermissionTests(BaseApiClass, APITestCase):
 
     def test_api_permissions_no_log_in_kanban_board(self):
         """Test - API not logged in is refused on the kanban board"""

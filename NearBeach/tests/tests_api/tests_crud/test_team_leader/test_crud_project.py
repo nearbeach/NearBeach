@@ -13,6 +13,7 @@ from django.contrib.auth import get_user_model
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.project import ListOfProjectStatus, Project
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 PROJECT_LIST_URL = "/api/v1/project/"
 QA_PROJECT_URL = "/api/v1/project/2/"
@@ -60,7 +61,7 @@ class TeamLeaderProjectBase(BaseApiClass):
         return project
 
 
-class ProjectCreateTests(TeamLeaderProjectBase):
+class ProjectCreateTests(TeamLeaderProjectBase, APITestCase):
     def test_create_saves_the_fields_that_were_sent(self):
         response = self._create_project(
             title="Fully specified",
@@ -184,7 +185,7 @@ class ProjectCreateTests(TeamLeaderProjectBase):
         self.assertEqual([group["id"] for group in retrieved.data["group_list"]], [QA_GROUP])
 
 
-class ProjectListTests(TeamLeaderProjectBase):
+class ProjectListTests(TeamLeaderProjectBase, APITestCase):
     def _titles(self, query=""):
         response = self.client.get(f"{PROJECT_LIST_URL}{query}")
         self.assertEqual(response.status_code, 200, response.data)
@@ -277,7 +278,7 @@ class ProjectListTests(TeamLeaderProjectBase):
         self.assertIn("Finished work", titles)
 
 
-class ProjectRetrieveTests(TeamLeaderProjectBase):
+class ProjectRetrieveTests(TeamLeaderProjectBase, APITestCase):
     def test_retrieve_returns_the_project_fields(self):
         response = self.client.get(QA_PROJECT_URL)
 
@@ -331,7 +332,7 @@ class ProjectRetrieveTests(TeamLeaderProjectBase):
         self.assertEqual(self.client.get(f"{PROJECT_LIST_URL}{project.pk}/").status_code, 404)
 
 
-class ProjectUpdateTests(TeamLeaderProjectBase):
+class ProjectUpdateTests(TeamLeaderProjectBase, APITestCase):
     def _patch(self, body, url=QA_PROJECT_URL):
         return self.client.patch(url, body, format="json")
 
@@ -464,7 +465,7 @@ class ProjectUpdateTests(TeamLeaderProjectBase):
         self.assertEqual(Project.objects.get(pk=project.pk).title, "Gone")
 
 
-class ProjectDeleteTests(TeamLeaderProjectBase):
+class ProjectDeleteTests(TeamLeaderProjectBase, APITestCase):
     def test_delete_answers_204_with_no_body(self):
         response = self.client.delete(QA_PROJECT_URL)
 

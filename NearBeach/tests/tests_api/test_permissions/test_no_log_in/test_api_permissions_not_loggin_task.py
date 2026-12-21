@@ -1,7 +1,8 @@
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
+from rest_framework.test import APITestCase
 
 
-class ApiNoLogInPermissionTests(BaseApiClass):
+class ApiNoLogInPermissionTests(BaseApiClass, APITestCase):
     def test_api_permissions_no_log_in_task(self):
         """Test - API Not logged-in users for Task"""
         data_list = [

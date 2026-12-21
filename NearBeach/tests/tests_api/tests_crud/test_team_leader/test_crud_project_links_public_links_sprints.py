@@ -16,6 +16,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_project imp
     QA_PROJECT_URL,
     TeamLeaderProjectBase,
 )
+from rest_framework.test import APITestCase
 
 LINK_URL = f"{QA_PROJECT_URL}link_list/"
 PUBLIC_LINK_URL = f"{QA_PROJECT_URL}public_link/"
@@ -27,7 +28,7 @@ OTHER_PROJECT_LINK = 43  # project 1 -> task 1
 OTHER_PROJECT_SPRINT = 1
 
 
-class ProjectLinkListTests(TeamLeaderProjectBase):
+class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
     def _create(self, object_type="task", object_id=2, object_relation="relates"):
         return self.client.post(
             LINK_URL,
@@ -343,7 +344,7 @@ class ProjectLinkListTests(TeamLeaderProjectBase):
         self.assertEqual(self.client.delete("/api/v1/project/9999/link_list/48/").status_code, 404)
 
 
-class ProjectPublicLinkTests(TeamLeaderProjectBase):
+class ProjectPublicLinkTests(TeamLeaderProjectBase, APITestCase):
     def _ids(self):
         return [link["id"] for link in self.client.get(PUBLIC_LINK_URL).data]
 
@@ -476,7 +477,7 @@ class ProjectPublicLinkTests(TeamLeaderProjectBase):
         self.assertEqual(response.status_code, 404)
 
 
-class ProjectSprintTests(TeamLeaderProjectBase):
+class ProjectSprintTests(TeamLeaderProjectBase, APITestCase):
     START = "2026-05-04T09:00:00Z"
     END = "2026-05-18T17:00:00Z"
 
