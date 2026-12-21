@@ -131,11 +131,12 @@ class Command(BaseCommand):
     help = "Replaces the crontab entry for nearbeach"
 
     def handle(self, *args, **kwargs):
-        base_dir = getattr(settings, "BASE_DIR")
-        if base_dir is None:
+        if not hasattr(settings, "BASE_DIR"):
+            # Missing base dir :O
             raise ValueError("BASE_DIR not set")
+
         line_command = LINE_COMMAND.format(
-            manage_path=os.path.join(base_dir, "manage.py")
+            manage_path=os.path.join(settings.BASE_DIR, "manage.py")
         )
 
         timestr = getattr(settings, "CRONTAB_TIMESTR", DEFAULT_TIME_STRING)
