@@ -1,6 +1,8 @@
 """Tests for POST/DELETE /api/v1/profile/picture/ - the picture is a private Document linked by UserProfilePicture."""
 import io
 import tempfile
+from types import SimpleNamespace
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
@@ -8,6 +10,7 @@ from PIL import Image
 
 from NearBeach.models import UserProfilePicture
 from NearBeach.models.document.document import Document
+from NearBeach.services.document.file_handler.LocalFileHandler import LocalFileHandler
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from rest_framework.test import APITestCase
 
@@ -29,11 +32,15 @@ class ProfilePictureTests(BaseApiClass, APITestCase):
         # Keep uploaded files out of the real private folder
         self.media = tempfile.TemporaryDirectory()
         self.addCleanup(self.media.cleanup)
-        from NearBeach.services.document.file_handler import HandleDocumentPermissions
-        from pathlib import Path
-        original = HandleDocumentPermissions.FILE_HANDLER.root
-        HandleDocumentPermissions.FILE_HANDLER.root = Path(self.media.name)
-        self.addCleanup(setattr, HandleDocumentPermissions.FILE_HANDLER, "root", original)
+        # Always use a local handler: the real one follows .env and may be S3/Azure
+        handler = LocalFileHandler(SimpleNamespace(PRIVATE_MEDIA_ROOT=self.media.name))
+        for target in (
+            "NearBeach.services.profile.ProfileService.FILE_HANDLER",
+            "NearBeach.views.private_document.private_document_views.FILE_HANDLER",
+        ):
+            patcher = mock.patch(target, handler)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def test_upload_sets_the_picture_and_returns_its_path(self):
         response = self.client.post(URL, {"file": png()}, format="multipart")
