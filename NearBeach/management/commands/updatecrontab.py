@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand
 from django.conf import settings
 import string
 import os
+import logging
 
 LINE_COMMAND = "python3 {manage_path} runscheduler 2>&1\n"
 LINE_TEMPLATE = "{timestr} {cmd}"
@@ -96,7 +97,8 @@ class ContabTime:
                     return False
             elif not self._check_value_in_range(v, min_value, max_value):
                 return False
-        except:
+        except Exception as e:
+            logging.error(e)
             return False
 
         return True
