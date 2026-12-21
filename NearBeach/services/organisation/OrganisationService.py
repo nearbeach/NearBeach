@@ -30,7 +30,7 @@ class OrganisationService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         organisation = Organisation.objects.filter(
             pk=self.location_id,
             is_deleted=False
@@ -48,10 +48,13 @@ class OrganisationService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself (like the project list), so this returns the queryset rather than a
     # ServiceResponse. Organisations belong to no group, so everyone with organisation permission sees them all -
     # that permission is checked by the view.
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Organisation]:  # type: ignore[override]
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Organisation]:
         organisation_results = Organisation.objects.filter(
             is_deleted=False,
         ).order_by("name", "pk")
@@ -85,7 +88,7 @@ class OrganisationService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, _: None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         organisation = Organisation.objects.filter(
             is_deleted=False,
             pk=self.location_id,

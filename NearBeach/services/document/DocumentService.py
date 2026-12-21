@@ -1,3 +1,5 @@
+from typing import cast
+
 
 from rest_framework import status
 from rest_framework.serializers import Serializer
@@ -53,7 +55,7 @@ class DocumentService(ObjectServiceAbstraction):
         serializer = handle_document_permissions(
             request=request,
             destination=self.destination,
-            location_id=self.location_id,
+            location_id=self.parent_id,
             file=file,
             serializer=serializer,
             is_profile_picture=False,
@@ -61,7 +63,7 @@ class DocumentService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, document_id: str) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method for removing document"""
         serializer = DocumentDeleteSerializer(data=request.data)
         if not serializer.is_valid():
@@ -70,14 +72,14 @@ class DocumentService(ObjectServiceAbstraction):
         # The document has to be on this object - that link lives on the document permission
         document_permission = DocumentPermission.objects.filter(
             is_deleted=False,
-            document_id=document_id,
+            document_id=cast(str, self.location_id),
             document__is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
         if len(document_permission) == 0:
             return "Document object does not exist", status.HTTP_404_NOT_FOUND
 
-        Document.objects.filter(pk=document_id).update(
+        Document.objects.filter(pk=cast(str, self.location_id)).update(
             change_user=request.user,
             date_modified=timezone.now(),
             is_deleted=True,
@@ -96,7 +98,7 @@ class DocumentService(ObjectServiceAbstraction):
         # Fetch required data
         folder_results = Folder.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         ).values(
             'id',
             'description',
@@ -107,7 +109,7 @@ class DocumentService(ObjectServiceAbstraction):
             is_deleted=False,
             document__upload_successfully=True,
             is_profile_picture=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         document_results = Document.objects.filter(
@@ -131,7 +133,7 @@ class DocumentService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, document_id: str) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method for updating an uploaded document - its description and the folder it is in"""
         serializer = DocumentSerializer(data=request.data)
         if not serializer.is_valid():
@@ -140,15 +142,15 @@ class DocumentService(ObjectServiceAbstraction):
         # The document has to be on this object - that link lives on the document permission
         document_permission = DocumentPermission.objects.filter(
             is_deleted=False,
-            document_id=document_id,
+            document_id=cast(str, self.location_id),
             document__is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
         if len(document_permission) == 0:
             return "Document object does not exist", status.HTTP_404_NOT_FOUND
 
         # Update the document
-        document = Document.objects.get(pk=document_id)
+        document = Document.objects.get(pk=cast(str, self.location_id))
         document.description = serializer.validated_data["description"]
         document.change_user = request.user
         document.date_modified = timezone.now()

@@ -37,6 +37,7 @@ class DocumentMiddlemanService(ObjectServiceAbstraction):
                 folder_service = FolderService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
@@ -45,6 +46,7 @@ class DocumentMiddlemanService(ObjectServiceAbstraction):
                 link_service = DocumentLinkService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
@@ -53,12 +55,13 @@ class DocumentMiddlemanService(ObjectServiceAbstraction):
                 document_service = DocumentService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
                 return document_service.create(request)
 
-    def delete(self, request: AuthenticatedRequest, document_pk: str) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         serializer = DocumentDeleteSerializer(data=request.data)
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
@@ -69,31 +72,34 @@ class DocumentMiddlemanService(ObjectServiceAbstraction):
                 folder_service = FolderService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
-                return folder_service.delete(request, document_pk)
+                return folder_service.delete(request)
             case "link":
                 link_service = DocumentLinkService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
-                return link_service.delete(request, document_pk)
+                return link_service.delete(request)
             case _:
                 document_service = DocumentService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return results
-                return document_service.delete(request, document_pk)
+                return document_service.delete(request)
 
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class
 
-    def update(self, request: AuthenticatedRequest, document_pk: str) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         serializer = DocumentSerializer(data=request.data)
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
@@ -104,23 +110,26 @@ class DocumentMiddlemanService(ObjectServiceAbstraction):
                 folder_service = FolderService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return data
-                return folder_service.update(request, document_pk)
+                return folder_service.update(request)
             case "link":
                 link_service = DocumentLinkService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return Data
-                return link_service.update(request, document_pk)
+                return link_service.update(request)
             case _:
                 document_service = DocumentService(
                     destination=self.destination,
                     location_id=self.location_id,
+                    parent_id=self.parent_id,
                 )
 
                 # Return Data
-                return document_service.update(request, document_pk)
+                return document_service.update(request)

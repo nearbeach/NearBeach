@@ -14,7 +14,7 @@ class UserSettingSerializer(serializers.ModelSerializer):
         required=True,
     )
     setting_type = serializers.ChoiceField(
-        choices=SettingType,
+        choices=SettingType.choices,
         required=True,
     )
 

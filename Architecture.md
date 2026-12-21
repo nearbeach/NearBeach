@@ -140,6 +140,7 @@ ViewSet (views/api_v1/*_api_view.py)
   -> Serializer (serializers/...)
   <- returns (data, http_status); the view wraps it in Response
 ```
+Ids go into the constructor, not the methods: `create`, `delete`, `get_list`, `update` take only `request`. `location_id` is the object being acted on (0 when there is none). When that object lives inside another (requirement item, kanban card/column/level, change task, customer, note, link, document, group or user assignment, public link, sprint member), `parent_id` is the container and `destination` names the container's type; otherwise `parent_id` stays 0. A list the view paginates itself is `get_object_list` (returns a queryset; `get_list` then raises `NotImplementedError`).
 Rate limits for auth endpoints: `utils/throttle/` (`THROTTLE_AUTH_*` env vars). Tests disable them.
 Account lockout: `django-axes` locks a username + IP pair after `AXES_FAILURE_LIMIT` (default 5) failed password logins for `AXES_COOLOFF_MINUTES` (default 15). The login view passes `request._request` to `authenticate()`; `utils/axes_lockout.py` turns the lockout into `429 {"status": "locked_out"}`. Axes is disabled under `manage.py test` (tests that need it use `@override_settings(AXES_ENABLED=True)`). SSO/OIDC logins don't go through the password backend and aren't counted. Failed 2FA codes aren't counted either.
 

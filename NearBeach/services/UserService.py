@@ -24,7 +24,7 @@ class UserService(ObjectServiceAbstraction):
             if ObjectAssignment.objects.filter(
                 is_deleted=False,
                 assigned_user_id=single_user.pk,
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             ).exists():
                 continue
 
@@ -32,7 +32,7 @@ class UserService(ObjectServiceAbstraction):
             submit_object_assignment = ObjectAssignment(
                 assigned_user_id=single_user.pk,
                 change_user=request.user,
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             )
 
             # Save the data
@@ -41,10 +41,10 @@ class UserService(ObjectServiceAbstraction):
         return {}, status.HTTP_201_CREATED
 
 
-    def delete(self, request: AuthenticatedRequest, user_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         remove_object_assignment = ObjectAssignment.objects.filter(
-            assigned_user_id=int(user_id),
-            **{F"{self.destination}_id": self.location_id}
+            assigned_user_id=int(self.location_id),
+            **{F"{self.destination}_id": self.parent_id}
         )
 
         # If there is nothing to delete, notify the user
@@ -63,5 +63,5 @@ class UserService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class

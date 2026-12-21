@@ -40,7 +40,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=4)
     def destroy(request: AuthenticatedRequest, pk, *args, **kwargs):
         kanban_board_service = KanbanBoardService(destination="kanban_board", location_id=pk)
-        data, http_status = kanban_board_service.delete(request, None)
+        data, http_status = kanban_board_service.delete(request)
 
         return Response(
             data=data,
@@ -55,7 +55,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
         url_path="groups"
     )
     def groups_list(self, _, pk, *args, **kwargs) -> Response:
-        group_service = GroupService(destination="kanban_board", location_id=pk)
+        group_service = GroupService(destination="kanban_board", location_id=0, parent_id=pk)
         data, http_status = group_service.get_list(_)
 
         return Response(
@@ -67,7 +67,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @groups_list.mapping.post
     def groups_list_create(self, request, pk, *args, **kwargs) -> Response:
         # Create a new connection first
-        group_service = GroupService(destination="kanban_board", location_id=pk)
+        group_service = GroupService(destination="kanban_board", location_id=0, parent_id=pk)
         data, http_status = group_service.create(request)
 
         # Check results
@@ -93,8 +93,8 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     )
     def groups_list_delete(self, request, pk, group_pk, *args, **kwargs) -> Response:
         # Delete a group
-        group_service = GroupService(destination="kanban_board", location_id=pk)
-        data, http_status = group_service.delete(request, group_pk)
+        group_service = GroupService(destination="kanban_board", location_id=group_pk, parent_id=pk)
+        data, http_status = group_service.delete(request)
 
         # If you cannot delete - notify the user
         if http_status != status.HTTP_204_NO_CONTENT:
@@ -115,7 +115,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     def list(self, request, *args, **kwargs) -> Response:
         """Method for getting a list of all projects through search"""
         kanban_board_service = KanbanBoardService(destination="kanban_board", location_id=0)
-        kanban_board_results = kanban_board_service.get_list(request)
+        kanban_board_results = kanban_board_service.get_object_list(request)
 
         page = self.paginate_queryset(kanban_board_results)
         if page is not None:
@@ -131,7 +131,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     def partial_update(request, pk, *args, **kwargs) -> Response:
         kanban_board_service = KanbanBoardService(destination="kanban_board", location_id=pk)
-        data, http_status = kanban_board_service.update(request, None)
+        data, http_status = kanban_board_service.update(request)
 
         return Response(
             data=data,
@@ -147,7 +147,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
         pagination_class=None,
     )
     def public_link(self, request, pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="kanban_board", location_id=pk)
+        public_link_service = PublicLinkService(destination="kanban_board", location_id=0, parent_id=pk)
         data, http_status = public_link_service.get_list(request)
 
         return Response(
@@ -158,7 +158,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @public_link.mapping.post
     def public_link_create(self, request, pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="kanban_board", location_id=pk)
+        public_link_service = PublicLinkService(destination="kanban_board", location_id=0, parent_id=pk)
         data, http_status = public_link_service.create(request)
 
         return Response(
@@ -173,8 +173,12 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
         url_path=r"public_link/(?P<public_link_pk>[0-9a-fA-F-]{36})"
     )
     def public_link_delete(self, request, pk, public_link_pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="kanban_board", location_id=pk)
-        data, http_status = public_link_service.delete(request, public_link_pk)
+        public_link_service = PublicLinkService(
+            destination="kanban_board",
+            location_id=public_link_pk,
+            parent_id=pk,
+        )
+        data, http_status = public_link_service.delete(request)
 
         return Response(
             data=data,
@@ -184,8 +188,12 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @public_link_delete.mapping.patch
     def public_link_update(self, request, pk, public_link_pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="kanban_board", location_id=pk)
-        data, http_status = public_link_service.update(request, public_link_pk)
+        public_link_service = PublicLinkService(
+            destination="kanban_board",
+            location_id=public_link_pk,
+            parent_id=pk,
+        )
+        data, http_status = public_link_service.update(request)
 
         return Response(
             data=data,
@@ -207,7 +215,7 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @action(methods=["POST"], detail=True, url_path="users")
     def users_list_create(self, request, pk, *args, **kwargs) -> Response:
         # Create a new connection first
-        user_service = UserService(destination="kanban_board", location_id=pk)
+        user_service = UserService(destination="kanban_board", location_id=0, parent_id=pk)
         data, http_status = user_service.create(request)
 
         return Response(
@@ -219,8 +227,8 @@ class KanbanBoardViewSet(viewsets.ModelViewSet):
     @action(methods=["DELETE"], detail=True, url_path=r"users/(?P<user_pk>\d+)")
     def users_list_delete(self, request, pk, user_pk, *args, **kwargs) -> Response:
         # Delete user
-        user_service = UserService(destination="kanban_board", location_id=pk)
-        data, http_status = user_service.delete(request, user_pk)
+        user_service = UserService(destination="kanban_board", location_id=user_pk, parent_id=pk)
+        data, http_status = user_service.delete(request)
 
         return Response(
             data=data,

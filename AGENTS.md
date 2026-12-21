@@ -15,7 +15,7 @@ Only Organisation, Project, Customer, Public Link, Sprint, Request for Change (+
 ## Commands
 ```
 source venv/bin/activate
-python3 manage.py test                 # backend tests
+python3 manage.py test --parallel 8    # backend tests
 python3 manage.py runserver            # :8000
 npm run dev                            # Vite :5173 (needed alongside Django)
 npm run test:unit | type-check | lint | format

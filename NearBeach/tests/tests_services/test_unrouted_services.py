@@ -57,22 +57,22 @@ class OrganisationServiceTests(ServiceTestBase, TestCase):
     def test_update_does_not_create_a_second_organisation(self):
         before = Organisation.objects.count()
 
-        self.service.update(self.request({"name": "Renamed"}, "PATCH"), 1)
+        self.service.update(self.request({"name": "Renamed"}, "PATCH"))
 
         self.assertEqual(Organisation.objects.count(), before)
 
     def test_update_rejects_bad_input(self):
-        _, http_status = self.service.update(self.request({"email": "nope"}, "PATCH"), 1)
+        _, http_status = self.service.update(self.request({"email": "nope"}, "PATCH"))
 
         self.assertEqual(http_status, status.HTTP_404_NOT_FOUND)
 
     def test_update_of_an_unknown_organisation(self):
-        _, http_status = self.service.update(self.request({"name": "x"}, "PATCH"), 99999)
+        _, http_status = self.service.update(self.request({"name": "x"}, "PATCH"))
 
         self.assertEqual(http_status, status.HTTP_404_NOT_FOUND)
 
     def test_delete_is_a_soft_delete(self):
-        data, http_status = self.service.delete(self.request(), None)
+        data, http_status = self.service.delete(self.request())
 
         self.assertEqual((data, http_status), ({}, status.HTTP_204_NO_CONTENT))
         organisation = Organisation.objects.get(pk=1)
@@ -81,17 +81,17 @@ class OrganisationServiceTests(ServiceTestBase, TestCase):
 
     def test_delete_of_an_unknown_or_deleted_organisation(self):
         self.service.location_id = 99999
-        self.assertEqual(self.service.delete(self.request(), None)[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.service.delete(self.request())[1], status.HTTP_404_NOT_FOUND)
 
-        self.service.delete(self.request(), 1)
-        self.assertEqual(self.service.delete(self.request(), 1)[1], status.HTTP_404_NOT_FOUND)
+        self.service.delete(self.request())
+        self.assertEqual(self.service.delete(self.request())[1], status.HTTP_404_NOT_FOUND)
 
     # ---------- list ----------
     def _list(self, **query):
         request = self.request(method="GET")
         request.query_params = query
 
-        return list(self.service.get_list(request))
+        return list(self.service.get_object_list(request))
 
     def _make(self, name, **fields):
         return Organisation.objects.create(
@@ -156,7 +156,7 @@ class OrganisationServiceTests(ServiceTestBase, TestCase):
 
 
 class CustomerServiceTests(ServiceTestBase, TestCase):
-    service = CustomerService(destination="project", location_id=1)
+    service = CustomerService(destination="project", location_id=0, parent_id=1)
     body = {"title": 1, "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.org"}
 
     def test_create(self):
@@ -188,7 +188,8 @@ class CustomerServiceTests(ServiceTestBase, TestCase):
 
 
     def test_delete_is_a_soft_delete(self):
-        data, http_status = self.service.delete(self.request(), 1)
+        service = CustomerService(destination="project", location_id=1, parent_id=1)
+        data, http_status = service.delete(self.request())
 
         self.assertEqual((data, http_status), ({}, status.HTTP_204_NO_CONTENT))
         self.assertTrue(Customer.objects.get(pk=1).is_deleted)
@@ -215,7 +216,7 @@ class SprintServiceTests(ServiceTestBase, TestCase):
         self.assertEqual(self.service(1).retrieve(self.request())[1], status.HTTP_404_NOT_FOUND)
 
     def test_update_saves_the_change_and_who_made_it(self):
-        data, http_status = self.service(1).update(self.request({"title": "Renamed sprint"}, "PATCH"), 1)
+        data, http_status = self.service(1).update(self.request({"title": "Renamed sprint"}, "PATCH"))
 
         self.assertEqual(http_status, status.HTTP_200_OK)
         self.assertEqual(data["title"], "Renamed sprint")
@@ -225,18 +226,18 @@ class SprintServiceTests(ServiceTestBase, TestCase):
     def test_update_only_touches_one_sprint(self):
         others = list(Sprint.objects.exclude(pk=1).values_list("pk", "title"))
 
-        self.service(1).update(self.request({"title": "Renamed sprint"}, "PATCH"), 1)
+        self.service(1).update(self.request({"title": "Renamed sprint"}, "PATCH"))
 
         self.assertEqual(list(Sprint.objects.exclude(pk=1).values_list("pk", "title")), others)
 
     def test_update_with_bad_input_is_a_400_not_a_status_of_false(self):
         """The error branch used to return False as the http status"""
-        _, http_status = self.service(1).update(self.request({"start_date": "yesterday-ish"}, "PATCH"), 1)
+        _, http_status = self.service(1).update(self.request({"start_date": "yesterday-ish"}, "PATCH"))
 
         self.assertEqual(http_status, status.HTTP_400_BAD_REQUEST)
 
     def test_update_of_an_unknown_sprint_is_not_found(self):
-        self.assertEqual(self.service(99999).update(self.request({"title": "x"}, "PATCH"), 99999)[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.service(99999).update(self.request({"title": "x"}, "PATCH"))[1], status.HTTP_404_NOT_FOUND)
 
 
 class SprintLinkSerializerTests(ServiceTestBase, TestCase):

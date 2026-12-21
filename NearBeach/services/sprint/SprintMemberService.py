@@ -33,13 +33,14 @@ MEMBER_MODELS: Dict[str, Type[models.Model]] = {
 class SprintMemberService(ObjectServiceAbstraction):
     """Service dealing with the requirement items, projects and tasks inside a sprint.
 
-    destination is always "sprint" and location_id the sprint's id.
+    destination is always "sprint" and parent_id the sprint's id. location_id is the
+    sprint_object_assignment being removed (0 otherwise).
     """
 
     # ---- helpers ------------------------------------------------------------------------------------
 
     def _sprint(self) -> Sprint | None:
-        return Sprint.objects.filter(is_deleted=False, pk=self.location_id).first()
+        return Sprint.objects.filter(is_deleted=False, pk=self.parent_id).first()
 
     @staticmethod
     def visible_objects(request: AuthenticatedRequest, object_type: str) -> QuerySet[Any]:
@@ -117,7 +118,7 @@ class SprintMemberService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         if self._sprint() is None:
             return "Sprint does not exist", status.HTTP_404_NOT_FOUND
-        return self.members(self.location_id), status.HTTP_200_OK
+        return self.members(self.parent_id), status.HTTP_200_OK
 
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         sprint = self._sprint()
@@ -168,8 +169,8 @@ class SprintMemberService(ObjectServiceAbstraction):
 
         return self.members(sprint.pk), status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
-        """object_id is the sprint_object_assignment id"""
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
+        """location_id is the sprint_object_assignment id"""
         sprint = self._sprint()
         if sprint is None:
             return "Sprint does not exist", status.HTTP_404_NOT_FOUND
@@ -177,7 +178,7 @@ class SprintMemberService(ObjectServiceAbstraction):
             return "A finished sprint can not be changed", status.HTTP_400_BAD_REQUEST
 
         assignment = SprintObjectAssignment.objects.filter(
-            is_deleted=False, pk=object_id, sprint_id=sprint.pk
+            is_deleted=False, pk=self.location_id, sprint_id=sprint.pk
         )
         if not assignment.exists():
             return "Object does not exist", status.HTTP_404_NOT_FOUND
@@ -205,7 +206,7 @@ class SprintMemberService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Members are added and removed, never edited
 
     def potential(self, request: AuthenticatedRequest) -> ServiceResponse:

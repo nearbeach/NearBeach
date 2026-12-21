@@ -24,7 +24,7 @@ class FolderService(ObjectServiceAbstraction):
             change_user=request.user,
             creation_user=request.user,
             description=serializer.validated_data['description'],
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # If there is a parent folder - attach to record
@@ -40,12 +40,12 @@ class FolderService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, folder_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to delete a folder"""
         folder = Folder.objects.filter(
             is_deleted=False,
-            pk=folder_id,
-            **{F"{self.destination}_id": self.location_id},
+            pk=self.location_id,
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # If there are no values to update - notify the user
@@ -64,7 +64,7 @@ class FolderService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class
 
-    def update(self, request: AuthenticatedRequest, folder_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to update a folder"""
         serializer = FolderSerializer(data=request.data)
         if not serializer.is_valid():
@@ -73,8 +73,8 @@ class FolderService(ObjectServiceAbstraction):
         # Check folder exists
         folder = Folder.objects.filter(
             is_deleted=False,
-            pk=folder_id,
-            **{F"{self.destination}_id": self.location_id},
+            pk=self.location_id,
+            **{F"{self.destination}_id": self.parent_id},
         )
         if len(folder) == 0:
             return "Folder object does not exist", status.HTTP_404_NOT_FOUND

@@ -45,20 +45,20 @@ CHANGE_TASK_TRANSITIONS = {
 class ChangeTaskService(ObjectServiceAbstraction):
     """Create, read, update, delete and move the change tasks of one request for change
 
-    The service is built with destination="request_for_change" and the id of the request for change as the
-    location id - the change task's own id is passed to each method, as RequirementItemService does.
+    The service is built with destination="request_for_change", the id of the request for change as the
+    parent id and the change task's own id as the location id (0 when there is no single change task).
     """
 
     # ------------------------------------------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------------------------------------------
     def _rfc(self) -> Optional[RequestForChange]:
-        return RequestForChange.objects.filter(pk=self.location_id, is_deleted=False).first()
+        return RequestForChange.objects.filter(pk=self.parent_id, is_deleted=False).first()
 
     def _queryset(self) -> QuerySet[ChangeTask]:
         """Live change tasks of this request for change, with what the serializer reads already fetched"""
         return (
-            ChangeTask.objects.filter(request_for_change_id=self.location_id, is_deleted=False)
+            ChangeTask.objects.filter(request_for_change_id=self.parent_id, is_deleted=False)
             .select_related("assigned_user", "qa_user")
             .prefetch_related(
                 Prefetch(
@@ -79,7 +79,7 @@ class ChangeTaskService(ObjectServiceAbstraction):
                 is_deleted=False,
                 group_id__in=ObjectAssignment.objects.filter(
                     is_deleted=False,
-                    request_for_change_id=self.location_id,
+                    request_for_change_id=self.parent_id,
                     group_id__isnull=False,
                 ).values("group_id"),
             ).values("username_id"),
@@ -138,8 +138,8 @@ class ChangeTaskService(ObjectServiceAbstraction):
         tasks = self._queryset().order_by("start_date", "end_date", "id")
         return ChangeTaskSerializer(tasks, many=True).data, status.HTTP_200_OK
 
-    def retrieve(self, request: AuthenticatedRequest, pk: Any) -> ServiceResponse:
-        task = self._get(pk)
+    def retrieve(self, request: AuthenticatedRequest) -> ServiceResponse:
+        task = self._get(self.location_id)
         if task is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND
 
@@ -148,7 +148,7 @@ class ChangeTaskService(ObjectServiceAbstraction):
             is_deleted=False,
             id__in=ObjectAssignment.objects.filter(
                 is_deleted=False,
-                request_for_change_id=self.location_id,
+                request_for_change_id=self.parent_id,
                 group_id__isnull=False,
             ).values("group_id"),
         )
@@ -174,7 +174,7 @@ class ChangeTaskService(ObjectServiceAbstraction):
         end = serializer.validated_data["end_date"]
 
         with transaction.atomic():
-            rfc = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            rfc = RequestForChange.objects.select_for_update().get(pk=self.parent_id)
             task = serializer.save(
                 request_for_change=rfc,
                 seconds=int((end - start).total_seconds()),
@@ -187,8 +187,8 @@ class ChangeTaskService(ObjectServiceAbstraction):
 
         return ChangeTaskSerializer(self._get(task.pk)).data, status.HTTP_201_CREATED
 
-    def update(self, request: AuthenticatedRequest, pk: Any) -> ServiceResponse:
-        task = self._get(pk)
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
+        task = self._get(self.location_id)
         rfc = self._rfc()
         if task is None or rfc is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND
@@ -204,8 +204,8 @@ class ChangeTaskService(ObjectServiceAbstraction):
             return errors, status.HTTP_400_BAD_REQUEST
 
         with transaction.atomic():
-            rfc = RequestForChange.objects.select_for_update().get(pk=self.location_id)
-            task = ChangeTask.objects.select_for_update().get(pk=pk)
+            rfc = RequestForChange.objects.select_for_update().get(pk=self.parent_id)
+            task = ChangeTask.objects.select_for_update().get(pk=self.location_id)
             serializer.instance = task
             before = AuditService.snapshot(task)
             start = serializer.validated_data.get("start_date", task.start_date)
@@ -214,10 +214,10 @@ class ChangeTaskService(ObjectServiceAbstraction):
             AuditService.record_update(request, DESTINATION, before, task)
             self._recalculate_rfc_dates(request, rfc)
 
-        return ChangeTaskSerializer(self._get(pk)).data, status.HTTP_200_OK
+        return ChangeTaskSerializer(self._get(self.location_id)).data, status.HTTP_200_OK
 
-    def delete(self, request: AuthenticatedRequest, pk: Any) -> ServiceResponse:
-        task = self._get(pk)
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
+        task = self._get(self.location_id)
         rfc = self._rfc()
         if task is None or rfc is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND
@@ -226,15 +226,15 @@ class ChangeTaskService(ObjectServiceAbstraction):
             return locked
 
         with transaction.atomic():
-            rfc = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            rfc = RequestForChange.objects.select_for_update().get(pk=self.parent_id)
             now = timezone.now()
-            ChangeTask.objects.filter(pk=pk).update(is_deleted=True, change_user=request.user, date_modified=now)
+            ChangeTask.objects.filter(pk=self.location_id).update(is_deleted=True, change_user=request.user, date_modified=now)
             # A deleted change task neither blocks nor is blocked
             for field in ("change_task_blocks", "blocked_change_task"):
-                ChangeTaskBlock.objects.filter(is_deleted=False, **{field: pk}).update(
+                ChangeTaskBlock.objects.filter(is_deleted=False, **{field: self.location_id}).update(
                     is_deleted=True, change_user=request.user, date_modified=now
                 )
-            AuditService.record_delete(request, DESTINATION, pk)
+            AuditService.record_delete(request, DESTINATION, self.location_id)
             self._recalculate_rfc_dates(request, rfc)
 
         return {}, status.HTTP_204_NO_CONTENT
@@ -242,9 +242,9 @@ class ChangeTaskService(ObjectServiceAbstraction):
     # ------------------------------------------------------------------------------------------------------
     # Status
     # ------------------------------------------------------------------------------------------------------
-    def change_status(self, request: AuthenticatedRequest, pk: Any) -> ServiceResponse:
+    def change_status(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Work a change task through the run: start, pause, ready for QA, finish or fail"""
-        task = self._get(pk)
+        task = self._get(self.location_id)
         rfc = self._rfc()
         if task is None or rfc is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND
@@ -282,14 +282,14 @@ class ChangeTaskService(ObjectServiceAbstraction):
             )
 
         with transaction.atomic():
-            task = ChangeTask.objects.select_for_update().get(pk=pk)
+            task = ChangeTask.objects.select_for_update().get(pk=self.location_id)
             before = AuditService.snapshot(task)
             task.status = new_status
             task.change_user = request.user
             task.save()
             AuditService.record_update(request, DESTINATION, before, task)
 
-        return ChangeTaskSerializer(self._get(pk)).data, status.HTTP_200_OK
+        return ChangeTaskSerializer(self._get(self.location_id)).data, status.HTTP_200_OK
 
     # ------------------------------------------------------------------------------------------------------
     # Blocks
@@ -312,9 +312,9 @@ class ChangeTaskService(ObjectServiceAbstraction):
             )
         return False
 
-    def add_block(self, request: AuthenticatedRequest, pk: Any) -> ServiceResponse:
+    def add_block(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Make another change task of the same request for change block this one"""
-        task = self._get(pk)
+        task = self._get(self.location_id)
         rfc = self._rfc()
         if task is None or rfc is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND
@@ -355,10 +355,10 @@ class ChangeTaskService(ObjectServiceAbstraction):
                 str(_("Blocked by another change task")),
             )
 
-        return ChangeTaskSerializer(self._get(pk)).data, status.HTTP_201_CREATED
+        return ChangeTaskSerializer(self._get(self.location_id)).data, status.HTTP_201_CREATED
 
-    def remove_block(self, request: AuthenticatedRequest, pk: Any, blocker_pk: Any) -> ServiceResponse:
-        task = self._get(pk)
+    def remove_block(self, request: AuthenticatedRequest, blocker_pk: Any) -> ServiceResponse:
+        task = self._get(self.location_id)
         rfc = self._rfc()
         if task is None or rfc is None:
             return "Change task does not exist", status.HTTP_404_NOT_FOUND

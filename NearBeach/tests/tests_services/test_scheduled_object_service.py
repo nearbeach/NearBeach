@@ -127,7 +127,7 @@ class ScheduledObjectServiceTests(ServiceBase, TestCase):
         def ids(username, **query):
             request = self.request(username=username)
             request.query_params = query
-            return list(self.service().get_list(request).values_list("id", flat=True))
+            return list(self.service().get_object_list(request).values_list("id", flat=True))
 
         self.assertEqual(ids("team_leader"), [mine])
         self.assertEqual(len(ids("admin")), 2)

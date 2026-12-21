@@ -98,9 +98,9 @@ class RequestForChangeService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         request_for_change = RequestForChange.objects.filter(
-            pk=self.location_id,
+            pk=int(self.location_id),
             is_deleted=False,
         )
 
@@ -117,8 +117,11 @@ class RequestForChangeService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequestForChange]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[RequestForChange]:
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every request_for_change the user can see
         # before filtering, where EXISTS lets the database walk request_for_changes and check each one
         object_assignment_results = ObjectAssignment.objects.filter(
@@ -165,7 +168,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
     def retrieve(self, request: AuthenticatedRequest) -> ServiceResponse:
         request_for_change_results = RequestForChange.objects.filter(
             is_deleted=False,
-            pk=self.location_id,
+            pk=int(self.location_id),
         ).first()
         if request_for_change_results is None:
             return "RequestForChange does not exist", status.HTTP_404_NOT_FOUND
@@ -173,7 +176,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         # Get assigned object
         object_assignments = ObjectAssignment.objects.filter(
             is_deleted=False,
-            request_for_change_id=self.location_id,
+            request_for_change_id=int(self.location_id),
         )
 
         # Define groups list
@@ -205,9 +208,9 @@ class RequestForChangeService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, unused: None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Get request_for_change
-        request_for_change = RequestForChange.objects.get(pk=self.location_id)
+        request_for_change = RequestForChange.objects.get(pk=int(self.location_id))
 
         # Once submitted, the content is frozen - only the lead (and meta data) can change
         if request_for_change.status != RequestForChangeStatus.DRAFT:
@@ -243,7 +246,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         with transaction.atomic():
             # Lock the row first, then snapshot, so the audit records the state actually replaced
             # (select_for_update is a no-op on SQLite)
-            request_for_change = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            request_for_change = RequestForChange.objects.select_for_update().get(pk=int(self.location_id))
             serializer.instance = request_for_change
             before = AuditService.snapshot(request_for_change)
             serializer.save(change_user=request.user)
@@ -265,15 +268,15 @@ class RequestForChangeService(ObjectServiceAbstraction):
             ).exists()
         )
 
-    def _group_ids(self) -> QuerySet[ObjectAssignment]:
+    def _group_ids(self) -> QuerySet[ObjectAssignment, int]:
         return ObjectAssignment.objects.filter(
             is_deleted=False,
-            request_for_change_id=self.location_id,
+            request_for_change_id=int(self.location_id),
             group_id__isnull=False,
-        ).values("group_id")
+        ).values_list("group_id", flat=True)
 
     def _get_live(self) -> Optional[RequestForChange]:
-        return RequestForChange.objects.filter(pk=self.location_id, is_deleted=False).first()
+        return RequestForChange.objects.filter(pk=int(self.location_id), is_deleted=False).first()
 
     def _set_status(
         self,
@@ -354,7 +357,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         groups = Group.objects.filter(is_deleted=False, id__in=self._group_ids())
 
         with transaction.atomic():
-            request_for_change = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            request_for_change = RequestForChange.objects.select_for_update().get(pk=int(self.location_id))
 
             # Fresh round of approvals - a group without a group leader approves itself
             RequestForChangeGroupApproval.objects.filter(
@@ -394,7 +397,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
     ) -> QuerySet[RequestForChangeGroupApproval]:
         return RequestForChangeGroupApproval.objects.filter(
             is_deleted=False,
-            request_for_change_id=self.location_id,
+            request_for_change_id=int(self.location_id),
             approval=RequestForChangeApproval.WAITING,
             group_id__in=UserGroup.objects.filter(
                 is_deleted=False,
@@ -413,7 +416,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
             return {"status": [str(_("The request for change is not waiting for approval"))]}, status.HTTP_400_BAD_REQUEST
 
         with transaction.atomic():
-            request_for_change = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            request_for_change = RequestForChange.objects.select_for_update().get(pk=int(self.location_id))
             approvals = list(self._leader_waiting_approvals(request))
             if not approvals:
                 return (
@@ -444,7 +447,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
             return {"status": [str(_("The request for change is not waiting for approval"))]}, status.HTTP_400_BAD_REQUEST
 
         with transaction.atomic():
-            request_for_change = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            request_for_change = RequestForChange.objects.select_for_update().get(pk=int(self.location_id))
             if not self._leader_waiting_approvals(request).exists():
                 return (
                     "You are not a group leader with an approval waiting",
@@ -499,7 +502,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         # A request for change can only be finished once every change task is finished, rejected or failed
         if new_status == RequestForChangeStatus.FINISHED and ChangeTask.objects.filter(
             is_deleted=False,
-            request_for_change_id=self.location_id,
+            request_for_change_id=int(self.location_id),
         ).exclude(
             status__in=(
                 RequestForChangeStatus.FINISHED,
@@ -513,7 +516,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
             )
 
         with transaction.atomic():
-            request_for_change = RequestForChange.objects.select_for_update().get(pk=self.location_id)
+            request_for_change = RequestForChange.objects.select_for_update().get(pk=int(self.location_id))
             if new_status == RequestForChangeStatus.DRAFT:
                 # Back to draft - the approvals start again on the next submit
                 RequestForChangeGroupApproval.objects.filter(
@@ -540,7 +543,7 @@ class RequestForChangeService(ObjectServiceAbstraction):
         approvals = list(
             RequestForChangeGroupApproval.objects.filter(
                 is_deleted=False,
-                request_for_change_id=self.location_id,
+                request_for_change_id=int(self.location_id),
             ).select_related("group", "group__parent_group").order_by("group__name")
         )
 

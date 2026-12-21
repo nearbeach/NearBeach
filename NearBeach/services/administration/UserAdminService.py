@@ -36,11 +36,14 @@ class UserAdminService(ObjectServiceAbstraction):
 
         return UserAdminSerializer(created).data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         return {"detail": "Users can not be deleted - deactivate them instead."}, status.HTTP_405_METHOD_NOT_ALLOWED
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[User]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[User]:
         results = User.objects.all()
 
         is_active = request.query_params.get("is_active")
@@ -68,7 +71,7 @@ class UserAdminService(ObjectServiceAbstraction):
 
         return UserAdminSerializer(user).data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         user = User.objects.filter(pk=self.location_id).first()
         if user is None:
             return "User does not exist", status.HTTP_404_NOT_FOUND

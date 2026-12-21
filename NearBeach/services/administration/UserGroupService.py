@@ -110,8 +110,8 @@ class UserGroupService(ObjectServiceAbstraction):
 
         return None
 
-    def delete(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
-        row = self._find(object_id)
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
+        row = self._find(int(self.location_id))
         if row is None:
             return "User permission does not exist", status.HTTP_404_NOT_FOUND
 
@@ -127,8 +127,11 @@ class UserGroupService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[UserGroup]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[UserGroup]:
         results = self._list_queryset()
 
         # An id that is not a number can match nothing
@@ -142,8 +145,8 @@ class UserGroupService(ObjectServiceAbstraction):
             "username__first_name", "username__last_name", "username__username", "group__name", "permission_set__name", "pk"
         )
 
-    def update(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
-        row = self._find(object_id)
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
+        row = self._find(int(self.location_id))
         if row is None:
             return "User permission does not exist", status.HTTP_404_NOT_FOUND
 

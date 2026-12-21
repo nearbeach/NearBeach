@@ -1,7 +1,10 @@
 """Module providing Request for change tables for NearBeach."""
 
+from typing import TYPE_CHECKING
+
 from django.db import models
 from django.conf import settings
+from django.db.models import QuerySet
 
 from NearBeach.models.abstraction.common_abstractions import CommonInfo
 from NearBeach.models.abstraction.meta_data_abstraction import MetaDataAbstraction
@@ -13,6 +16,11 @@ from NearBeach.utils.enums.request_for_change_enums import (
     RequestForChangeRisk,
     RequestForChangeImpact,
 )
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import User
+
+    from NearBeach.models.permission.group import Group
 
 
 class RequestForChange(CommonInfo, MetaDataAbstraction):
@@ -91,6 +99,12 @@ class RequestForChange(CommonInfo, MetaDataAbstraction):
 
     def __str__(self) -> str:
         return str(self.title)
+
+    # Not database columns: these fields are utilised in a few
+    # different services. Declared here only so mypy knows about
+    # them
+    group_list: "QuerySet[Group]"
+    user_list: "QuerySet[User]"
 
     class Meta:
         """Meta definition for RequestForChange."""

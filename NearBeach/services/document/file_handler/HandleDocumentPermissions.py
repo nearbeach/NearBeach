@@ -2,6 +2,8 @@ from NearBeach.models.document.document import Document
 from NearBeach.models.document.document_permission import DocumentPermission
 from NearBeach.serializers.documentation.document_serializer import DocumentSerializer
 from NearBeach.services.document.file_handler.GetFileHandler import get_file_handler
+from typing import cast
+
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import F
@@ -53,7 +55,8 @@ def handle_document_permissions(
     document_permission_submit.save()
 
     # Handle the file upload
-    upload = request.FILES["document"]
+    # MultiValueDict is typed as returning a list as well; a single file is what the serializer accepted
+    upload = cast(UploadedFile, request.FILES["document"])
     FILE_HANDLER.upload(upload, document_submit, file)
 
     document_submit.upload_successfully = True

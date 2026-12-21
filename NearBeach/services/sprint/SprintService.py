@@ -84,7 +84,7 @@ class SprintService(ObjectServiceAbstraction):
 
         return SprintSerializer(created).data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: ObjectId = 0) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         sprint = Sprint.objects.filter(is_deleted=False, pk=self.location_id)
         if not sprint.exists():
             return "Sprint does not exist", status.HTTP_404_NOT_FOUND
@@ -97,8 +97,11 @@ class SprintService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Sprint]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Sprint]:
         sprints = Sprint.objects.filter(is_deleted=False).select_related("project", "requirement")
 
         if not request.user.is_superuser:
@@ -143,7 +146,7 @@ class SprintService(ObjectServiceAbstraction):
 
         return SprintDetailSerializer(sprint, context={"request": request, "method": "GET"}).data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId = 0) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         if not Sprint.objects.filter(is_deleted=False, pk=self.location_id).exists():
             return "Sprint does not exist", status.HTTP_404_NOT_FOUND
 

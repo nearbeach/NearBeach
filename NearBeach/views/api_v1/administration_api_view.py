@@ -73,7 +73,7 @@ class PermissionSetAdminViewSet(viewsets.ModelViewSet):
 
     @admin_permission(PERMISSION_SET_READ_FIELDS, 1)
     def list(self, request, *args, **kwargs):
-        results = PermissionSetService(destination="permission_set", location_id=0).get_list(request)
+        results = PermissionSetService(destination="permission_set", location_id=0).get_object_list(request)
 
         return _paginated(self, results, PermissionSetSerializer)
 
@@ -115,7 +115,7 @@ class GroupAdminViewSet(viewsets.ModelViewSet):
 
     @admin_permission(GROUP_READ_FIELDS, 1)
     def list(self, request, *args, **kwargs):
-        results = GroupAdminService(destination="group", location_id=0).get_list(request)
+        results = GroupAdminService(destination="group", location_id=0).get_object_list(request)
 
         return _paginated(self, results, GroupAdminSerializer)
 
@@ -150,7 +150,7 @@ class UserAdminViewSet(viewsets.ModelViewSet):
 
     @admin_permission(USER_READ_FIELDS, 1)
     def list(self, request, *args, **kwargs):
-        results = UserAdminService(destination="user", location_id=0).get_list(request)
+        results = UserAdminService(destination="user", location_id=0).get_object_list(request)
 
         return _paginated(self, results, UserAdminSerializer)
 
@@ -193,19 +193,19 @@ class UserGroupAdminViewSet(viewsets.ModelViewSet):
     @staticmethod
     @admin_permission(ASSIGN_FIELD, 4)
     def destroy(request, pk, *args, **kwargs):
-        data, http_status = UserGroupService(destination="user_group", location_id=0).delete(request, int(pk))
+        data, http_status = UserGroupService(destination="user_group", location_id=int(pk)).delete(request)
 
         return Response(data=data, status=http_status)
 
     @admin_permission(USER_GROUP_READ_FIELDS, 1)
     def list(self, request, *args, **kwargs):
-        results = UserGroupService(destination="user_group", location_id=0).get_list(request)
+        results = UserGroupService(destination="user_group", location_id=0).get_object_list(request)
 
         return _paginated(self, results, UserGroupSerializer)
 
     @staticmethod
     @admin_permission(ASSIGN_FIELD, 2)
     def partial_update(request, pk, *args, **kwargs):
-        data, http_status = UserGroupService(destination="user_group", location_id=0).update(request, int(pk))
+        data, http_status = UserGroupService(destination="user_group", location_id=int(pk)).update(request)
 
         return Response(data=data, status=http_status)

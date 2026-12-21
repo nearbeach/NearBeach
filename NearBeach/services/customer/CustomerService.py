@@ -28,7 +28,7 @@ class CustomerService(ObjectServiceAbstraction):
         with transaction.atomic():
             customer_submit = serializer.save(
                 change_user=request.user,
-                organisation_id=self.location_id,
+                organisation_id=self.parent_id,
             )
             AuditService.record_create(request, "customer", customer_submit)
 
@@ -36,11 +36,11 @@ class CustomerService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, customer_pk: int) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to delete a customer"""
         customer = Customer.objects.filter(
-            pk=customer_pk,
-            organisation_id=self.location_id,
+            pk=self.location_id,
+            organisation_id=self.parent_id,
             is_deleted=False,
         )
         if not customer.exists():
@@ -52,14 +52,17 @@ class CustomerService(ObjectServiceAbstraction):
                 change_user=request.user,
                 date_modified=timezone.now(),
             )
-            AuditService.record_delete(request, "customer", customer_pk)
+            AuditService.record_delete(request, "customer", self.location_id)
 
         return {}, status.HTTP_204_NO_CONTENT
 
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Customer]:
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Customer]:
         customer_results = (Customer.objects.filter(
             is_deleted=False,
-            organisation_id=self.location_id,
+            organisation_id=self.parent_id,
         ).select_related(
             "title"
         ).order_by(
@@ -80,11 +83,11 @@ class CustomerService(ObjectServiceAbstraction):
 
         return customer_results
 
-    def retrieve(self, customer_pk: ObjectId) -> ServiceResponse:
+    def retrieve(self) -> ServiceResponse:
         customer = Customer.objects.filter(
             is_deleted=False,
-            pk=customer_pk,
-            organisation_id=self.location_id,
+            pk=self.location_id,
+            organisation_id=self.parent_id,
         ).first()
 
         if customer is None:
@@ -98,11 +101,11 @@ class CustomerService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, customer_pk: int) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         customer = Customer.objects.filter(
-            pk=customer_pk,
+            pk=self.location_id,
             is_deleted=False,
-            organisation_id=self.location_id,
+            organisation_id=self.parent_id,
         ).first()
         if customer is None:
             return "Customer does not exist", status.HTTP_404_NOT_FOUND

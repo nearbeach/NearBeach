@@ -48,7 +48,11 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=3)
     def create(request: AuthenticatedRequest, requirement_id, *args, **kwargs) -> Response:
-        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
+        requirement_item_service = RequirementItemService(
+            destination="requirement",
+            location_id=0,
+            parent_id=requirement_id,
+        )
         data, http_status = requirement_item_service.create(request)
 
         return Response(
@@ -59,8 +63,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=4)
     def destroy(request: AuthenticatedRequest, requirement_id, pk, *args, **kwargs) -> Response:
-        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
-        data, http_status = requirement_item_service.delete(request, pk)
+        requirement_item_service = RequirementItemService(
+            destination="requirement",
+            location_id=pk,
+            parent_id=requirement_id,
+        )
+        data, http_status = requirement_item_service.delete(request)
 
         return Response(
             data=data,
@@ -74,7 +82,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         url_path="documents",
     )
     def documents(self, _, pk, *args, **kwargs) -> Response:
-        document_service = DocumentService(destination="requirement_item", location_id=pk)
+        document_service = DocumentService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = document_service.get_list(_)
 
         return Response(
@@ -85,7 +93,11 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="document")
     @documents.mapping.post
     def documents_create(self, request, pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="requirement_item", location_id=pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="requirement_item",
+            location_id=0,
+            parent_id=pk,
+        )
         data, http_status = document_middleman_service.create(request)
 
         return Response(
@@ -100,8 +112,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         url_path=r"documents/(?P<document_pk>[^/.]+)",
     )
     def documents_delete(self, request, pk, document_pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="requirement_item", location_id=pk)
-        data, http_status = document_middleman_service.delete(request, document_pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="requirement_item",
+            location_id=document_pk,
+            parent_id=pk,
+        )
+        data, http_status = document_middleman_service.delete(request)
 
         return Response(
             data=data,
@@ -111,8 +127,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @documents_delete.mapping.patch
     def documents_update(self, request, pk, document_pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="requirement_item", location_id=pk)
-        data, http_status = document_middleman_service.update(request, document_pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="requirement_item",
+            location_id=document_pk,
+            parent_id=pk,
+        )
+        data, http_status = document_middleman_service.update(request)
 
         return Response(
             data=data,
@@ -122,7 +142,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=1)
     @action(methods=["GET"], detail=True, url_path="link_list", pagination_class=None)
     def link_list(self, _, pk, *args, **kwargs) -> Response:
-        link_list_service = LinkListService(destination="requirement_item", location_id=pk)
+        link_list_service = LinkListService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = link_list_service.get_list(_)
 
         return Response(
@@ -133,7 +153,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @link_list.mapping.post
     def link_list_create(self, request, pk, *args, **kwargs) -> Response:
-        link_list_service = LinkListService(destination="requirement_item", location_id=pk)
+        link_list_service = LinkListService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = link_list_service.create(request)
 
         return Response(
@@ -144,8 +164,8 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @action(methods=["DELETE"], detail=True, url_path=r"link_list/(?P<link_pk>\d+)")
     def link_list_delete(self, request, pk, link_pk, *args, **kwargs) -> Response:
-        link_list_service = LinkListService(destination="requirement_item", location_id=pk)
-        data, http_status = link_list_service.delete(request, link_pk)
+        link_list_service = LinkListService(destination="requirement_item", location_id=link_pk, parent_id=pk)
+        data, http_status = link_list_service.delete(request)
 
         return Response(
             data=data,
@@ -155,8 +175,8 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @link_list_delete.mapping.patch
     def link_list_update(self, request, pk, link_pk, *args, **kwargs) -> Response:
-        link_list_service = LinkListService(destination="requirement_item", location_id=pk)
-        data, http_status = link_list_service.update(request, link_pk)
+        link_list_service = LinkListService(destination="requirement_item", location_id=link_pk, parent_id=pk)
+        data, http_status = link_list_service.update(request)
 
         return Response(
             data=data,
@@ -166,8 +186,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=1)
     def list(self, request: AuthenticatedRequest, requirement_id, *args, **kwargs) -> Response:
         """Method for getting a list of all requirement_items through search"""
-        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
-        requirement_item_results = requirement_item_service.get_list(request)
+        requirement_item_service = RequirementItemService(
+            destination="requirement",
+            location_id=0,
+            parent_id=requirement_id,
+        )
+        requirement_item_results = requirement_item_service.get_object_list(request)
 
         page = self.paginate_queryset(requirement_item_results)
         if page is not None:
@@ -187,7 +211,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         pagination_class=None,
     )
     def notes(self, request, pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="requirement_item", location_id=pk)
+        note_service = NoteService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = note_service.get_list(request)
 
         return Response(
@@ -198,7 +222,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="requirement_item_note")
     @notes.mapping.post
     def notes_create(self, request, pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="requirement_item", location_id=pk)
+        note_service = NoteService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = note_service.create(request)
 
         return Response(
@@ -213,8 +237,8 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         url_path = r"notes/(?P<note_pk>\d+)",
     )
     def notes_delete(self, request, pk, note_pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="requirement_item", location_id=pk)
-        data, http_status = note_service.delete(request, note_pk)
+        note_service = NoteService(destination="requirement_item", location_id=note_pk, parent_id=pk)
+        data, http_status = note_service.delete(request)
 
         return Response(
             data=data,
@@ -224,8 +248,8 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="requirement_item_note")
     @notes_delete.mapping.patch
     def notes_update(self, request, pk, note_pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="requirement_item", location_id=pk)
-        data, http_status = note_service.update(request, note_pk)
+        note_service = NoteService(destination="requirement_item", location_id=note_pk, parent_id=pk)
+        data, http_status = note_service.update(request)
 
         return Response(
             data=data,
@@ -235,8 +259,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=2)
     def partial_update(request: AuthenticatedRequest, requirement_id, pk, *args, **kwargs) -> Response:
-        requirement_item_services = RequirementItemService(destination="requirement", location_id=requirement_id)
-        data, http_status = requirement_item_services.update(request, pk)
+        requirement_item_services = RequirementItemService(
+            destination="requirement",
+            location_id=pk,
+            parent_id=requirement_id,
+        )
+        data, http_status = requirement_item_services.update(request)
 
         return Response(
             data=data,
@@ -251,7 +279,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         pagination_class=None,
     )
     def public_link(self, request, pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="requirement_item", location_id=pk)
+        public_link_service = PublicLinkService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = public_link_service.get_list(request)
 
         return Response(
@@ -262,7 +290,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @public_link.mapping.post
     def public_link_create(self, request, pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="requirement_item", location_id=pk)
+        public_link_service = PublicLinkService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = public_link_service.create(request)
 
         return Response(
@@ -277,8 +305,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         url_path=r"public_link/(?P<public_link_pk>[0-9a-fA-F-]{36})"
     )
     def public_link_delete(self, request, pk, public_link_pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="requirement_item", location_id=pk)
-        data, http_status = public_link_service.delete(request, public_link_pk)
+        public_link_service = PublicLinkService(
+            destination="requirement_item",
+            location_id=public_link_pk,
+            parent_id=pk,
+        )
+        data, http_status = public_link_service.delete(request)
 
         return Response(
             data=data,
@@ -288,8 +320,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @public_link_delete.mapping.patch
     def public_link_update(self, request, pk, public_link_pk, *args, **kwargs):
-        public_link_service = PublicLinkService(destination="requirement_item", location_id=pk)
-        data, http_status = public_link_service.update(request, public_link_pk)
+        public_link_service = PublicLinkService(
+            destination="requirement_item",
+            location_id=public_link_pk,
+            parent_id=pk,
+        )
+        data, http_status = public_link_service.update(request)
 
         return Response(
             data=data,
@@ -299,8 +335,12 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=1)
     def retrieve(request: AuthenticatedRequest, requirement_id, pk, *args, **kwargs) -> Response:
-        requirement_item_service = RequirementItemService(destination="requirement", location_id=requirement_id)
-        data, http_status = requirement_item_service.retrieve(request, pk)
+        requirement_item_service = RequirementItemService(
+            destination="requirement",
+            location_id=pk,
+            parent_id=requirement_id,
+        )
+        data, http_status = requirement_item_service.retrieve(request)
 
         return Response(
             data=data,
@@ -316,10 +356,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     )
     def sprint(self, request, pk, *args, **kwargs):
         # TODO - Potential issue. If someone uses requirement that they have permission too, but then a requirement item they DON'T have access too - can they exploit out the sprints?
-        sprint_link_service = SprintLinkService(
-            destination="requirement_item",
-            location_id=pk,
-        )
+        sprint_link_service = SprintLinkService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = sprint_link_service.get_list(request)
 
         return Response(
@@ -330,7 +367,7 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @sprint.mapping.post
     def sprint_create(self, request, pk, *args, **kwargs):
-        sprint_link_service = SprintLinkService(destination="requirement_item", location_id=pk)
+        sprint_link_service = SprintLinkService(destination="requirement_item", location_id=0, parent_id=pk)
         data, http_status = sprint_link_service.create(request)
 
         return Response(
@@ -345,8 +382,8 @@ class RequirementItemViewSet(viewsets.ModelViewSet):
         url_path=r"sprint/(?P<sprint_pk>\d+)"
     )
     def sprint_delete(self, request, pk, sprint_pk, *args, **kwargs):
-        sprint_link_service = SprintLinkService(destination="requirement_item", location_id=pk)
-        data, http_status = sprint_link_service.delete(request, sprint_pk)
+        sprint_link_service = SprintLinkService(destination="requirement_item", location_id=sprint_pk, parent_id=pk)
+        data, http_status = sprint_link_service.delete(request)
 
         return Response(
             data=data,

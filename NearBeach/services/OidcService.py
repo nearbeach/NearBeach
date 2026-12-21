@@ -2,6 +2,7 @@
 
 import secrets
 from dataclasses import dataclass
+from typing import cast
 from urllib.parse import urlencode
 
 import requests
@@ -10,7 +11,7 @@ from authlib.integrations.requests_client import OAuth2Session
 from django.core.cache import cache
 from joserfc import jwt
 from joserfc.errors import JoseError
-from joserfc.jwk import KeySet
+from joserfc.jwk import KeySet, KeySetSerialization
 
 from NearBeach.models.authentication.oidc_provider import OidcProvider
 
@@ -68,7 +69,7 @@ class OidcService:
         return metadata
 
     @staticmethod
-    def _normalise(url) -> str:
+    def _normalise(url: object) -> str:
         return str(url or "").rstrip("/")
 
     def _session(self) -> OAuth2Session:
@@ -116,7 +117,7 @@ class OidcService:
         return self._verify_id_token(id_token, metadata, nonce)
 
     def _verify_id_token(self, id_token: str, metadata: dict, nonce: str) -> dict:
-        keys = KeySet.import_key_set(self._get_json(metadata["jwks_uri"]))
+        keys = KeySet.import_key_set(cast(KeySetSerialization, self._get_json(metadata["jwks_uri"])))
         try:
             decoded = jwt.decode(id_token, keys, algorithms=ID_TOKEN_ALGORITHMS)
             jwt.JWTClaimsRegistry(

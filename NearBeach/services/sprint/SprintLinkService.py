@@ -32,7 +32,7 @@ class SprintLinkService(ObjectServiceAbstraction):
         # Check to make sure we are not duplicating the sprint
         sprint_object_exists = Sprint.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
             title=serializer.validated_data["title"],
         )
         if sprint_object_exists.exists():
@@ -42,7 +42,7 @@ class SprintLinkService(ObjectServiceAbstraction):
         created_sprint = serializer.save(
             change_user=request.user,
             creation_user=request.user,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # Re-serialize the created project so it is in the same shape for the user
@@ -50,11 +50,11 @@ class SprintLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, sprint_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         sprint_results = Sprint.objects.filter(
             is_deleted=False,
-            pk=sprint_id,
-            **{self.destination: self.location_id},
+            pk=self.location_id,
+            **{self.destination: self.parent_id},
         )
 
         if len(sprint_results) == 0:
@@ -71,12 +71,12 @@ class SprintLinkService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         sprint_list = Sprint.objects.filter(
             is_deleted=False,
-            **{self.destination: self.location_id},
+            **{self.destination: self.parent_id},
         ).order_by('start_date', 'end_date', 'title')
 
         serializer = SprintSerializer(sprint_list, many=True)
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, sprint_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class

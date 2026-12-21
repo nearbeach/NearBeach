@@ -29,10 +29,10 @@ class SprintServiceTests(TestCase):
 
     def test_get_list_search_and_finished_filter(self):
         service = SprintService("sprint", 0)
-        self.assertEqual(service.get_list(self.request(search="requirement-1")).count(), 1)
+        self.assertEqual(service.get_object_list(self.request(search="requirement-1")).count(), 1)
         Sprint.objects.filter(pk=1).update(status="Finished")
-        self.assertNotIn(1, [s.pk for s in service.get_list(self.request())])
-        self.assertIn(1, [s.pk for s in service.get_list(self.request(include_closed="true"))])
+        self.assertNotIn(1, [s.pk for s in service.get_object_list(self.request())])
+        self.assertIn(1, [s.pk for s in service.get_object_list(self.request(include_closed="true"))])
 
     def test_transition_writes_one_audit_row_and_wrong_state_writes_none(self):
         service = SprintService("sprint", 1)
@@ -43,8 +43,8 @@ class SprintServiceTests(TestCase):
         self.assertIn("status", entry.changes)
 
     def test_bad_member_type_and_unknown_sprint(self):
-        self.assertEqual(SprintMemberService("sprint", 999).get_list(self.request())[1], 404)
-        data, http_status = SprintMemberService("sprint", 1).create(
+        self.assertEqual(SprintMemberService("sprint", 0, parent_id=999).get_list(self.request())[1], 404)
+        data, http_status = SprintMemberService("sprint", 0, parent_id=1).create(
             self.request({"object_type": "customer", "object_id": [1]})
         )
         self.assertEqual(http_status, 400)

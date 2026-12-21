@@ -42,7 +42,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
             destination="organisation",
             location_id=pk
         )
-        data, http_status = organisation_services.delete(request, 0)
+        data, http_status = organisation_services.delete(request)
 
         return Response(
             data=data,
@@ -56,7 +56,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
         url_path="documents",
     )
     def documents(self, _, pk, *args, **kwargs) -> Response:
-        document_service = DocumentService(destination="organisation", location_id=pk)
+        document_service = DocumentService(destination="organisation", location_id=0, parent_id=pk)
         data, http_status = document_service.get_list(_)
 
         return Response(
@@ -67,7 +67,11 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="document")
     @documents.mapping.post
     def documents_create(self, request, pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="organisation", location_id=pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="organisation",
+            location_id=0,
+            parent_id=pk,
+        )
         data, http_status = document_middleman_service.create(request)
 
         return Response(
@@ -82,8 +86,12 @@ class OrganisationViewSet(viewsets.ModelViewSet):
         url_path=r"documents/(?P<document_pk>[^/.]+)",
     )
     def documents_delete(self, request, pk, document_pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="organisation", location_id=pk)
-        data, http_status = document_middleman_service.delete(request, document_pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="organisation",
+            location_id=document_pk,
+            parent_id=pk,
+        )
+        data, http_status = document_middleman_service.delete(request)
 
         return Response(
             data=data,
@@ -93,8 +101,12 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @documents_delete.mapping.patch
     def documents_update(self, request, pk, document_pk, *args, **kwargs) -> Response:
-        document_middleman_service = DocumentMiddlemanService(destination="organisation", location_id=pk)
-        data, http_status = document_middleman_service.update(request, document_pk)
+        document_middleman_service = DocumentMiddlemanService(
+            destination="organisation",
+            location_id=document_pk,
+            parent_id=pk,
+        )
+        data, http_status = document_middleman_service.update(request)
 
         return Response(
             data=data,
@@ -104,7 +116,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @destination_permission(min_permission_level=1)
     def list(self, request: AuthenticatedRequest, *args, **kwargs):
         organisation_services = OrganisationService(destination="organisation", location_id=0)
-        organisation_results = organisation_services.get_list(request)
+        organisation_results = organisation_services.get_object_list(request)
 
         page = self.paginate_queryset(organisation_results)
         if page is not None:
@@ -120,7 +132,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     def partial_update(request, pk, *args, **kwargs) -> Response:
         organisation_service = OrganisationService(destination="organisation", location_id=pk)
-        data, http_status = organisation_service.update(request, 0)
+        data, http_status = organisation_service.update(request)
 
         return Response(
             data=data,
@@ -147,7 +159,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
         pagination_class=None,
     )
     def notes(self, request, pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="organisation", location_id=pk)
+        note_service = NoteService(destination="organisation", location_id=0, parent_id=pk)
         data, http_status = note_service.get_list(request)
 
         return Response(
@@ -158,7 +170,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="organisation_note")
     @notes.mapping.post
     def notes_create(self, request, pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="organisation", location_id=pk)
+        note_service = NoteService(destination="organisation", location_id=0, parent_id=pk)
         data, http_status = note_service.create(request)
 
         return Response(
@@ -173,8 +185,8 @@ class OrganisationViewSet(viewsets.ModelViewSet):
         url_path = r"notes/(?P<note_pk>\d+)",
     )
     def notes_delete(self, request, pk, note_pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="organisation", location_id=pk)
-        data, http_status = note_service.delete(request, note_pk)
+        note_service = NoteService(destination="organisation", location_id=note_pk, parent_id=pk)
+        data, http_status = note_service.delete(request)
 
         return Response(
             data=data,
@@ -184,8 +196,8 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2, additive_permission="organisation_note")
     @notes_delete.mapping.patch
     def notes_update(self, request, pk, note_pk, *args, **kwargs) -> Response:
-        note_service = NoteService(destination="organisation", location_id=pk)
-        data, http_status = note_service.update(request, note_pk)
+        note_service = NoteService(destination="organisation", location_id=note_pk, parent_id=pk)
+        data, http_status = note_service.update(request)
 
         return Response(
             data=data,

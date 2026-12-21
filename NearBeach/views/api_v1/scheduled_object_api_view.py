@@ -30,7 +30,7 @@ class ScheduledObjectViewSet(viewsets.ModelViewSet):
 
     @scheduled_object_permission(min_permission_level=1)
     def list(self, request, *args, **kwargs) -> Response:
-        results = ScheduledObjectService(destination="scheduled_object", location_id=0).get_list(request)
+        results = ScheduledObjectService(destination="scheduled_object", location_id=0).get_object_list(request)
 
         page = self.paginate_queryset(results)
         if page is not None:

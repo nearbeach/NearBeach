@@ -36,7 +36,7 @@ class RequirementItemService(ObjectServiceAbstraction):
             created_requirement_item = serializer.save(
                 change_user=request.user,
                 creation_user=request.user,
-                requirement_id=self.location_id,
+                requirement_id=self.parent_id,
             )
             AuditService.record_create(request, "requirement_item", created_requirement_item)
 
@@ -45,12 +45,12 @@ class RequirementItemService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, requirement_item_pk: int) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to delete a requirement_item"""
         requirement_item = RequirementItem.objects.filter(
             is_deleted=False,
-            pk=requirement_item_pk,
-            requirement_id=self.location_id,
+            pk=self.location_id,
+            requirement_id=self.parent_id,
         )
         if not requirement_item.exists():
             return "RequirementItem does not exist", status.HTTP_404_NOT_FOUND
@@ -61,12 +61,15 @@ class RequirementItemService(ObjectServiceAbstraction):
                 change_user=request.user,
                 date_modified=timezone.now(),
             )
-            AuditService.record_delete(request, "requirement_item", requirement_item_pk)
+            AuditService.record_delete(request, "requirement_item", self.location_id)
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[RequirementItem]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[RequirementItem]:
         # Requirement items have no group rows of their own - they take their access from their requirement.
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every requirement the user can see
         # before filtering, where EXISTS lets the database walk requirement_items and check each one
@@ -83,7 +86,7 @@ class RequirementItemService(ObjectServiceAbstraction):
 
         requirement_item_results = RequirementItem.objects.filter(
             Exists(object_assignment_results),
-            requirement_id=self.location_id,
+            requirement_id=self.parent_id,
             is_deleted=False,
         )
 
@@ -107,11 +110,11 @@ class RequirementItemService(ObjectServiceAbstraction):
 
         return requirement_item_results
 
-    def retrieve(self, request: AuthenticatedRequest, pk: int) -> ServiceResponse:
+    def retrieve(self, request: AuthenticatedRequest) -> ServiceResponse:
         requirement_item_results = RequirementItem.objects.filter(
             is_deleted=False,
-            requirement_id=self.location_id,
-            pk=pk,
+            requirement_id=self.parent_id,
+            pk=self.location_id,
         ).first()
         if requirement_item_results is None:
             return "RequirementItem does not exist", status.HTTP_404_NOT_FOUND
@@ -119,7 +122,7 @@ class RequirementItemService(ObjectServiceAbstraction):
         # Get assigned object
         object_assignments = ObjectAssignment.objects.filter(
             is_deleted=False,
-            requirement_id=self.location_id,
+            requirement_id=self.parent_id,
         )
 
         # Define groups list
@@ -142,12 +145,12 @@ class RequirementItemService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, pk: int) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Get requirement_item
         requirement_item = RequirementItem.objects.filter(
             is_deleted=False,
-            requirement_id=self.location_id,
-            pk=pk,
+            requirement_id=self.parent_id,
+            pk=self.location_id,
         ).first()
         if requirement_item is None:
             return "RequirementItem does not exist", status.HTTP_404_NOT_FOUND
@@ -169,7 +172,7 @@ class RequirementItemService(ObjectServiceAbstraction):
         with transaction.atomic():
             # Lock the row first, then snapshot, so the audit records the state actually replaced
             # (select_for_update is a no-op on SQLite)
-            requirement_item = RequirementItem.objects.select_for_update().get(pk=pk)
+            requirement_item = RequirementItem.objects.select_for_update().get(pk=self.location_id)
             serializer.instance = requirement_item
             before = AuditService.snapshot(requirement_item)
             serializer.save(change_user=request.user)

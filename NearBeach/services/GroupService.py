@@ -32,7 +32,7 @@ class GroupService(ObjectServiceAbstraction):
         groups_associated = ObjectAssignment.objects.filter(
             is_deleted=False,
             group_id__isnull=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # Users associated with the groups
@@ -44,7 +44,7 @@ class GroupService(ObjectServiceAbstraction):
         remove_user_list = ObjectAssignment.objects.filter(
             is_deleted=False,
             assigned_user_id__isnull=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         ).exclude(
             assigned_user_id__in=user_list_results.values('username_id'),
         )
@@ -60,7 +60,7 @@ class GroupService(ObjectServiceAbstraction):
         object_results = ObjectAssignment.objects.filter(
             is_deleted=False,
             group_id__isnull=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # If the destination is NOT a kanban_card - we'll send back the filtered results
@@ -68,13 +68,13 @@ class GroupService(ObjectServiceAbstraction):
             return Group.objects.filter(
                 is_deleted=False,
                 id__in=object_results.filter(
-                    **{F"{self.destination}_id": self.location_id},
+                    **{F"{self.destination}_id": self.parent_id},
                 ).values("group_id"),
             )
 
         # We need to get the kanban card's kanban board's id
-        # TODO - unreachable today (only called with project), but KanbanCard has no kanban_card_id field
-        kanban_card_results = KanbanCard.objects.get(kanban_card_id=self.location_id)
+        # TODO - unreachable today (only called with project)
+        kanban_card_results = KanbanCard.objects.get(pk=self.parent_id)
 
         return Group.objects.filter(
             is_deleted=False,
@@ -92,12 +92,12 @@ class GroupService(ObjectServiceAbstraction):
 
         if self.destination != "kanban_card":
             group_results = group_results.filter(
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             )
         else:
             # Get the kanban board information from the card
-            # TODO - same kanban_card_id issue as _get_group_list
-            kanban_card_results = KanbanCard.objects.get(kanban_card_id=self.location_id)
+            # TODO - unreachable today, same as _get_group_list
+            kanban_card_results = KanbanCard.objects.get(pk=self.parent_id)
 
             group_results = group_results.filter(
                 kanban_board_id=kanban_card_results.kanban_board_id,
@@ -120,7 +120,7 @@ class GroupService(ObjectServiceAbstraction):
         object_results = ObjectAssignment.objects.filter(
             is_deleted=False,
             assigned_user_id__isnull=False,
-            **{F"{self.destination}_id": self.location_id}
+            **{F"{self.destination}_id": self.parent_id}
         )
 
         return User.objects.filter(
@@ -143,7 +143,7 @@ class GroupService(ObjectServiceAbstraction):
             if ObjectAssignment.objects.filter(
                 is_deleted=False,
                 group_id=single_group.id,
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             ).exists():
                 continue
 
@@ -151,7 +151,7 @@ class GroupService(ObjectServiceAbstraction):
             submit_object_assignment = ObjectAssignment(
                 group_id=single_group.id,
                 change_user=request.user,
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             )
 
             # Save the data
@@ -160,10 +160,10 @@ class GroupService(ObjectServiceAbstraction):
         return {}, status.HTTP_201_CREATED
 
 
-    def delete(self, request: AuthenticatedRequest, group_pk: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         remove_object_assignment = ObjectAssignment.objects.filter(
-            group_id=group_pk,
-            **{F"{self.destination}_id": self.location_id}
+            group_id=self.location_id,
+            **{F"{self.destination}_id": self.parent_id}
         )
 
         # If there is nothing to delete, notify the user
@@ -172,11 +172,11 @@ class GroupService(ObjectServiceAbstraction):
 
         # If this is the last group - do not delete from object
         existing_group_count = ObjectAssignment.objects.filter(
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
             is_deleted=False,
             group_id__isnull=False,
         ).exclude(
-            group_id=group_pk,
+            group_id=self.location_id,
         )
         if len(existing_group_count) == 0:
             return "Can not delete last group", status.HTTP_400_BAD_REQUEST
@@ -211,5 +211,5 @@ class GroupService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class

@@ -1,3 +1,5 @@
+from typing import cast
+
 
 from django.db.models import F
 from django.utils import timezone
@@ -41,7 +43,7 @@ class DocumentLinkService(ObjectServiceAbstraction):
             change_user=request.user,
             creation_user=request.user,
             document=document_submit,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # If parent folder exists
@@ -73,7 +75,7 @@ class DocumentLinkService(ObjectServiceAbstraction):
         # Return
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, document_id: str) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to delete a link"""
         serializer = FolderSerializer(data=request.data)
         if not serializer.is_valid():
@@ -81,13 +83,13 @@ class DocumentLinkService(ObjectServiceAbstraction):
 
         document = Document.objects.filter(
             is_deleted=False,
-            pk=document_id,
+            pk=cast(str, self.location_id),
         )
 
         document_permission = DocumentPermission.objects.filter(
             is_deleted=False,
-            document_id=document_id,
-            **{F"{self.destination}_id": self.location_id},
+            document_id=cast(str, self.location_id),
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # If there are no values to update - notify the user
@@ -112,7 +114,7 @@ class DocumentLinkService(ObjectServiceAbstraction):
     def get_list(self, _: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class
 
-    def update(self, request: AuthenticatedRequest, document_id: str) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to update a link"""
         serializer: Serializer = DocumentSerializer(data=request.data)
         if not serializer.is_valid():
@@ -121,15 +123,15 @@ class DocumentLinkService(ObjectServiceAbstraction):
         # The document has to be a link on this object
         document_permission = DocumentPermission.objects.filter(
             is_deleted=False,
-            document_id=document_id,
+            document_id=cast(str, self.location_id),
             document__is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
         if len(document_permission) == 0:
             return "Document does not exist", status.HTTP_404_NOT_FOUND
 
         # Update the link itself
-        document = Document.objects.get(pk=document_id)
+        document = Document.objects.get(pk=cast(str, self.location_id))
         if "description" in serializer.validated_data:
             document.description = serializer.validated_data["description"]
 

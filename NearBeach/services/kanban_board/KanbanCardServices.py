@@ -56,7 +56,7 @@ class KanbanCardService(ObjectServiceAbstraction):
             for placement in (column, level)
         )
 
-    def create(self, request: AuthenticatedRequest, parent_id: int) -> ServiceResponse:
+    def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method for creating a new kanban_card - optionally linked to a project, task, requirement or item"""
         data: Dict[str, Any] = dict(request.data)
 
@@ -78,7 +78,7 @@ class KanbanCardService(ObjectServiceAbstraction):
 
             if KanbanCard.objects.filter(
                 is_deleted=False,
-                kanban_board_id=parent_id,
+                kanban_board_id=int(self.parent_id),
                 **{object_type: linked_object},
             ).exists():
                 return "Object is already on this kanban board", status.HTTP_400_BAD_REQUEST
@@ -95,7 +95,7 @@ class KanbanCardService(ObjectServiceAbstraction):
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
 
-        if not self._column_and_level_on_board(parent_id, serializer.validated_data):
+        if not self._column_and_level_on_board(self.parent_id, serializer.validated_data):
             return "Column and level must belong to the card's kanban board", status.HTTP_400_BAD_REQUEST
 
         # Copy across what the object knows
@@ -108,7 +108,7 @@ class KanbanCardService(ObjectServiceAbstraction):
 
         # Get max sort order for card placement
         max_sort_number = KanbanCard.objects.filter(
-            kanban_board_id=parent_id,
+            kanban_board_id=int(self.parent_id),
             is_deleted=False,
         ).aggregate(max_sort_number=Max("sort_number"))["max_sort_number"]
         if max_sort_number is None:
@@ -119,7 +119,7 @@ class KanbanCardService(ObjectServiceAbstraction):
         # Create the kanban_card - and its audit entry in the same transaction
         with transaction.atomic():
             created_kanban_card = serializer.save(
-                kanban_board_id=parent_id,
+                kanban_board_id=int(self.parent_id),
                 change_user=request.user,
                 creation_user=request.user,
                 sort_number=max_sort_number,
@@ -132,11 +132,11 @@ class KanbanCardService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, card_id: int) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         kanban_card = KanbanCard.objects.filter(
-            pk=card_id,
+            pk=self.location_id,
             is_deleted=False,
-            kanban_board_id=self.location_id,
+            kanban_board_id=int(self.parent_id),
         )
 
         if len(kanban_card) == 0:
@@ -148,17 +148,20 @@ class KanbanCardService(ObjectServiceAbstraction):
                 change_user=request.user,
                 date_modified=timezone.now(),
             )
-            AuditService.record_delete(request, "kanban_card", card_id)
+            AuditService.record_delete(request, "kanban_card", self.location_id)
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanCard]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[KanbanCard]:
         # Access is decided by the board (the view has already checked it) - cards have no group of their own
         kanban_card_results = KanbanCard.objects.filter(
             is_deleted=False,
             is_archived=False,
-            kanban_board_id=self.location_id,
+            kanban_board_id=int(self.parent_id),
         ).select_related(
             "kanban_column",
             "kanban_level",
@@ -192,12 +195,12 @@ class KanbanCardService(ObjectServiceAbstraction):
 
         return kanban_card_results
 
-    def retrieve(self, request: AuthenticatedRequest, kanban_card_id: int) -> ServiceResponse:
+    def retrieve(self, request: AuthenticatedRequest) -> ServiceResponse:
         kanban_card_results = KanbanCard.objects.filter(
             is_archived=False,
             is_deleted=False,
-            kanban_board_id=self.location_id,
-            pk=kanban_card_id,
+            kanban_board_id=int(self.parent_id),
+            pk=self.location_id,
         ).first()
         if kanban_card_results is None:
             return "KanbanCard does not exist", status.HTTP_404_NOT_FOUND
@@ -205,7 +208,7 @@ class KanbanCardService(ObjectServiceAbstraction):
         # Get assigned object
         object_assignments = ObjectAssignment.objects.filter(
             is_deleted=False,
-            kanban_card_id=self.location_id,
+            kanban_card_id=int(self.location_id),
         )
 
         # Define groups list
@@ -237,12 +240,12 @@ class KanbanCardService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Get kanban_card
         kanban_card = KanbanCard.objects.filter(
             is_deleted=False,
-            pk=object_id,
-            kanban_board_id=self.location_id,
+            pk=self.location_id,
+            kanban_board_id=int(self.parent_id),
         ).first()
         if kanban_card is None:
             return "KanbanCard does not exist", status.HTTP_404_NOT_FOUND
@@ -260,14 +263,14 @@ class KanbanCardService(ObjectServiceAbstraction):
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
 
-        if not self._column_and_level_on_board(self.location_id, serializer.validated_data):
+        if not self._column_and_level_on_board(self.parent_id, serializer.validated_data):
             return "Column and level must belong to the card's kanban board", status.HTTP_400_BAD_REQUEST
 
         # Make sure we update the change user, and log what changed in the same transaction
         with transaction.atomic():
             # Lock the row first, then snapshot, so the audit records the state actually replaced
             # (select_for_update is a no-op on SQLite)
-            kanban_card = KanbanCard.objects.select_for_update().get(pk=object_id)
+            kanban_card = KanbanCard.objects.select_for_update().get(pk=self.location_id)
             serializer.instance = kanban_card
             before = AuditService.snapshot(kanban_card)
 
@@ -278,11 +281,11 @@ class KanbanCardService(ObjectServiceAbstraction):
             if new_sort_number is not None:
                 KanbanCard.objects.filter(
                     is_deleted=False,
-                    kanban_board_id=self.location_id,
+                    kanban_board_id=int(self.parent_id),
                     kanban_column=new_column,
                     kanban_level=new_level,
                     sort_number__gte=new_sort_number,
-                ).exclude(pk=object_id).update(sort_number=F("sort_number") + 1)
+                ).exclude(pk=self.location_id).update(sort_number=F("sort_number") + 1)
 
             serializer.save(change_user=request.user)
             AuditService.record_update(request, "kanban_card", before, kanban_card)

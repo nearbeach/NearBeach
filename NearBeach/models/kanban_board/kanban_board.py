@@ -1,5 +1,7 @@
 """Module providing Kanban Board tables for NearBeach"""
 
+from typing import TYPE_CHECKING
+
 from django.db import models
 
 from NearBeach.models.abstraction.common_abstractions import CommonInfo
@@ -7,6 +9,13 @@ from NearBeach.models.abstraction.meta_data_abstraction import MetaDataAbstracti
 from NearBeach.models.requirement.requirement import RequirementForeignKey
 from NearBeach.utils.enums.kanban_board_enums import KanbanBoardStatusChoice
 from NearBeach.utils.enums.status_enums import ObjectHigherOrderStatus
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import User
+    from django.db.models import QuerySet
+
+    from NearBeach.models.kanban_board.kanban_card import KanbanCard
+    from NearBeach.models.user import Group, UserSetting
 
 
 class KanbanBoard(
@@ -23,6 +32,15 @@ class KanbanBoard(
         choices=KanbanBoardStatusChoice,
         default="Open",
     )
+
+    # Not database columns: KanbanBoardService.retrieve attaches these to the
+    # instance for KanbanBoardSerializer. Declared here only so mypy knows them.
+    group_list: "QuerySet[Group]"
+    user_list: "QuerySet[User]"
+    kanban_column: "QuerySet[KanbanColumn]"
+    kanban_level: "QuerySet[KanbanLevel]"
+    kanban_card: "QuerySet[KanbanCard]"
+    user_setting: "UserSetting | None"
 
     def __str__(self) -> str:
         return str(self.title)

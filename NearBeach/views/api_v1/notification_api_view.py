@@ -31,12 +31,12 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def destroy(request, pk, *args, **kwargs):
-        data, http_status = NotificationService(destination="notification", location_id=pk).delete(request, None)
+        data, http_status = NotificationService(destination="notification", location_id=pk).delete(request)
 
         return Response(data=data, status=http_status)
 
     def list(self, request, *args, **kwargs):
-        results = NotificationService(destination="notification", location_id=0).get_list(request)
+        results = NotificationService(destination="notification", location_id=0).get_object_list(request)
 
         page = self.paginate_queryset(results)
         if page is not None:
@@ -49,7 +49,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     @staticmethod
     def partial_update(request, pk, *args, **kwargs):
-        data, http_status = NotificationService(destination="notification", location_id=pk).update(request, None)
+        data, http_status = NotificationService(destination="notification", location_id=pk).update(request)
 
         return Response(data=data, status=http_status)
 

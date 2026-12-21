@@ -22,7 +22,7 @@ class CustomerLinkService(ObjectServiceAbstraction):
         customer_results = Customer.objects.filter(
             id__in=CustomerAssignment.objects.filter(
                 is_deleted=False,
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             ).values("customer_id"),
         )
 
@@ -43,7 +43,7 @@ class CustomerLinkService(ObjectServiceAbstraction):
         submit_object_assignment = CustomerAssignment(
             customer_id=serializer.validated_data['id'],
             change_user=request.user,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         # Save the data
@@ -54,12 +54,12 @@ class CustomerLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Get the object link
         object_assignment_results = CustomerAssignment.objects.filter(
-            customer_id=object_id,
+            customer_id=self.location_id,
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         if len(object_assignment_results) == 0:
@@ -80,5 +80,5 @@ class CustomerLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class

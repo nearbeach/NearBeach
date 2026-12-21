@@ -50,7 +50,7 @@ class RequirementService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         requirement = Requirement.objects.filter(
             pk=self.location_id,
             is_deleted=False,
@@ -69,8 +69,11 @@ class RequirementService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Requirement]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Requirement]:
         # Correlated EXISTS rather than id__in - on MySQL the IN form walks every requirement the user can see
         # before filtering, where EXISTS lets the database walk requirements and check each one
         object_assignment_results = ObjectAssignment.objects.filter(
@@ -152,7 +155,7 @@ class RequirementService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Get requirement
         requirement = Requirement.objects.get(pk=self.location_id)
 

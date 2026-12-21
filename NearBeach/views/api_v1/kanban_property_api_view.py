@@ -13,8 +13,8 @@ class KanbanPropertyViewSet(viewsets.ViewSet):
     serializer_class = None
     destination = ""
 
-    def _service(self, kanban_board_id: int) -> KanbanPropertyService:
-        return KanbanPropertyService(destination=self.destination, location_id=kanban_board_id)
+    def _service(self, kanban_board_id: int, pk=0) -> KanbanPropertyService:
+        return KanbanPropertyService(destination=self.destination, location_id=pk, parent_id=kanban_board_id)
 
     @object_permission(min_permission_level=3)
     def create(self, request, kanban_board_id, *args, **kwargs) -> Response:
@@ -23,7 +23,7 @@ class KanbanPropertyViewSet(viewsets.ViewSet):
 
     @object_permission(min_permission_level=4)
     def destroy(self, request, kanban_board_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(kanban_board_id).delete(request, int(pk))
+        data, http_status = self._service(kanban_board_id, int(pk)).delete(request)
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=1)
@@ -33,7 +33,7 @@ class KanbanPropertyViewSet(viewsets.ViewSet):
 
     @object_permission(min_permission_level=2)
     def partial_update(self, request, kanban_board_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(kanban_board_id).update(request, int(pk))
+        data, http_status = self._service(kanban_board_id, int(pk)).update(request)
         return Response(data=data, status=http_status)
 
     @action(detail=False, methods=["post"], url_path="resort")

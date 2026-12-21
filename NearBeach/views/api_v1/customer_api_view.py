@@ -21,7 +21,7 @@ class CustomerViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=3)
     def create(request: AuthenticatedRequest, organisation_id, *args, **kwargs) -> Response:
         """Create a new customer for an organisation"""
-        customer_services = CustomerService(destination="organisation", location_id=organisation_id)
+        customer_services = CustomerService(destination="organisation", location_id=0, parent_id=organisation_id)
         data, http_status = customer_services.create(request)
 
         return Response(
@@ -33,8 +33,8 @@ class CustomerViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=4)
     def destroy(request: AuthenticatedRequest, organisation_id, pk, *args, **kwargs) -> Response:
         """Delete a customer from an organisation"""
-        customer_services = CustomerService(destination="organisation", location_id=organisation_id)
-        data, http_status = customer_services.delete(request, pk)
+        customer_services = CustomerService(destination="organisation", location_id=pk, parent_id=organisation_id)
+        data, http_status = customer_services.delete(request)
 
         return Response(
             data=data,
@@ -43,8 +43,8 @@ class CustomerViewSet(viewsets.ModelViewSet):
 
     @object_permission(min_permission_level=1)
     def list(self, request: AuthenticatedRequest, organisation_id, *args, **kwargs) -> Response:
-        customer_services = CustomerService(destination="organisation", location_id=organisation_id)
-        customer_results = customer_services.get_list(request)
+        customer_services = CustomerService(destination="organisation", location_id=0, parent_id=organisation_id)
+        customer_results = customer_services.get_object_list(request)
 
         page = self.paginate_queryset(customer_results)
         if page is not None:
@@ -59,8 +59,8 @@ class CustomerViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=1)
     def retrieve(_, organisation_id, pk, *args, **kwargs):
-        customer_services = CustomerService(destination="organisation", location_id=organisation_id)
-        data, http_status = customer_services.retrieve(pk)
+        customer_services = CustomerService(destination="organisation", location_id=pk, parent_id=organisation_id)
+        data, http_status = customer_services.retrieve()
 
         return Response(
             data=data,
@@ -70,8 +70,8 @@ class CustomerViewSet(viewsets.ModelViewSet):
     @staticmethod
     @object_permission(min_permission_level=2)
     def update(request: AuthenticatedRequest, organisation_id, pk, *args, **kwargs):
-        customer_service = CustomerService(destination="organisation", location_id=organisation_id)
-        data, http_status = customer_service.update(request, pk)
+        customer_service = CustomerService(destination="organisation", location_id=pk, parent_id=organisation_id)
+        data, http_status = customer_service.update(request)
 
         return Response(
             data=data,

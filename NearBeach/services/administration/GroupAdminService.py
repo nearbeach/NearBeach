@@ -40,7 +40,7 @@ class GroupAdminService(ObjectServiceAbstraction):
 
         return GroupAdminSerializer(created).data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         group = Group.objects.filter(pk=self.location_id, is_deleted=False).first()
         if group is None:
             return "Group does not exist", status.HTTP_404_NOT_FOUND
@@ -71,8 +71,11 @@ class GroupAdminService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[Group]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Group]:
         results = Group.objects.filter(is_deleted=False).select_related("parent_group")
 
         search = request.query_params.get("search", "") or ""
@@ -88,7 +91,7 @@ class GroupAdminService(ObjectServiceAbstraction):
 
         return GroupAdminSerializer(group).data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         group = Group.objects.filter(is_deleted=False, pk=self.location_id).first()
         if group is None:
             return "Group does not exist", status.HTTP_404_NOT_FOUND

@@ -32,7 +32,7 @@ class SprintViewSet(viewsets.ModelViewSet):
         return Response(data=data, status=http_status)
 
     def list(self, request, *args, **kwargs) -> Response:
-        results = SprintService(destination="sprint", location_id=0).get_list(request)
+        results = SprintService(destination="sprint", location_id=0).get_object_list(request)
 
         page = self.paginate_queryset(results)
         if page is not None:
@@ -95,23 +95,23 @@ class SprintViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=1)
     @action(methods=["GET"], detail=True, url_path="member", pagination_class=None)
     def member(self, request, pk, *args, **kwargs) -> Response:
-        data, http_status = SprintMemberService(destination="sprint", location_id=pk).get_list(request)
+        data, http_status = SprintMemberService(destination="sprint", location_id=0, parent_id=pk).get_list(request)
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=2)
     @member.mapping.post
     def member_create(self, request, pk, *args, **kwargs) -> Response:
-        data, http_status = SprintMemberService(destination="sprint", location_id=pk).create(request)
+        data, http_status = SprintMemberService(destination="sprint", location_id=0, parent_id=pk).create(request)
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=2)
     @action(methods=["DELETE"], detail=True, url_path=r"member/(?P<member_pk>\d+)")
     def member_delete(self, request, pk, member_pk, *args, **kwargs) -> Response:
-        data, http_status = SprintMemberService(destination="sprint", location_id=pk).delete(request, member_pk)
+        data, http_status = SprintMemberService(destination="sprint", location_id=member_pk, parent_id=pk).delete(request)
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=1)
     @action(methods=["GET"], detail=True, url_path="potential_member", pagination_class=None)
     def potential_member(self, request, pk, *args, **kwargs) -> Response:
-        data, http_status = SprintMemberService(destination="sprint", location_id=pk).potential(request)
+        data, http_status = SprintMemberService(destination="sprint", location_id=0, parent_id=pk).potential(request)
         return Response(data=data, status=http_status)

@@ -71,6 +71,6 @@ class MetaDataSerializerMixin(serializers.Serializer):
             else:
                 # Not patching meta_data: save() writes every column, so refresh the caller's
                 # (possibly stale) instance or a title-only save would overwrite newer metadata
-                instance.meta_data = current
+                setattr(instance, "meta_data", current)
 
             return super().update(instance, validated_data)

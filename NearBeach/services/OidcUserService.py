@@ -1,6 +1,9 @@
 """Service finding the existing NearBeach user for the claims from an identity provider - it never creates users"""
 
+from typing import Any, Optional
+
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from django.db import transaction
 from django_otp.plugins.otp_email.models import EmailDevice
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -17,7 +20,7 @@ class OidcUserService:
         self.provider = provider
         self.user_model = get_user_model()
 
-    def resolve(self, claims: dict):
+    def resolve(self, claims: dict[str, Any]) -> User:
         """Find the existing user for these claims, then check they are allowed in"""
         with transaction.atomic():
             user = self._user_from_identity(claims) or self._link_by_email(claims)
@@ -38,7 +41,7 @@ class OidcUserService:
 
         return user
 
-    def _user_from_identity(self, claims: dict):
+    def _user_from_identity(self, claims: dict[str, Any]) -> Optional[User]:
         identity = OidcIdentity.objects.filter(
             provider=self.provider,
             subject=claims["sub"],
@@ -47,11 +50,11 @@ class OidcUserService:
         return identity.user if identity else None
 
     @staticmethod
-    def _verified_email(claims: dict) -> str:
+    def _verified_email(claims: dict[str, Any]) -> str:
         # Only an email the provider vouches for is safe to match on or store
         return claims.get("email", "") if claims.get("email_verified") is True else ""
 
-    def _link_by_email(self, claims: dict):
+    def _link_by_email(self, claims: dict[str, Any]) -> Optional[User]:
         email = self._verified_email(claims)
         if not (self.provider.link_existing_by_email and email):
             return None
@@ -63,7 +66,7 @@ class OidcUserService:
         self._create_identity(matches[0], claims)
         return matches[0]
 
-    def _create_identity(self, user, claims: dict) -> None:
+    def _create_identity(self, user: User, claims: dict[str, Any]) -> None:
         OidcIdentity.objects.create(
             user=user,
             provider=self.provider,
@@ -73,7 +76,7 @@ class OidcUserService:
         )
 
     @staticmethod
-    def _has_two_factor_device(user) -> bool:
+    def _has_two_factor_device(user: User) -> bool:
         return (
             TOTPDevice.objects.filter(user=user, confirmed=True).exists()
             or EmailDevice.objects.filter(user=user, confirmed=True).exists()

@@ -17,8 +17,8 @@ class KanbanCardViewSet(viewsets.GenericViewSet):
     @staticmethod
     @destination_permission(min_permission_level=3)
     def create(request, kanban_board_id, *args, **kwargs) -> Response:
-        kanban_card_service = KanbanCardService(destination="kanban_card", location_id=0)
-        data, http_status = kanban_card_service.create(request, kanban_board_id)
+        kanban_card_service = KanbanCardService(destination="kanban_card", location_id=0, parent_id=kanban_board_id)
+        data, http_status = kanban_card_service.create(request)
 
         return Response(
             data=data,
@@ -28,8 +28,8 @@ class KanbanCardViewSet(viewsets.GenericViewSet):
     @staticmethod
     @object_permission(min_permission_level=4)
     def destroy(request: AuthenticatedRequest, kanban_board_id: int, pk: int, *args, **kwargs):
-        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=kanban_board_id)
-        data, http_status = kanban_card_service.delete(request, pk)
+        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=pk, parent_id=kanban_board_id)
+        data, http_status = kanban_card_service.delete(request)
 
         return Response(
             data=data,
@@ -39,8 +39,8 @@ class KanbanCardViewSet(viewsets.GenericViewSet):
     @object_permission(min_permission_level=1)
     def list(self, request, kanban_board_id: int, *args, **kwargs) -> Response:
         """Method for getting a list of the cards on a kanban board through search"""
-        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=kanban_board_id)
-        kanban_card_results = kanban_card_service.get_list(request)
+        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=0, parent_id=kanban_board_id)
+        kanban_card_results = kanban_card_service.get_object_list(request)
 
         page = self.paginate_queryset(kanban_card_results)
         if page is not None:
@@ -55,8 +55,8 @@ class KanbanCardViewSet(viewsets.GenericViewSet):
     @staticmethod
     @object_permission(min_permission_level=2)
     def partial_update(request, kanban_board_id: int, pk: int, *args, **kwargs) -> Response:
-        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=kanban_board_id)
-        data, http_status = kanban_card_service.update(request, pk)
+        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=pk, parent_id=kanban_board_id)
+        data, http_status = kanban_card_service.update(request)
 
         return Response(
             data=data,
@@ -66,8 +66,8 @@ class KanbanCardViewSet(viewsets.GenericViewSet):
     @staticmethod
     @object_permission(min_permission_level=1)
     def retrieve(request, kanban_board_id: int, pk: int, *args, **kwargs) -> Response:
-        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=kanban_board_id)
-        data, http_status = kanban_card_service.retrieve(request, pk)
+        kanban_card_service = KanbanCardService(destination="kanban_board", location_id=pk, parent_id=kanban_board_id)
+        data, http_status = kanban_card_service.retrieve(request)
 
         return Response(
             data=data,

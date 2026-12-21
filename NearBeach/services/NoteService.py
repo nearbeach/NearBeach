@@ -33,15 +33,15 @@ class NoteService(ObjectServiceAbstraction):
             change_user=request.user,
             creation_user=request.user,
             note=serializer.data["note"],
-            **{F"{self.destination}_id": self.location_id}
+            **{F"{self.destination}_id": self.parent_id}
         )
 
         # When we have a kanban_card as a destination, we want to make sure it isn't a linked object.
         # If it is, we'll need to link the object to the same note
         if self.destination == "kanban_card":
-            # TODO - unreachable today (only called with project), but KanbanCard has no kanban_card_id field and
-            #  ObjectNote has no .filter(), so this branch would raise if a kanban_card destination is added
-            kanban_card_results = KanbanCard.objects.get(kanban_card_id=self.location_id)
+            # TODO - unreachable today (only called with project), and ObjectNote has no .filter(),
+            #  so this branch would raise if a kanban_card destination is added
+            kanban_card_results = KanbanCard.objects.get(pk=self.parent_id)
 
             # Go through each potential object connection
             for object_type in ["project", "task", "requirement"]:
@@ -55,7 +55,7 @@ class NoteService(ObjectServiceAbstraction):
         # Fetch the single note result
         note_result = ObjectNote.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
             id=submit_object_note.id,
         ).annotate(
             username=F('change_user'),
@@ -82,12 +82,12 @@ class NoteService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, note_pk: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to delete a note"""
         object_note = ObjectNote.objects.filter(
             is_deleted=False,
-            pk=note_pk,
-            **{self.destination: self.location_id},
+            pk=self.location_id,
+            **{self.destination: self.parent_id},
         )
 
         # If there are no values to update - notify the user
@@ -109,7 +109,7 @@ class NoteService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         note_results = ObjectNote.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         ).annotate(
             username=F('change_user'),
             first_name=F('change_user__first_name'),
@@ -134,7 +134,7 @@ class NoteService(ObjectServiceAbstraction):
         serializer = NoteSerializer(note_results, many=True)
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, pk: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to update a note"""
         serializer = NoteSerializer(data=request.data)
         if not serializer.is_valid():
@@ -142,9 +142,9 @@ class NoteService(ObjectServiceAbstraction):
 
         # Check object exists
         object_note = ObjectNote.objects.filter(
-            pk=pk,
+            pk=self.location_id,
             is_deleted=False,
-            **{self.destination: self.location_id},
+            **{self.destination: self.parent_id},
         )
         if len(object_note) == 0:
             return "Object note does not exist under current object", status. HTTP_404_NOT_FOUND

@@ -29,8 +29,8 @@ class ChangeTaskViewSet(viewsets.ModelViewSet):
     pagination_class = None
 
     @staticmethod
-    def _service(request_for_change_id) -> ChangeTaskService:
-        return ChangeTaskService(destination="request_for_change", location_id=request_for_change_id)
+    def _service(request_for_change_id, pk=0) -> ChangeTaskService:
+        return ChangeTaskService(destination="request_for_change", location_id=pk, parent_id=request_for_change_id)
 
     @object_permission(min_permission_level=1)
     @action(
@@ -55,14 +55,14 @@ class ChangeTaskViewSet(viewsets.ModelViewSet):
     @object_permission(min_permission_level=2)
     @action(methods=["POST"], detail=True, url_path="block")
     def block(self, request, request_for_change_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).add_block(request, pk)
+        data, http_status = self._service(request_for_change_id, pk).add_block(request)
 
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=2)
     @action(methods=["DELETE"], detail=True, url_path=r"block/(?P<blocker_pk>\d+)")
     def block_delete(self, request, request_for_change_id, pk, blocker_pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).remove_block(request, pk, blocker_pk)
+        data, http_status = self._service(request_for_change_id, pk).remove_block(request, blocker_pk)
 
         return Response(data=data, status=http_status)
 
@@ -74,7 +74,7 @@ class ChangeTaskViewSet(viewsets.ModelViewSet):
 
     @object_permission(min_permission_level=4)
     def destroy(self, request, request_for_change_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).delete(request, pk)
+        data, http_status = self._service(request_for_change_id, pk).delete(request)
 
         return Response(data=data, status=http_status)
 
@@ -86,19 +86,19 @@ class ChangeTaskViewSet(viewsets.ModelViewSet):
 
     @object_permission(min_permission_level=2)
     def partial_update(self, request, request_for_change_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).update(request, pk)
+        data, http_status = self._service(request_for_change_id, pk).update(request)
 
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=1)
     def retrieve(self, request, request_for_change_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).retrieve(request, pk)
+        data, http_status = self._service(request_for_change_id, pk).retrieve(request)
 
         return Response(data=data, status=http_status)
 
     @object_permission(min_permission_level=2)
     @action(methods=["POST"], detail=True, url_path="status")
     def change_status(self, request, request_for_change_id, pk, *args, **kwargs) -> Response:
-        data, http_status = self._service(request_for_change_id).change_status(request, pk)
+        data, http_status = self._service(request_for_change_id, pk).change_status(request)
 
         return Response(data=data, status=http_status)

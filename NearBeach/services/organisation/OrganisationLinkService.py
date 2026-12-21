@@ -29,7 +29,8 @@ class OrganisationLinkService(ObjectServiceAbstraction):
         )
 
         # Check there is an object to update
-        if len(update_object) == 0:
+        current_object = update_object.first()
+        if current_object is None:
             return "No object exists", status.HTTP_404_NOT_FOUND
 
         # Get organisation
@@ -41,7 +42,7 @@ class OrganisationLinkService(ObjectServiceAbstraction):
             return "Organisation does not exist", status.HTTP_404_NOT_FOUND
 
         # Linking the organisation it already has changes nothing - so leave the modified data alone
-        if update_object.first().organisation_id != organisation_result.id:
+        if current_object.organisation_id != organisation_result.id:
             update_object.update(
                 organisation=organisation_result,
                 change_user=request.user,
@@ -62,7 +63,7 @@ class OrganisationLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         update_object = OBJECT_DICT[self.destination].filter(
             is_deleted=False,
             pk=self.location_id,
@@ -131,5 +132,5 @@ class OrganisationLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class

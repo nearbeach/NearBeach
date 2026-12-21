@@ -44,7 +44,7 @@ class ContabTime:
         return int(x)
 
     def _get_values(self, x, min_value):
-        return list(map(lambda y, m=min_value: self._get_value(y, m), x))
+        return [self._get_value(y, min_value) for y in x]
 
     def _check_list(self, v, min_value, max_value):
         for x in v.split(","):

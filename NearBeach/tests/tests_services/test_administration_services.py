@@ -118,8 +118,8 @@ class PermissionSetServiceTests(AdministrationServiceBase, TestCase):
     def test_list_searches_the_name_orders_it_and_skips_deleted(self):
         PermissionSet.objects.filter(pk=6).update(is_deleted=True)
 
-        found = self.service().get_list(self.request(query={"search": "read only"}))
-        everything = self.service().get_list(self.request())
+        found = self.service().get_object_list(self.request(query={"search": "read only"}))
+        everything = self.service().get_object_list(self.request())
 
         self.assertEqual([item.name for item in found], ["Read Only"])
         names = [item.name for item in everything]
@@ -251,8 +251,8 @@ class GroupAdminServiceTests(AdministrationServiceBase, TestCase):
     def test_list_searches_orders_and_skips_deleted(self):
         Group.objects.filter(pk=4).update(is_deleted=True)
 
-        found = self.service().get_list(self.request(query={"search": "qa"}))
-        everything = [group.name for group in self.service().get_list(self.request())]
+        found = self.service().get_object_list(self.request(query={"search": "qa"}))
+        everything = [group.name for group in self.service().get_object_list(self.request())]
 
         self.assertEqual([group.name for group in found], ["QA Team"])
         self.assertEqual(everything, sorted(everything))
@@ -386,10 +386,10 @@ class UserAdminServiceTests(AdministrationServiceBase, TestCase):
     def test_list_searches_every_field_and_filters_by_active(self):
         User.objects.filter(pk=5).update(is_active=False)
 
-        by_name = self.service().get_list(self.request(query={"search": "team leader"}))
-        by_email = self.service().get_list(self.request(query={"search": "delegate@example.com"}))
-        by_id = self.service().get_list(self.request(query={"search": "3"}))
-        inactive = self.service().get_list(self.request(query={"is_active": "false"}))
+        by_name = self.service().get_object_list(self.request(query={"search": "team leader"}))
+        by_email = self.service().get_object_list(self.request(query={"search": "delegate@example.com"}))
+        by_id = self.service().get_object_list(self.request(query={"search": "3"}))
+        inactive = self.service().get_object_list(self.request(query={"is_active": "false"}))
 
         self.assertEqual([u.username for u in by_email], ["delegate"])
         self.assertIn(3, [u.pk for u in by_id])
@@ -438,8 +438,8 @@ class UserAdminServiceTests(AdministrationServiceBase, TestCase):
 
 class UserGroupServiceTests(AdministrationServiceBase, TestCase):
     @staticmethod
-    def service():
-        return UserGroupService(destination="user_group", location_id=0)
+    def service(pk=0):
+        return UserGroupService(destination="user_group", location_id=pk)
 
     def test_create_adds_every_combination_once(self):
         data, http_status = self.service().create(
@@ -518,36 +518,36 @@ class UserGroupServiceTests(AdministrationServiceBase, TestCase):
         _, http_status = self.service().create(
             self.request({"user_list": [7], "group_list": [3], "permission_set_list": [5]}, user=self.delegate)
         )
-        _, removed = self.service().delete(self.request(user=self.delegate), 7)
-        _, updated = self.service().update(self.request({"group_leader": True}, user=self.delegate), 7)
+        _, removed = self.service(7).delete(self.request(user=self.delegate))
+        _, updated = self.service(7).update(self.request({"group_leader": True}, user=self.delegate))
 
         self.assertEqual((http_status, removed, updated), (status.HTTP_403_FORBIDDEN,) * 3)
 
     def test_update_sets_the_group_leader_flag(self):
-        data, http_status = self.service().update(self.request({"group_leader": True}), 6)
+        data, http_status = self.service(6).update(self.request({"group_leader": True}))
 
         self.assertEqual((http_status, data["group_leader"]), (status.HTTP_200_OK, True))
         self.assertTrue(UserGroup.objects.get(pk=6).group_leader)
 
     def test_update_rejects_anything_but_the_flag(self):
-        self.assertEqual(self.service().update(self.request({}), 6)[1], status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(self.service().update(self.request({"group_leader": "maybe"}), 6)[1], status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.service(6).update(self.request({}))[1], status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.service(6).update(self.request({"group_leader": "maybe"}))[1], status.HTTP_400_BAD_REQUEST)
 
     def test_delete_is_soft(self):
-        _, http_status = self.service().delete(self.request(), 6)
+        _, http_status = self.service(6).delete(self.request())
 
         self.assertEqual(http_status, status.HTTP_204_NO_CONTENT)
         self.assertTrue(UserGroup.objects.get(pk=6).is_deleted)
-        self.assertEqual(self.service().delete(self.request(), 6)[1], status.HTTP_404_NOT_FOUND)
-        self.assertEqual(self.service().update(self.request({"group_leader": True}), 6)[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.service(6).delete(self.request())[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.service(6).update(self.request({"group_leader": True}))[1], status.HTTP_404_NOT_FOUND)
 
     def test_list_filters_and_skips_deleted_rows(self):
         UserGroup.objects.filter(pk=6).update(is_deleted=True)
 
-        by_group = self.service().get_list(self.request(query={"group": "2"}))
-        by_user = self.service().get_list(self.request(query={"user": "1"}))
-        by_set = self.service().get_list(self.request(query={"permission_set": "1"}))
-        nonsense = self.service().get_list(self.request(query={"group": "abc"}))
+        by_group = self.service().get_object_list(self.request(query={"group": "2"}))
+        by_user = self.service().get_object_list(self.request(query={"user": "1"}))
+        by_set = self.service().get_object_list(self.request(query={"permission_set": "1"}))
+        nonsense = self.service().get_object_list(self.request(query={"group": "abc"}))
 
         self.assertNotIn(6, [row.pk for row in by_group])
         self.assertEqual({row.username_id for row in by_user}, {1})
@@ -557,14 +557,14 @@ class UserGroupServiceTests(AdministrationServiceBase, TestCase):
     def test_rows_of_deleted_groups_and_sets_are_not_listed(self):
         Group.objects.filter(pk=2).update(is_deleted=True)
 
-        self.assertFalse([row for row in self.service().get_list(self.request()) if row.group_id == 2])
+        self.assertFalse([row for row in self.service().get_object_list(self.request()) if row.group_id == 2])
 
     def test_writes_are_audited(self):
         data, _ = self.service().create(self.request({"user_list": [8], "group_list": [3], "permission_set_list": [5]}))
         row_id = data[0]["id"]
-        self.service().update(self.request({"group_leader": True}), row_id)
-        self.service().update(self.request({"group_leader": True}), row_id)
-        self.service().delete(self.request(), row_id)
+        self.service(row_id).update(self.request({"group_leader": True}))
+        self.service(row_id).update(self.request({"group_leader": True}))
+        self.service(row_id).delete(self.request())
 
         actions = [a.action for a in self.audit("user_group", row_id).order_by("id")]
         self.assertEqual(actions, ["create", "update", "delete"])

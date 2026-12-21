@@ -1,4 +1,4 @@
-from oauth2_provider.models import get_application_model  # type: ignore[import-untyped]
+from oauth2_provider.models import get_application_model
 from rest_framework import serializers
 
 Application = get_application_model()

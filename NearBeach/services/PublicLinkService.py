@@ -1,3 +1,5 @@
+from typing import cast
+
 from rest_framework import status
 from django.utils import timezone
 from django.db.models import Value
@@ -67,7 +69,7 @@ class PublicLinkService(ObjectServiceAbstraction):
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         # Create the public link
         new_public_link = PublicLink(
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
             creation_user=request.user,
             change_user=request.user,
         )
@@ -78,11 +80,11 @@ class PublicLinkService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: str) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         delete_public_link = PublicLink.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
-            pk=object_id,
+            **{F"{self.destination}_id": self.parent_id},
+            pk=cast(str, self.location_id),
         )
 
         # If it does not exist - send back to user
@@ -100,7 +102,7 @@ class PublicLinkService(ObjectServiceAbstraction):
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         public_links = PublicLink.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
         )
 
         serializer = PublicLinkSerializer(
@@ -140,7 +142,7 @@ class PublicLinkService(ObjectServiceAbstraction):
         # Error - there is an issue with the link
         return "Public link not setup correctly", status.HTTP_400_BAD_REQUEST
 
-    def update(self, request: AuthenticatedRequest, object_id: str) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         serializer = PublicLinkSerializer(data=request.data)
         if not serializer.is_valid():
             return serializer.errors, status.HTTP_400_BAD_REQUEST
@@ -151,8 +153,8 @@ class PublicLinkService(ObjectServiceAbstraction):
 
         update_public_link = PublicLink.objects.filter(
             is_deleted=False,
-            **{F"{self.destination}_id": self.location_id},
-            pk=object_id,
+            **{F"{self.destination}_id": self.parent_id},
+            pk=cast(str, self.location_id),
         )
 
         if len(update_public_link) == 0:

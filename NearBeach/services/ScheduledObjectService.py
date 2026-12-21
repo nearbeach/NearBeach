@@ -91,7 +91,7 @@ class ScheduledObjectService(ObjectServiceAbstraction):
 
         return ScheduledObjectSerializer.flatten(scheduled_object), status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         with transaction.atomic():
             # Lock first so the audit snapshot is the state actually replaced (no-op on SQLite)
             scheduled_object = ScheduledObject.objects.select_for_update().select_related("object_template").filter(
@@ -151,7 +151,7 @@ class ScheduledObjectService(ObjectServiceAbstraction):
                     change_user=request.user, creation_user=request.user,
                 )
 
-    def delete(self, request: AuthenticatedRequest, object_id: int = 0) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         scheduled_object = ScheduledObject.objects.filter(is_deleted=False, pk=self.location_id)
         if not scheduled_object.exists():
             return "Scheduled object does not exist", status.HTTP_404_NOT_FOUND
@@ -162,8 +162,11 @@ class ScheduledObjectService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself, so this returns the queryset rather than a ServiceResponse
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[ScheduledObject]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[ScheduledObject]:
         # Only schedules whose template is shared with a group the user is in, who can at least read them
         accessible = ObjectTemplateGroup.objects.filter(
             object_template_id=OuterRef("object_template_id"),

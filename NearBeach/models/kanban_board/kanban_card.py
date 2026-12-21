@@ -1,5 +1,7 @@
 """Module providing Kanban Card tables for NearBeach."""
 
+from typing import TYPE_CHECKING
+
 from django.db import models
 
 from NearBeach.models.abstraction.common_abstractions import CommonInfo
@@ -14,6 +16,12 @@ from NearBeach.models.requirement.requirement import Requirement
 from NearBeach.models.requirement.requirement_item import RequirementItem
 from NearBeach.models.task import Task
 from NearBeach.utils.enums.object_enums import ObjectPriority
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import User
+    from django.db.models import QuerySet
+
+    from NearBeach.models.user import Group
 
 
 class KanbanCard(CommonInfo, MetaDataAbstraction):
@@ -69,6 +77,11 @@ class KanbanCard(CommonInfo, MetaDataAbstraction):
     is_archived = models.BooleanField(
         default=False,
     )
+
+    # Not database columns: KanbanCardService.retrieve attaches these to the
+    # instance for KanbanCardSerializer. Declared here only so mypy knows them.
+    group_list: "QuerySet[Group]"
+    user_list: "QuerySet[User]"
 
     def __str__(self) -> str:
         return str(self.title)

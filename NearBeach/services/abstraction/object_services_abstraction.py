@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict, List, NamedTuple, Tuple, Union
 
 from django.contrib.auth.models import User
-from django.db.models import Manager
+from django.db.models import Manager, QuerySet
 from rest_framework.request import Request
 
 from NearBeach.models.request_for_change.change_task import ChangeTask
@@ -42,23 +42,28 @@ class ObjectServiceAbstraction(ABC):
         "requirement_item": RequirementItem.objects,
     }
 
-    def __init__(self, destination: str, location_id: ObjectId):
+    def __init__(self, destination: str, location_id: ObjectId, parent_id: ObjectId = 0):
         """Initialize the class"""
         self.destination = destination
         self.location_id = location_id
+        self.parent_id = parent_id
 
     @abstractmethod
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         pass # Method not required in current class
 
     @abstractmethod
-    def delete(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         pass # Method not required in current class
 
     @abstractmethod
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         pass # Method not required in current class
 
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Any]:
+        """For the lists the view paginates itself - override where the object needs one"""
+        raise NotImplementedError  # Method not required in current class
+
     @abstractmethod
-    def update(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         pass # Method not required in current class

@@ -4,6 +4,8 @@ The admin login is a second way in with a username and password - so it gets the
 login: the auth rate limits, and the two-factor code for anyone who has set up two-factor authentication.
 """
 
+from typing import TYPE_CHECKING, cast
+
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.core.exceptions import ValidationError
@@ -13,6 +15,9 @@ from django_otp.plugins.otp_email.models import EmailDevice
 
 from NearBeach.utils.throttle.AuthHourThrottle import AuthHourThrottle
 from NearBeach.utils.throttle.AuthMinuteThrottle import AuthMinuteThrottle
+
+if TYPE_CHECKING:
+    from rest_framework.views import APIView
 
 
 class AdminLoginMinuteThrottle(AuthMinuteThrottle):
@@ -65,7 +70,8 @@ def harden_admin_site(site) -> None:
     def login(request, extra_context=None):
         if request.method == "POST":
             for throttle in (AdminLoginMinuteThrottle(), AdminLoginHourThrottle()):
-                if not throttle.allow_request(request, None):
+                # These throttles never read the view, and the admin login has none
+                if not throttle.allow_request(request, cast("APIView", None)):
                     return HttpResponse(
                         "Too many login attempts. Please wait a while and try again.",
                         status=429,

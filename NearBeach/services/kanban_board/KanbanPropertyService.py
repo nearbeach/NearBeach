@@ -13,6 +13,7 @@ from NearBeach.serializers.kanban_board.kanban_column_serializer import KanbanCo
 from NearBeach.serializers.kanban_board.kanban_level_serializer import KanbanLevelSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
+    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )
@@ -24,11 +25,11 @@ KanbanProperty = Union[KanbanColumn, KanbanLevel]
 class KanbanPropertyService(ObjectServiceAbstraction):
     """Create, edit, re-order and delete the columns (destination "kanban_column") or levels ("kanban_level")
 
-    location_id is always the kanban board's id.
+    parent_id is always the kanban board's id, location_id the column or level being changed.
     """
 
-    def __init__(self, destination: str, location_id: int) -> None:
-        super().__init__(destination, location_id)
+    def __init__(self, destination: str, location_id: ObjectId, parent_id: ObjectId = 0) -> None:
+        super().__init__(destination, location_id, parent_id)
         self.model: Type[Any] = KanbanColumn if destination == "kanban_column" else KanbanLevel
         self.serializer_class: Type[serializers.ModelSerializer[Any]] = (
             KanbanColumnSerializer if destination == "kanban_column" else KanbanLevelSerializer
@@ -37,7 +38,7 @@ class KanbanPropertyService(ObjectServiceAbstraction):
         self.card_field = f"{destination}_id"
 
     def _queryset(self) -> Any:
-        return self.model.objects.filter(is_deleted=False, kanban_board_id=self.location_id)
+        return self.model.objects.filter(is_deleted=False, kanban_board_id=self.parent_id)
 
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         serializer = self.serializer_class(data=request.data)
@@ -50,7 +51,7 @@ class KanbanPropertyService(ObjectServiceAbstraction):
 
         with transaction.atomic():
             created = serializer.save(
-                kanban_board_id=self.location_id,
+                kanban_board_id=self.parent_id,
                 sort_number=sort_number,
                 change_user=request.user,
                 creation_user=request.user,
@@ -59,10 +60,13 @@ class KanbanPropertyService(ObjectServiceAbstraction):
 
         return self.serializer_class(created).data, status.HTTP_201_CREATED
 
-    def update(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
-        instance = self._queryset().filter(pk=object_id).first()
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
+        instance = self._queryset().filter(pk=self.location_id).first()
         if instance is None:
             return f"{self.destination} does not exist", status.HTTP_404_NOT_FOUND
+
+        if not isinstance(request.data, dict):
+            return "Request body must be an object", status.HTTP_400_BAD_REQUEST
 
         # Order is only changed through resort
         data = {key: value for key, value in request.data.items() if key != "sort_number"}
@@ -71,7 +75,7 @@ class KanbanPropertyService(ObjectServiceAbstraction):
             return serializer.errors, status.HTTP_400_BAD_REQUEST
 
         with transaction.atomic():
-            instance = self.model.objects.select_for_update().get(pk=object_id)
+            instance = self.model.objects.select_for_update().get(pk=self.location_id)
             serializer.instance = instance
             before = AuditService.snapshot(instance)
             serializer.save(change_user=request.user)
@@ -79,9 +83,9 @@ class KanbanPropertyService(ObjectServiceAbstraction):
 
         return self.serializer_class(instance).data, status.HTTP_200_OK
 
-    def delete(self, request: AuthenticatedRequest, object_id: int) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Soft delete. Cards in it move to ?destination=<id>, or are removed when no destination is given."""
-        instance = self._queryset().filter(pk=object_id).first()
+        instance = self._queryset().filter(pk=self.location_id).first()
         if instance is None:
             return f"{self.destination} does not exist", status.HTTP_404_NOT_FOUND
 
@@ -92,7 +96,7 @@ class KanbanPropertyService(ObjectServiceAbstraction):
         destination_raw = request.query_params.get("destination", None)
         destination_id = None
         if destination_raw is not None:
-            if not destination_raw.isdigit() or int(destination_raw) == object_id:
+            if not destination_raw.isdigit() or int(destination_raw) == self.location_id:
                 return "Invalid destination", status.HTTP_400_BAD_REQUEST
             destination_id = int(destination_raw)
             if not self._queryset().filter(pk=destination_id).exists():
@@ -100,8 +104,8 @@ class KanbanPropertyService(ObjectServiceAbstraction):
 
         cards = KanbanCard.objects.filter(
             is_deleted=False,
-            kanban_board_id=self.location_id,
-            **{self.card_field: object_id},
+            kanban_board_id=int(self.parent_id),
+            **{self.card_field: self.location_id},
         )
 
         with transaction.atomic():
@@ -114,12 +118,12 @@ class KanbanPropertyService(ObjectServiceAbstraction):
                     date_modified=timezone.now(),
                 )
 
-            self.model.objects.filter(pk=object_id).update(
+            self.model.objects.filter(pk=self.location_id).update(
                 is_deleted=True,
                 change_user=request.user,
                 date_modified=timezone.now(),
             )
-            AuditService.record_delete(request, self.destination, object_id)
+            AuditService.record_delete(request, self.destination, self.location_id)
 
         return {}, status.HTTP_204_NO_CONTENT
 
@@ -128,6 +132,9 @@ class KanbanPropertyService(ObjectServiceAbstraction):
 
     def resort(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Re-index the board's items to match the ids in request.data["order"]"""
+        if not isinstance(request.data, dict):
+            return "order must be a list of ids", status.HTTP_400_BAD_REQUEST
+
         order = request.data.get("order", None)
         if not isinstance(order, list) or not all(isinstance(item, int) for item in order):
             return "order must be a list of ids", status.HTTP_400_BAD_REQUEST

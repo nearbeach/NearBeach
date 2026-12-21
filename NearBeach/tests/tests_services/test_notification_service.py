@@ -77,7 +77,7 @@ class NotificationServiceTests(TestCase):
     def test_update_changes_only_what_is_sent_and_adds_no_row(self):
         before = Notification.objects.count()
 
-        data, http_status = self.service.update(self.request({"header": "Renamed"}), None)
+        data, http_status = self.service.update(self.request({"header": "Renamed"}))
 
         self.assertEqual(http_status, status.HTTP_200_OK)
         self.assertEqual(data["header"], "Renamed")
@@ -85,24 +85,24 @@ class NotificationServiceTests(TestCase):
         self.assertEqual(Notification.objects.count(), before)
 
     def test_update_rejects_an_end_date_before_the_stored_start(self):
-        _, http_status = self.service.update(self.request({"end_date": "2000-01-01T00:00:00Z"}), None)
+        _, http_status = self.service.update(self.request({"end_date": "2000-01-01T00:00:00Z"}))
 
         self.assertEqual(http_status, status.HTTP_400_BAD_REQUEST)
 
     def test_delete_is_soft(self):
-        _, http_status = self.service.delete(self.request(), None)
+        _, http_status = self.service.delete(self.request())
 
         self.assertEqual(http_status, status.HTTP_204_NO_CONTENT)
         self.assertTrue(Notification.objects.get(pk=1).is_deleted)
         self.assertEqual(self.service.retrieve()[1], status.HTTP_404_NOT_FOUND)
-        self.assertEqual(self.service.delete(self.request(), None)[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.service.delete(self.request())[1], status.HTTP_404_NOT_FOUND)
 
     def test_unknown_id_is_404(self):
         service = NotificationService(destination="notification", location_id=9999)
 
         self.assertEqual(service.retrieve()[1], status.HTTP_404_NOT_FOUND)
-        self.assertEqual(service.update(self.request({"header": "x"}), None)[1], status.HTTP_404_NOT_FOUND)
-        self.assertEqual(service.delete(self.request(), None)[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(service.update(self.request({"header": "x"}))[1], status.HTTP_404_NOT_FOUND)
+        self.assertEqual(service.delete(self.request())[1], status.HTTP_404_NOT_FOUND)
 
     def test_list_searches_every_word_in_header_or_message_and_skips_deleted(self):
         self.make(header="Alpha release", message="coming soon")
@@ -110,7 +110,7 @@ class NotificationServiceTests(TestCase):
         self.make(header="Gamma", message="unrelated")
         self.make(header="Alpha deleted", message="release", is_deleted=True)
 
-        results = NotificationService(destination="notification", location_id=0).get_list(
+        results = NotificationService(destination="notification", location_id=0).get_object_list(
             self.request(query={"search": "alpha release"})
         )
 
@@ -120,7 +120,7 @@ class NotificationServiceTests(TestCase):
         self.make(header="Zed")
         self.make(header="Abe")
 
-        results = NotificationService(destination="notification", location_id=0).get_list(self.request())
+        results = NotificationService(destination="notification", location_id=0).get_object_list(self.request())
 
         headers = [n.header for n in results]
         self.assertEqual(headers, sorted(headers))
@@ -144,13 +144,13 @@ class NotificationServiceTests(TestCase):
         self.assertEqual([a.action for a in audit], ["create"])
 
         service = NotificationService(destination="notification", location_id=data["id"])
-        service.update(self.request({"header": "Changed"}), None)
+        service.update(self.request({"header": "Changed"}))
         update = audit.get(action="update")
         self.assertEqual(list(update.changes), ["header"])
 
         # A no-op update writes nothing
-        service.update(self.request({"header": "Changed"}), None)
+        service.update(self.request({"header": "Changed"}))
         self.assertEqual(audit.filter(action="update").count(), 1)
 
-        service.delete(self.request(), None)
+        service.delete(self.request())
         self.assertTrue(audit.filter(action="delete").exists())

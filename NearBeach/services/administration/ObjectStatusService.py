@@ -99,7 +99,7 @@ class ObjectStatusService(ObjectServiceAbstraction):
 
         return self._serializer(self._one(created.pk)).data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Soft delete. The objects in it move to the status in `?migration_status=<id>`, which is required."""
         doomed = self._queryset().filter(pk=self.location_id).first()
         if doomed is None:
@@ -189,7 +189,7 @@ class ObjectStatusService(ObjectServiceAbstraction):
 
         return self._serializer(item).data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         item = self._queryset().filter(pk=self.location_id).first()
         if item is None:
             return "Status does not exist", status.HTTP_404_NOT_FOUND

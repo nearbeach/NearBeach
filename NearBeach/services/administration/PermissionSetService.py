@@ -59,7 +59,7 @@ class PermissionSetService(ObjectServiceAbstraction):
 
         return PermissionSetSerializer(created).data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         permission_set = PermissionSet.objects.filter(pk=self.location_id, is_deleted=False)
         if not permission_set.exists():
             return "Permission set does not exist", status.HTTP_404_NOT_FOUND
@@ -77,8 +77,11 @@ class PermissionSetService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
+        raise NotImplementedError  # Method not required in current class
+
     # The view paginates the queryset itself
-    def get_list(self, request: AuthenticatedRequest) -> QuerySet[PermissionSet]:
+    def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[PermissionSet]:
         results = PermissionSet.objects.filter(is_deleted=False)
 
         search = request.query_params.get("search", "") or ""
@@ -94,7 +97,7 @@ class PermissionSetService(ObjectServiceAbstraction):
 
         return PermissionSetSerializer(permission_set).data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_id: Optional[int] = None) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         permission_set = PermissionSet.objects.filter(is_deleted=False, pk=self.location_id).first()
         if permission_set is None:
             return "Permission set does not exist", status.HTTP_404_NOT_FOUND

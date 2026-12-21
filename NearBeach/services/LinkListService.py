@@ -7,6 +7,7 @@ from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.project import Project
 from NearBeach.models.user import UserGroup
 from django.db.models import Exists, F, OuterRef, Q, Subquery, Value
+from django.db.models.expressions import Combinable
 from django.utils import timezone
 
 from NearBeach.serializers.object_data.link_serializer import LinkSerializer
@@ -111,11 +112,11 @@ class LinkListService(ObjectServiceAbstraction):
                 Q(
                     is_deleted=False,
                     **{object_type: single_object},
-                    meta_object=self.location_id
+                    meta_object=self.parent_id
                 ) |
                 Q(
                     is_deleted=False,
-                    **{F"{self.destination}_id": self.location_id},
+                    **{F"{self.destination}_id": self.parent_id},
                     meta_object=single_object.pk,
                 )
             ).exists()
@@ -123,7 +124,7 @@ class LinkListService(ObjectServiceAbstraction):
             object_assignment_exists = ObjectAssignment.objects.filter(
                 is_deleted=False,
                 **{object_type: single_object},
-                **{F"{self.destination}_id": self.location_id},
+                **{F"{self.destination}_id": self.parent_id},
             )
         if object_assignment_exists:
             return "Object already exists", status.HTTP_400_BAD_REQUEST
@@ -131,7 +132,7 @@ class LinkListService(ObjectServiceAbstraction):
         submit_object_assignment = ObjectAssignment(
             change_user=request.user,
             **{object_type: single_object},
-            **{F"{self.destination}_id": self.location_id},
+            **{F"{self.destination}_id": self.parent_id},
             parent_link=self._get_parent_link(serializer),
             link_relationship=RELATION_DICT[object_relation],
         )
@@ -157,15 +158,15 @@ class LinkListService(ObjectServiceAbstraction):
         # Now get the new data
         return serializer.data, status.HTTP_201_CREATED
 
-    def delete(self, request: AuthenticatedRequest, object_id: ObjectId) -> ServiceResponse:
+    def delete(self, request: AuthenticatedRequest) -> ServiceResponse:
         object_assignment_results = ObjectAssignment.objects.filter(
-            Q(**{self.destination: self.location_id})
+            Q(**{self.destination: self.parent_id})
             | Q(
-                meta_object=self.location_id,
+                meta_object=self.parent_id,
                 **{self.destination + "__isnull": False},
             ),
             is_deleted=False,
-            pk=object_id,
+            pk=self.location_id,
         ).exclude(link_relationship="")
 
         # Soft delete the data
@@ -187,11 +188,11 @@ class LinkListService(ObjectServiceAbstraction):
             Q(
                 Q(
                     # Where destination and location id match
-                    **{self.destination: self.location_id},
+                    **{self.destination: self.parent_id},
                 )
                 | Q(
                     **{self.destination + "__isnull": False},
-                    meta_object=self.location_id,
+                    meta_object=self.parent_id,
                 )
             )
         )
@@ -244,7 +245,7 @@ class LinkListService(ObjectServiceAbstraction):
             # These will be all meta_object assigned to the current object
             if self.destination == data_point.non_null_field:
                 data_results.extend(object_assignment_results.filter(
-                    meta_object=self.location_id,
+                    meta_object=self.parent_id,
                     **{self.destination + "__isnull": False},
                 ).annotate(
                     object_assignment_id=F("id"),
@@ -269,10 +270,10 @@ class LinkListService(ObjectServiceAbstraction):
                 link_rows = object_assignment_results.filter(
                     **{data_point.non_null_field + "__isnull": False},
                 ).exclude(
-                    meta_object=self.location_id,
+                    meta_object=self.parent_id,
                 )
-                title = F(data_point.object_title)
-                object_status = F(data_point.object_status)
+                title: Combinable = F(data_point.object_title)
+                object_status: Combinable = F(data_point.object_status)
                 if self.destination == "project" and data_point.non_null_field == "meta_object":
                     target = Project.objects.filter(
                         pk=OuterRef("meta_object"), is_deleted=False
@@ -303,7 +304,7 @@ class LinkListService(ObjectServiceAbstraction):
         if self.destination in ["project", "task", "requirement"]:
             data_results.extend(KanbanCard.objects.filter(
                 # **{data_point.non_null_field + "__isnull": False},
-                **{self.destination + "_id": self.location_id},
+                **{self.destination + "_id": self.parent_id},
                 is_archived=False,
             ).annotate(
                 object_assignment_id=Value("0"),
@@ -330,7 +331,7 @@ class LinkListService(ObjectServiceAbstraction):
 
         return serializer.data, status.HTTP_200_OK
 
-    def update(self, request: AuthenticatedRequest, object_assignment_id: ObjectId) -> ServiceResponse:
+    def update(self, request: AuthenticatedRequest) -> ServiceResponse:
         """Method to update a link"""
         serializer = LinkSerializer(
             data=request.data,
@@ -342,15 +343,15 @@ class LinkListService(ObjectServiceAbstraction):
         object_assignment = ObjectAssignment.objects.filter(
             Q(
                 is_deleted=False,
-                pk=object_assignment_id,
+                pk=self.location_id,
             ) &
             Q(
                 # The object could be in its natural field or the meta-field
                 Q(
-                    **{self.destination + "_id": self.location_id},
+                    **{self.destination + "_id": self.parent_id},
                 ) |
                 Q(
-                    meta_object=int(self.location_id),
+                    meta_object=int(self.parent_id),
                 )
             )
         ).first()
@@ -376,7 +377,7 @@ class LinkListService(ObjectServiceAbstraction):
 
         # Update the data
         setattr(object_assignment, object_type, single_object)
-        setattr(object_assignment, F"{self.destination}_id", int(self.location_id))
+        setattr(object_assignment, F"{self.destination}_id", int(self.parent_id))
         object_assignment.change_user = request.user
         object_assignment.date_modified = timezone.now()
         object_assignment.parent_link = str(parent_link)
