@@ -14,6 +14,7 @@ from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_task import
     TeamLeaderTaskBase,
 )
 from rest_framework.test import APITestCase
+from NearBeach.tests.utils.find_first import find_first
 
 LINK_URL = f"{QA_PROJECT_URL}link_list/"
 PUBLIC_LINK_URL = f"{QA_PROJECT_URL}public_link/"
@@ -55,7 +56,11 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         self.assertIsInstance(self.client.get(LINK_URL).data, list)
 
     def test_link_rows_have_the_documented_fields(self):
-        row = next(r for r in self.client.get(LINK_URL).data if r["object_type"] == "project" and r["object_id"] == 2)
+        row = find_first(
+            self.client.get(LINK_URL).data,
+            lambda r: r["object_type"] == "project" and r["object_id"] == 2,
+            "link row for project 2",
+        )
 
         self.assertEqual(
             set(row),
@@ -71,7 +76,11 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         self.assertFalse(row["reverse_relation"])
 
     def test_a_link_pointing_back_at_the_task_is_a_reverse_link(self):
-        row = next(r for r in self.client.get(LINK_URL).data if r["object_assignment_id"] == 57)
+        row = find_first(
+            self.client.get(LINK_URL).data,
+            lambda r: r["object_assignment_id"] == 57,
+            "link row 57",
+        )
 
         self.assertTrue(row["reverse_relation"])
         self.assertEqual(row["object_type"], "task")

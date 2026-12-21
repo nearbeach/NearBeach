@@ -10,6 +10,7 @@ from NearBeach.models.sprint.sprint_object_assignment import SprintObjectAssignm
 from NearBeach.models.task import Task
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from rest_framework.test import APITestCase
+from NearBeach.tests.utils.find_first import find_first
 
 SPRINT_URL = "/api/v1/sprint/"
 DATES = {"start_date": "2030-01-01T00:00:00Z", "end_date": "2030-01-14T00:00:00Z"}
@@ -104,7 +105,7 @@ class SprintApiTests(BaseApiClass, APITestCase):
         self.assertEqual(len(detail["members"]), 2)
         self.assertEqual(detail["total_story_points"], 8)
 
-        member = next(m for m in detail["members"] if m["object_type"] == "task")
+        member = find_first(detail["members"], lambda m: m["object_type"] == "task", "task member")
         response = self.client.delete(f"{SPRINT_URL}{sprint_id}/member/{member['sprint_object_assignment_id']}/")
         self.assertEqual(response.status_code, 204)
         self.assertEqual(self.client.get(f"{SPRINT_URL}{sprint_id}/").data["total_story_points"], 5)
@@ -163,7 +164,7 @@ class SprintPointsTests(BaseApiClass, APITestCase):
 
     def listed(self, sprint_id):
         results = self.client.get(f"{SPRINT_URL}?include_closed=true").data["results"]
-        return next(s for s in results if s["id"] == sprint_id)
+        return find_first(results, lambda s: s["id"] == sprint_id, f"sprint {sprint_id}")
 
     def test_list_points_follow_the_members_without_opening_the_sprint(self):
         Task.objects.filter(pk__in=[1, 2]).update(story_point=4)

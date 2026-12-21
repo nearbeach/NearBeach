@@ -25,6 +25,7 @@ from NearBeach.models.misc.misc import ExtendsAuthToken
 from NearBeach.services.AsyncEmailService import AsyncEmailService
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 from rest_framework.test import APITestCase
+from NearBeach.tests.utils.find_first import find_first
 
 FORGOTTEN_URL = "/api/v1/authentication/forgotten-password/"
 RESET_API_URL = "/api/v1/authentication/reset-password/"
@@ -125,11 +126,12 @@ class ForgottenPasswordEmailTests(PasswordResetTestBase, APITestCase):
     def test_the_link_in_the_email_resets_the_password(self):
         """The whole journey: email -> reset page -> new password -> log in"""
         self._forgot(SHARED_EMAIL)
-        html = next(
-            message.alternatives[0][0]
-            for message in mail.outbox
-            if User.objects.filter(email=message.to[0]).count() > 0
+        message = find_first(
+            mail.outbox,
+            lambda sent: User.objects.filter(email=sent.to[0]).count() > 0,
+            "email sent to a known user",
         )
+        html = message.alternatives[0][0]
         link = re.search(r'(http://testserver/login/reset-password/\?uid=[^&"\']+&(?:amp;)?token=[^"\'<\s]+)', html)
         self.assertIsNotNone(link, "The email has no reset link")
         uid, token = re.search(r"uid=([^&]+)&(?:amp;)?token=(.+)", link.group(1)).groups()

@@ -14,8 +14,16 @@ _TYPE = OpenApiParameter(
 )
 _FORBIDDEN = OpenApiResponse(description="Not logged in, or not a superuser")
 
+# The kind of object -> the suffix that keeps each generated serializer name unique
+_GROUP_NAMES = {
+    "project": "Project",
+    "requirement": "Requirement",
+    "requirement_item": "RequirementItem",
+    "task": "Task",
+}
+
+
 def _groups(name):
-    names = iter([f"{name}Project", f"{name}Requirement", f"{name}RequirementItem", f"{name}Task"])
     item_fields: dict[str, serializers.Field] = {
         "id": serializers.IntegerField(),
         "title": serializers.CharField(),
@@ -26,8 +34,8 @@ def _groups(name):
     return inline_serializer(
         name,
         fields={
-            kind: inline_serializer(next(names), many=True, fields=dict(item_fields))
-            for kind in ("project", "requirement", "requirement_item", "task")
+            kind: inline_serializer(f"{name}{suffix}", many=True, fields=dict(item_fields))
+            for kind, suffix in _GROUP_NAMES.items()
         },
     )
 
