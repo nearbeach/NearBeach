@@ -34,7 +34,6 @@ class AuditLog(models.Model):
     object_id = models.BigIntegerField()
     action = models.CharField(max_length=20, choices=AuditAction)
     summary = models.CharField(max_length=255, blank=True, default="")
-    # {"field": {"old": ..., "new": ...}}
     changes = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
     ip_address = models.GenericIPAddressField(blank=True, null=True)
 
