@@ -69,8 +69,6 @@ async function createObjectLink(event: { relationshipModel: string, objectSelect
 		object_relation: event.relationshipModel,
 	};
 
-	console.log("LINK LIST URL: ", getObjectUrl("link_list"));
-
 	const response = await safeFetch(
 		getObjectUrl("link_list"),
 		{
