@@ -21,7 +21,8 @@ def view_returning_the_level(request, *args, **kwargs):
 class DecoratorTestBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
-    def setUp(self):
+    @staticmethod
+    def setUp():
         # Rolled back test data does not fire the signals that clear the permission cache
         cache.clear()
 
