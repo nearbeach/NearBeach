@@ -30,13 +30,6 @@ class PageNotFoundView(APIView):
         )
 
     @staticmethod
-    def head(request, *args, **kwargs):
-        return Response(
-            data={"Error": "Page not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    @staticmethod
     def options(request, *args, **kwargs):
         return Response(
             data={"Error": "Page not found"},
