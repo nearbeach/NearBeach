@@ -541,7 +541,7 @@ class EraseUserTests(GdprTestBase, TestCase):
         self.objects = self.make_objects(self.organisation, "made by Lee Leaving", user=self.person)
 
     def test_deletes_the_user_and_hands_what_they_did_to_the_administrator(self):
-        data, http_status = self.erase("user", self.person.pk)
+        _, http_status = self.erase("user", self.person.pk)
 
         self.assertEqual(http_status, status.HTTP_200_OK)
         self.assertFalse(User.objects.filter(pk=self.person.pk).exists())

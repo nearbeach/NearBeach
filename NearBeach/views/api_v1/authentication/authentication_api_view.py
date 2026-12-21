@@ -50,7 +50,7 @@ class AuthenticationView(APIView):
     @staticmethod
     def _generate_email_token(user):
         """Function to generate a token for a user's two-factor devices."""
-        email_device, created = EmailDevice.objects.get_or_create(
+        email_device, _ = EmailDevice.objects.get_or_create(
             user=user, confirmed=True
         )
 

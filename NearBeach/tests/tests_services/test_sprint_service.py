@@ -45,7 +45,7 @@ class SprintServiceTests(TestCase):
 
     def test_bad_member_type_and_unknown_sprint(self):
         self.assertEqual(SprintMemberService("sprint", 0, parent_id=999).get_list(self.request())[1], 404)
-        data, http_status = SprintMemberService("sprint", 0, parent_id=1).create(
+        _, http_status = SprintMemberService("sprint", 0, parent_id=1).create(
             self.request({"object_type": "customer", "object_id": [1]})
         )
         self.assertEqual(http_status, 400)

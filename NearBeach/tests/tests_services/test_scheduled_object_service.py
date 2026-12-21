@@ -170,7 +170,7 @@ class ScheduledObjectRunServiceTests(ServiceBase, TestCase):
         self.assertEqual(titles, ["Weekly report", "Weekly report 2026-01-12"])
 
     def test_kanban_setup_must_match_board(self):
-        data, code = self.service().create(self.request(body(
+        _, code = self.service().create(self.request(body(
             object_type="kanban_card",
             kanban_card_setup={"kanban_board": 2, "kanban_column": 1, "kanban_level": 1},
         )))

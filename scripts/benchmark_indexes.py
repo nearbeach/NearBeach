@@ -325,7 +325,7 @@ def apply_indexes(create: bool):
 
 
 def explain(user):
-    for label, factory, mode in build_cases(user):
+    for label, factory, _ in build_cases(user):
         print(f"\n--- {label}")
         try:
             print(factory().explain())

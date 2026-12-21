@@ -138,7 +138,7 @@ class PotentialObjectLinksViewSet(viewsets.ViewSet):
 
     def list(self, request, *args, **kwargs):
         """Method used to fetch potential object links"""
-        query_string = request.query_params.get("q")
+        # query_string = request.query_params.get("q") # TODO - implement search later
 
         # Fetch objects the user has access too
         self.object_assignment_results = ObjectAssignment.objects.filter(
