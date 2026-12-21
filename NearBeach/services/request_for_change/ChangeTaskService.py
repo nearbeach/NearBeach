@@ -12,7 +12,6 @@ from NearBeach.models.request_for_change.change_task import ChangeTask, ChangeTa
 from NearBeach.models.request_for_change.request_for_change import RequestForChange
 from NearBeach.models.user import Group, UserGroup
 from NearBeach.serializers.change_task_serializer import (
-    DONE_STATUSES,
     ChangeTaskBlockSerializer,
     ChangeTaskSerializer,
     ChangeTaskStatusSerializer,

@@ -1,6 +1,5 @@
 """Notification endpoints - behaviour. Fixture: notification 1 (location all, runs to 2099); admin is a superuser."""
 from datetime import timedelta
-from unittest.mock import patch
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext

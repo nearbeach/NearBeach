@@ -7,7 +7,6 @@ from django.utils import timezone
 from NearBeach.serializers.object_data.note_serializer import NoteSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

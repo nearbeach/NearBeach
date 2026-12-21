@@ -6,7 +6,6 @@ from NearBeach.models.organisation import Organisation
 from NearBeach.serializers.organisation_link_serializer import OrganisationLinkSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

@@ -8,7 +8,6 @@ from NearBeach.serializers.customer_serializer import CustomerSerializer
 from NearBeach.services.AuditService import AuditService
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

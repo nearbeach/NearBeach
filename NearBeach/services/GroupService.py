@@ -6,7 +6,6 @@ from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

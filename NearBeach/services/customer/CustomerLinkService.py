@@ -8,7 +8,6 @@ from NearBeach.serializers.customer_link_serializer import CustomerLinkSerialize
 from NearBeach.serializers.customer_serializer import CustomerSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )
