@@ -107,6 +107,12 @@ class ScheduledObjectSerializer(serializers.Serializer):
         """The stored schedule + template as a plain dict in the same keys the serializer accepts"""
         template = scheduled_object.object_template
         data = template.json
+        group_list = [
+            group_id for group_id in template.objecttemplategroup_set.filter(
+                is_deleted=False,
+            ).values_list("group_id", flat=True)
+
+        ]
         return {
             "id": scheduled_object.pk,
             "title": scheduled_object.title,
@@ -116,11 +122,7 @@ class ScheduledObjectSerializer(serializers.Serializer):
             "object_start_date": parse_datetime(data["start_date"]) if data.get("start_date") else None,
             "object_end_date": parse_datetime(data["end_date"]) if data.get("end_date") else None,
             "kanban_card_setup": data.get("kanban_card_setup") or None,
-            "group_list": [
-                group_id for group_id in template.objecttemplategroup_set.filter(
-                    is_deleted=False,
-                ).values_list("group_id", flat=True)
-            ],
+            "group_list": group_list,
             "frequency": scheduled_object.frequency,
             "frequency_attribute": scheduled_object.frequency_attribute,
             "start_date": scheduled_object.start_date,
