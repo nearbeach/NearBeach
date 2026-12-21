@@ -162,7 +162,7 @@ class KeycloakOidcTests(BaseApiClass, APITestCase):
 
         self.assertTrue(response.url.startswith(f"{ISSUER}/protocol/openid-connect/auth?"))
         self.assertIn("scope=openid+email+profile", response.url)
-        self.assertIn(f"redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fv1%2Fauthentication%2Foidc%2Fkeycloak%2Fcallback%2F", response.url)
+        self.assertIn("redirect_uri=http%3A%2F%2Ftestserver%2Fapi%2Fv1%2Fauthentication%2Foidc%2Fkeycloak%2Fcallback%2F", response.url)
 
     # ---------- the ID token as Keycloak sends it ----------
     def test_full_keycloak_token_signs_the_user_in(self):
