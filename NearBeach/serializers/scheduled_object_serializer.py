@@ -107,12 +107,9 @@ class ScheduledObjectSerializer(serializers.Serializer):
         """The stored schedule + template as a plain dict in the same keys the serializer accepts"""
         template = scheduled_object.object_template
         data = template.json
-        group_list = [
-            group_id for group_id in template.objecttemplategroup_set.filter(
+        group_list = list(template.objecttemplategroup_set.filter(
                 is_deleted=False,
-            ).values_list("group_id", flat=True)
-
-        ]
+            ).values_list("group_id", flat=True))
         return {
             "id": scheduled_object.pk,
             "title": scheduled_object.title,
