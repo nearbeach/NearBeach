@@ -5,7 +5,6 @@ from NearBeach.models.document.folder import Folder
 from NearBeach.serializers.documentation.folder_serializer import FolderSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

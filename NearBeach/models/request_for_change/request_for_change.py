@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 from django.db import models
 from django.conf import settings
-from django.db.models import QuerySet
 
 from NearBeach.models.abstraction.common_abstractions import CommonInfo
 from NearBeach.models.abstraction.meta_data_abstraction import MetaDataAbstraction

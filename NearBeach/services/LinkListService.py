@@ -14,7 +14,6 @@ from NearBeach.serializers.object_data.link_serializer import LinkSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
     OBJECT_STRUCTURE,
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )

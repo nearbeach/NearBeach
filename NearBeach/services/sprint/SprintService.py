@@ -21,7 +21,6 @@ from NearBeach.serializers.sprint_serializer import (
 from NearBeach.services.AuditService import AuditService
 from NearBeach.services.abstraction.object_services_abstraction import (
     AuthenticatedRequest,
-    ObjectId,
     ObjectServiceAbstraction,
     ServiceResponse,
 )
