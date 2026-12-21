@@ -5,7 +5,7 @@ import { WlkTabs } from "whelk-ui";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
 import i18n from "@/i18n.ts";
 import { CustomerPage } from "./index.ts";
-import CustomerInformation from "./customer_infomration/CustomerInformation.vue";
+import { CustomerInformation } from "./customer_infomration/";
 
 function mountPage() {
   return mount(CustomerPage, {

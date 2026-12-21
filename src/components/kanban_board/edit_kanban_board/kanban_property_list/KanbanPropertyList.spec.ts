@@ -3,7 +3,7 @@ import {flushPromises, mount} from "@vue/test-utils";
 import {createPinia, setActivePinia} from "pinia";
 import {WlkButton, WlkSelect, WlkTextInput} from "whelk-ui";
 import KanbanPropertyList from "@/components/kanban_board/edit_kanban_board/kanban_property_list/KanbanPropertyList.vue";
-import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import { DragAndDrop } from "@/components/prefab/drag_and_drop/";
 import i18n from "@/i18n.ts";
 import {useObjectStore} from "@/stores/object/object.ts";
 import {useErrorStore} from "@/stores/error/error.ts";

@@ -13,7 +13,7 @@ import {
 } from "whelk-ui";
 import {X} from "@lucide/vue";
 import {useI18n} from "petite-vue-i18n";
-import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import { DragAndDrop } from "@/components/prefab/drag_and_drop/";
 import type {DragAndDropInterface} from "@/utils/interfaces/drag_and_drop/DragAndDropInterface.ts";
 import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanColumnLevelInterface.ts";
 import {useObjectStore} from "@/stores/object/object.ts";

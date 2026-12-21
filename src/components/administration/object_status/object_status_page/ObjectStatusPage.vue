@@ -5,7 +5,7 @@ import {WlkButton, WlkCard, WlkCardHeader} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 import ObjectStatusDeleteModal from "@/components/administration/object_status/object_status_delete_modal/ObjectStatusDeleteModal.vue";
 import ObjectStatusEditModal from "@/components/administration/object_status/object_status_edit_modal/ObjectStatusEditModal.vue";
-import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import { DragAndDrop } from "@/components/prefab/drag_and_drop/";
 import {flattenApiErrors} from "@/composables/flattenApiErrors.ts";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {objectCountLabel} from "@/composables/objectCountLabel.ts";

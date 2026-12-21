@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import { DragAndDrop } from "@/components/prefab/drag_and_drop/";
 import i18n from "@/i18n.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";

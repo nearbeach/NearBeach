@@ -5,7 +5,7 @@ import { defineComponent, h } from "vue";
 import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
 import { AssociatedCustomers } from "./index.ts";
-import CustomerList from "./customer_list/CustomerList.vue";
+import { CustomerList } from "./customer_list";
 import {WlkButton} from "whelk-ui";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 

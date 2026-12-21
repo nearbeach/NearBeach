@@ -4,9 +4,9 @@ import { createPinia, setActivePinia } from "pinia";
 import { useObjectStore } from "@/stores/object/object.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
-import { KanbanCell } from "./index.ts";
-import KanbanCard from "./kanban_card/KanbanCard.vue";
-import DragAndDrop from "@/components/prefab/drag_and_drop/DragAndDrop.vue";
+import { KanbanCell } from "./";
+import { KanbanCard } from "./kanban_card/";
+import { DragAndDrop } from "@/components/prefab/drag_and_drop/";
 
 function mockFetch(status: number, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({
