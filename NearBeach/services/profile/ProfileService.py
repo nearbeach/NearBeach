@@ -137,7 +137,7 @@ class ProfileService:
             AuditService.record_update(request, DESTINATION, before, user)
 
         # Changing the password invalidates every session - re-hash this one so the user stays signed in
-        update_session_auth_hash(request._request, user)
+        update_session_auth_hash(request, user)
 
         return {}, status.HTTP_200_OK
 

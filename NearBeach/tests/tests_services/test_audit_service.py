@@ -50,8 +50,8 @@ class AuditSnapshotTests(SimpleTestCase):
                                ({"HTTP_X_FORWARDED_FOR": "203.0.113.5"}, None),
                                ({"REMOTE_ADDR": "::1", "HTTP_X_FORWARDED_FOR": "203.0.113.5"}, "::1")):
             with self.subTest(meta=meta):
-                self.assertEqual(AuditService._ip_address(SimpleNamespace(META=meta)), expected)
-        self.assertIsNone(AuditService._ip_address(SimpleNamespace()))
+                self.assertEqual(AuditService.ip_address(SimpleNamespace(META=meta)), expected)
+        self.assertIsNone(AuditService.ip_address(SimpleNamespace()))
 
 
 class AuditPersistenceTests(TestCase):

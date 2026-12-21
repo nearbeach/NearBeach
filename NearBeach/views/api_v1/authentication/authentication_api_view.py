@@ -91,7 +91,7 @@ class AuthenticationView(APIView):
         # Authenticate the user
         # Axes needs the underlying Django request to record failures and flag lockouts
         user = authenticate(
-            request=request._request,
+            request=request._request,  # skipcq: PYL-W0212 - DRF has no public accessor for the wrapped request
             username=serializer.validated_data["username"],
             password=serializer.validated_data["password"],
         )

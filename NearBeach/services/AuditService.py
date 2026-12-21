@@ -16,6 +16,7 @@ from NearBeach.services.abstraction.object_services_abstraction import (
 )
 from NearBeach.utils.enums.audit_enums import AuditAction
 from NearBeach.utils.enums.status_enums import ObjectHigherOrderStatus
+from NearBeach.utils.django_models import base_manager, model_meta
 
 # Bookkeeping fields CommonInfo maintains - the audit row already says who and when
 EXCLUDED_FIELDS = {
@@ -54,7 +55,7 @@ class AuditService:
         """Raw values of every logged field. Reads only attributes already on the instance - no queries"""
         return {
             field.name: getattr(instance, field.attname)
-            for field in instance._meta.concrete_fields
+            for field in model_meta(instance).concrete_fields
             if field.name not in EXCLUDED_FIELDS
         }
 
@@ -64,11 +65,11 @@ class AuditService:
         if value is None:
             return None
 
-        field = instance._meta.get_field(field_name)
+        field = model_meta(instance).get_field(field_name)
         if not isinstance(field, models.ForeignKey):
             return value
 
-        related = field.related_model._base_manager.filter(pk=value).first()
+        related = base_manager(field.related_model).filter(pk=value).first()
         return str(related) if related is not None else value
 
     @staticmethod
@@ -90,7 +91,7 @@ class AuditService:
 
             old_logged, new_logged = old_value, new_value
             # Only the changed foreign keys cost a lookup
-            if isinstance(instance._meta.get_field(name), models.ForeignKey):
+            if isinstance(model_meta(instance).get_field(name), models.ForeignKey):
                 old_logged = cls._label(instance, name, old_value)
                 new_logged = cls._label(instance, name, new_value)
 
@@ -103,7 +104,7 @@ class AuditService:
     # --- writing -------------------------------------------------------------------------------------------
 
     @staticmethod
-    def _ip_address(request: AuthenticatedRequest) -> Optional[str]:
+    def ip_address(request: AuthenticatedRequest) -> Optional[str]:
         meta = getattr(request, "META", {}) or {}
         return meta.get("REMOTE_ADDR") or None
 
@@ -126,7 +127,7 @@ class AuditService:
             action=action,
             summary=str(summary)[:255],
             changes=changes or {},
-            ip_address=cls._ip_address(request),
+            ip_address=cls.ip_address(request),
         )
 
     @classmethod

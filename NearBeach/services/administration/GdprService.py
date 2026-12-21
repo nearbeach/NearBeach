@@ -46,6 +46,7 @@ from NearBeach.services.AuditService import AuditService
 from NearBeach.services.abstraction.object_services_abstraction import AuthenticatedRequest, ServiceResponse
 from NearBeach.services.document.file_handler.HandleDocumentPermissions import FILE_HANDLER
 from NearBeach.utils.enums.audit_enums import AuditAction
+from NearBeach.utils.django_models import default_manager, model_meta
 
 logger = logging.getLogger(__name__)
 
@@ -270,9 +271,9 @@ class GdprService:
 
         counts: Dict[str, int] = {}
         for model, rows in collector.data.items():
-            counts[str(model._meta.verbose_name_plural)] = counts.get(str(model._meta.verbose_name_plural), 0) + len(rows)
+            counts[str(model_meta(model).verbose_name_plural)] = counts.get(str(model_meta(model).verbose_name_plural), 0) + len(rows)
         for queryset in collector.fast_deletes:
-            name = str(queryset.model._meta.verbose_name_plural)
+            name = str(model_meta(queryset.model).verbose_name_plural)
             counts[name] = counts.get(name, 0) + queryset.count()
 
         return [{"label": label.title(), "count": count} for label, count in sorted(counts.items()) if count > 0]
@@ -293,7 +294,7 @@ class GdprService:
         for model, instances in collector.data.items():
             if model is User or not any(
                 isinstance(field, models.ForeignKey) and field.related_model is User and field.name not in ("change_user", "creation_user")
-                for field in model._meta.get_fields()
+                for field in model_meta(model).get_fields()
             ):
                 continue
             own_data += len(instances)
@@ -306,14 +307,14 @@ class GdprService:
         """Every (model, field) in NearBeach that records which user created or changed a row"""
         return [
             (relation.related_model, relation.field.name)
-            for relation in User._meta.related_objects
+            for relation in model_meta(User).related_objects
             if relation.field.name in ("change_user", "creation_user")
-            and relation.related_model._meta.app_label == "NearBeach"
+            and model_meta(relation.related_model).app_label == "NearBeach"
         ]
 
     @classmethod
     def _repoint_count(cls, person: User) -> int:
-        return sum(model._default_manager.filter(**{field: person}).count() for model, field in cls._user_fields())
+        return sum(default_manager(model).filter(**{field: person}).count() for model, field in cls._user_fields())
 
     # --- erasing -----------------------------------------------------------------------------------------------
 
@@ -358,7 +359,7 @@ class GdprService:
                 action=str(AuditAction.ERASE),
                 summary="Personal data erased",
                 changes={},
-                ip_address=AuditService._ip_address(request),
+                ip_address=AuditService.ip_address(request),
             )
 
         removed, failed = cls._delete_files(document_ids)
@@ -488,7 +489,7 @@ class GdprService:
         # Deleting the user would delete everything they created or changed, because of the cascade. So all of it
         # is handed to the administrator doing this, which is what 0.31 did
         for model, field in cls._user_fields():
-            model._default_manager.filter(**{field: person}).update(**{field: operator})
+            default_manager(model).filter(**{field: person}).update(**{field: operator})
 
         # Other places the cascade would take things from other people
         ChangeTask.objects.filter(assigned_user=person).update(assigned_user=operator)

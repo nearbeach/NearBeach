@@ -1,11 +1,13 @@
 """Serializers for administering the statuses of projects, tasks, requirements and requirement items"""
-from typing import Any, Dict
+from typing import Any, Dict, cast
 
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from NearBeach.serializers.enum_serializer import EnumField
 from NearBeach.utils.enums.status_enums import ObjectHigherOrderStatus
+from NearBeach.utils.django_models import model_meta
 
 
 class ObjectStatusAdminSerializer(serializers.Serializer):
@@ -26,7 +28,7 @@ class ObjectStatusAdminSerializer(serializers.Serializer):
         # The tables do not all allow the same length (requirements allow 50)
         model = self.context.get("model")
         if model is not None:
-            fields["status"] = serializers.CharField(max_length=model._meta.get_field("status").max_length)
+            fields["status"] = serializers.CharField(max_length=cast("models.Field[Any, Any]", model_meta(model).get_field("status")).max_length)
 
         return fields
 

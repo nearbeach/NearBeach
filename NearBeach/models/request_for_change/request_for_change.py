@@ -18,6 +18,7 @@ from NearBeach.utils.enums.request_for_change_enums import (
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
+    from django.db.models import QuerySet
 
     from NearBeach.models.permission.group import Group
 

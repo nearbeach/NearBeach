@@ -12,6 +12,7 @@ from NearBeach.utils.meta_data import (
     merge_meta_data,
     meta_data_size,
 )
+from NearBeach.utils.django_models import default_manager
 
 
 class MetaDataSerializerMixin(serializers.Serializer):
@@ -61,7 +62,7 @@ class MetaDataSerializerMixin(serializers.Serializer):
         with transaction.atomic():
             # Re-read under a row lock so two simultaneous patches to different keys both survive
             # (select_for_update is a no-op on SQLite)
-            locked: Any = type(instance)._default_manager.select_for_update().get(pk=instance.pk)
+            locked: Any = default_manager(type(instance)).select_for_update().get(pk=instance.pk)
             current: MetaData = locked.meta_data or {}
 
             if "meta_data" in validated_data:

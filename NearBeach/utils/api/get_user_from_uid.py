@@ -11,7 +11,8 @@ def get_user_from_uid(uid: str) -> User | None:
     """
     try:
         user_id = int(force_str(urlsafe_base64_decode(uid)))
-    except ():
+    except (ValueError, TypeError, OverflowError):
+        # UnicodeDecodeError (bytes that are not text) is a ValueError, so it is covered too
         return None
 
     return User.objects.filter(

@@ -144,7 +144,7 @@ class ObjectStatusService(ObjectServiceAbstraction):
                     action=str(action),
                     summary=summary,
                     changes={"status": {"old": doomed.status, "new": target.status}},
-                    ip_address=AuditService._ip_address(request),
+                    ip_address=AuditService.ip_address(request),
                 )
                 for object_id in live_ids
             ],

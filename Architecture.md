@@ -39,7 +39,7 @@ services/    business logic; one Service class per object
 views/       api_v1/ (viewsets), application/, authentication/, private_document/, public_link/, search/
 urls/        base.py, api_public.py, api_internal.py, oauth2.py
 decorators/  check_user_permissions/ (object_permission, destination_permission)
-utils/       enums/, api/ helpers, dicts/, throttle/, oauth2/
+utils/       enums/, api/ helpers, dicts/, throttle/, oauth2/, django_models.py (`model_meta`/`default_manager`/`base_manager`: the one place that touches Django's underscore-named `_meta` and managers, so pylint W0212 is suppressed once, not at every call site)
 api_docs/    drf-spectacular schema constants (XXX_SCHEMA) + @apply_schema
 tests/       tests_api, tests_services, tests_views, ...
 ```

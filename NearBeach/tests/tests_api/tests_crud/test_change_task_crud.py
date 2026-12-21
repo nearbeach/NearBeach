@@ -197,14 +197,9 @@ class ChangeTaskAuditTests(ChangeTaskBase, APITestCase):
         self.assertEqual([row["action"] for row in response.data["results"]], ["create"])
 
 
-<<<<<<<
 class ChangeTaskStatusTests(ChangeTaskBase, APITestCase):
-    def status_of(self, task_id):
-=======
-class ChangeTaskStatusTests(ChangeTaskBase):
     @staticmethod
     def status_of(task_id):
->>>>>>>
         return ChangeTask.objects.get(pk=task_id).status
 
     def move(self, task_id, new_status):
