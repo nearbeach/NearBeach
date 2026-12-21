@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { useObjectStore } from "@/stores/object/object.ts";
-import KanbanLevel from "./KanbanLevel.vue";
+import { KanbanLevel } from "./index.ts";
 
 const { updateMock } = vi.hoisted(() => ({ updateMock: vi.fn() }));
 vi.mock("@/composables/updateUserSettings.ts", () => ({ updateUserSettings: updateMock }));

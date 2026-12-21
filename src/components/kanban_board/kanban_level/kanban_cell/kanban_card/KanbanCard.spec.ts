@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { useKanbanCardStore } from "@/stores/kanban_card/kanban_card.ts";
 import i18n from "@/i18n.ts";
-import KanbanCard from "./KanbanCard.vue";
+import { KanbanCard } from "./index.ts";
 import type { KanbanCardInterface } from "@/utils/interfaces/KanbanCardInterface.ts";
 
 function makeCard(overrides: Partial<KanbanCardInterface> = {}): KanbanCardInterface {

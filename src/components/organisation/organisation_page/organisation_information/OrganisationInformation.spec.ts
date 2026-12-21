@@ -5,7 +5,7 @@ import { WlkTextInput } from "whelk-ui";
 import { useErrorStore } from "@/stores/error/error.ts";
 import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
-import OrganisationInformation from "./OrganisationInformation.vue";
+import { OrganisationInformation } from "./index.ts";
 
 const { pushMock, route } = vi.hoisted(() => ({
   pushMock: vi.fn(),

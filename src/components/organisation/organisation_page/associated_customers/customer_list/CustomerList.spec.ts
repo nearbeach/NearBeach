@@ -5,7 +5,7 @@ import { defineComponent, h } from "vue";
 import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
 import ProfilePicture from "@/components/prefab/profile_picture/ProfilePicture.vue";
-import CustomerList from "./CustomerList.vue";
+import { CustomerList } from "./index.ts";
 
 const RouterLinkStub = defineComponent({
   props: ["to"],

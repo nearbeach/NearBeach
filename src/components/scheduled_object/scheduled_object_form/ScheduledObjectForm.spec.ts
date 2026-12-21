@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkCheckBox, WlkDate, WlkDatetime, WlkSelect, WlkTextInput } from "whelk-ui";
 import { usePermissionStore } from "@/stores/permissions/permission.ts";
 import i18n from "@/i18n.ts";
-import ScheduledObjectForm from "./ScheduledObjectForm.vue";
+import { ScheduledObjectForm } from "./index.ts";
 import type { ScheduledObjectInterface } from "@/utils/interfaces/ScheduledObjectInterface.ts";
 
 function mountForm(initial: ScheduledObjectInterface | null = null) {

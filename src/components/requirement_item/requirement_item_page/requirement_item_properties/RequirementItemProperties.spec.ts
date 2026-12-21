@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkNumberInput } from "whelk-ui";
 import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
-import RequirementItemProperties from "./RequirementItemProperties.vue";
+import { RequirementItemProperties } from "./index.ts";
 
 function mockFetch(status: number, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({

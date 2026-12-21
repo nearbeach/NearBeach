@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { WlkButton, WlkPasswordInput } from "whelk-ui";
 import i18n from "@/i18n.ts";
-import ProfilePassword from "./ProfilePassword.vue";
+import { ProfilePassword } from "./index.ts";
 
 function mockFetch(status: number, body: unknown = {}, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({

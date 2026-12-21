@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkButton, WlkTextInput } from "whelk-ui";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
-import NewOrganisation from "./NewOrganisation.vue";
+import { NewOrganisation } from "./index.ts";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 vi.mock("@/router/router.ts", () => ({ default: { push: pushMock } }));

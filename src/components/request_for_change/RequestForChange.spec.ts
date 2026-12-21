@@ -3,7 +3,7 @@ import {flushPromises, mount} from "@vue/test-utils";
 import {createPinia, setActivePinia} from "pinia";
 import i18n from "@/i18n.ts";
 import {useRequestForChangeStore} from "@/stores/request_for_change/request_for_change.ts";
-import RequestForChange from "./RequestForChange.vue";
+import { RequestForChange } from "./index.ts";
 
 const {pushMock} = vi.hoisted(() => ({pushMock: vi.fn()}));
 vi.mock("@/router/router.ts", () => ({default: {push: pushMock}}));

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
-import SearchOrganisationPage from "./SearchOrganisationPage.vue";
+import { SearchOrganisationPage } from "./index.ts";
 import SearchFilter from "@/components/search/search_filter/SearchFilter.vue";
 import SearchOrganisationResults from "./search_organisation_results/SearchOrganisationResults.vue";
 

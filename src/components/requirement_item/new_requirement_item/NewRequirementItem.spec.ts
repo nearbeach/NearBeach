@@ -6,7 +6,7 @@ import { usePermissionStore } from "@/stores/permissions/permission.ts";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
-import NewRequirementItem from "./NewRequirementItem.vue";
+import { NewRequirementItem } from "./index.ts";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 vi.mock("@/router/router.ts", () => ({ default: { push: pushMock } }));

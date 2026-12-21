@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { WlkButton, WlkPasswordInput, WlkTextInput } from "whelk-ui";
 import i18n from "@/i18n.ts";
-import ProfileTwoFactor from "./ProfileTwoFactor.vue";
+import { ProfileTwoFactor } from "./index.ts";
 
 type Reply = { status: number; body?: unknown; statusText?: string };
 

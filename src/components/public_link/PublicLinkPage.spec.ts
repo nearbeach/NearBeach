@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
-import PublicLinkPage from "./PublicLinkPage.vue";
+import { PublicLinkPage } from "./index.ts";
 
 describe("PublicLinkPage", () => {
   test("mounts without error", () => {

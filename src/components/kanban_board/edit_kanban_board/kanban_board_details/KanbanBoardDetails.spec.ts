@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkSwitch } from "whelk-ui";
 import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
-import KanbanBoardDetails from "./KanbanBoardDetails.vue";
+import { KanbanBoardDetails } from "./index.ts";
 import KanbanPropertyList from "@/components/kanban_board/edit_kanban_board/kanban_property_list/KanbanPropertyList.vue";
 
 function mountDetails() {

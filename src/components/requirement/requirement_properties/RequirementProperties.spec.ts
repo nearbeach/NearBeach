@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import i18n from "@/i18n.ts";
-import RequirementProperties from "./RequirementProperties.vue";
+import { RequirementProperties } from "./index.ts";
 import { ObjectStatus } from "@/components/object_components/object_status";
 import { ObjectType } from "@/components/object_components/object_type";
 

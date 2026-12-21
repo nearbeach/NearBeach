@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkButton, WlkTextInput } from "whelk-ui";
 import { useUserStore } from "@/stores/user/user.ts";
 import i18n from "@/i18n.ts";
-import ProfileDetails from "./ProfileDetails.vue";
+import { ProfileDetails } from "./index.ts";
 
 function mockFetch(status: number, body: unknown = {}, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({

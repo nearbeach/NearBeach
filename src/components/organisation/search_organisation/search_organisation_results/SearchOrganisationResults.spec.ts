@@ -3,7 +3,7 @@ import { mount, RouterLinkStub } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { useSearchStore } from "@/stores/search/search.ts";
 import i18n from "@/i18n.ts";
-import SearchOrganisationResults from "./SearchOrganisationResults.vue";
+import { SearchOrganisationResults } from "./index.ts";
 
 function mountResults() {
   return mount(SearchOrganisationResults, {

@@ -5,7 +5,7 @@ import { WlkButton, WlkSelect } from "whelk-ui";
 import { useObjectStore } from "@/stores/object/object.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
-import NewKanbanObjectLink from "./NewKanbanObjectLink.vue";
+import { NewKanbanObjectLink } from "./index.ts";
 
 const POTENTIAL = [
   { object_id: 1, object_title: "Alpha", object_type: "project" },

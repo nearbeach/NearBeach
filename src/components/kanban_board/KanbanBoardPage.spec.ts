@@ -7,7 +7,7 @@ import { useErrorStore } from "@/stores/error/error.ts";
 import { usePermissionStore } from "@/stores/permissions/permission.ts";
 import { useKanbanCardStore } from "@/stores/kanban_card/kanban_card.ts";
 import i18n from "@/i18n.ts";
-import KanbanBoardPage from "./KanbanBoardPage.vue";
+import { KanbanBoardPage } from "./index.ts";
 import KanbanLevel from "@/components/kanban_board/kanban_level/KanbanLevel.vue";
 
 const { loadMock, pushMock } = vi.hoisted(() => ({ loadMock: vi.fn(), pushMock: vi.fn() }));

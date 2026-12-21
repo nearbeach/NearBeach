@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import EditKanbanBoardPage from "./EditKanbanBoardPage.vue";
+import { EditKanbanBoardPage } from "./index.ts";
 import KanbanBoardDetails from "./kanban_board_details/KanbanBoardDetails.vue";
 
 const { loadMock } = vi.hoisted(() => ({ loadMock: vi.fn() }));

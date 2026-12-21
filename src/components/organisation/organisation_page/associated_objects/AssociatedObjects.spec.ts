@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
-import AssociatedObjects from "./AssociatedObjects.vue";
+import { AssociatedObjects } from "./index.ts";
 
 describe("AssociatedObjects", () => {
   test("renders its container", () => {

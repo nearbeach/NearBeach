@@ -10,7 +10,7 @@ vi.mock("sortablejs", () => ({
   default: { create: createMock },
 }));
 
-import DragAndDrop from "./DragAndDrop.vue";
+import { DragAndDrop } from "./index.ts";
 
 type EndHandler = (event: Record<string, unknown>) => void;
 

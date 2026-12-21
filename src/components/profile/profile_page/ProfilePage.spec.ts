@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import i18n from "@/i18n.ts";
-import ProfilePage from "./ProfilePage.vue";
+import { ProfilePage } from "./index.ts";
 import { ProfileDetails } from "@/components/profile/profile_details";
 import { ProfilePictureUpload } from "@/components/profile/profile_picture";
 import { ProfilePassword } from "@/components/profile/profile_password";

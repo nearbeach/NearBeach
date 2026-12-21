@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { WlkTabs } from "whelk-ui";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
 import i18n from "@/i18n.ts";
-import CustomerPage from "./CustomerPage.vue";
+import { CustomerPage } from "./index.ts";
 import CustomerInformation from "./customer_infomration/CustomerInformation.vue";
 
 function mountPage() {

@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { useErrorStore } from "@/stores/error/error.ts";
 import { usePermissionStore } from "@/stores/permissions/permission.ts";
 import i18n from "@/i18n.ts";
-import NewScheduledObject from "./NewScheduledObject.vue";
+import { NewScheduledObject } from "./index.ts";
 import ScheduledObjectForm from "@/components/scheduled_object/scheduled_object_form/ScheduledObjectForm.vue";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));

@@ -6,7 +6,7 @@ import { useObjectStore } from "@/stores/object/object.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import { useKanbanCardStore } from "@/stores/kanban_card/kanban_card.ts";
 import i18n from "@/i18n.ts";
-import EditKanbanCard from "./EditKanbanCard.vue";
+import { EditKanbanCard } from "./index.ts";
 
 function mockFetch(status: number, body: unknown = {}, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({

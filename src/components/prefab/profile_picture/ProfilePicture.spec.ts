@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
-import ProfilePicture from "./ProfilePicture.vue";
+import { ProfilePicture } from "./index.ts";
 
 describe("ProfilePicture", () => {
   test("shows the image when a url is given", () => {

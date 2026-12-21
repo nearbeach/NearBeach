@@ -5,7 +5,7 @@ import { WlkButton } from "whelk-ui";
 import { useObjectStore } from "@/stores/object/object.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
-import RequirementItemList from "./RequirementItemList.vue";
+import { RequirementItemList } from "./index.ts";
 
 function mockFetch(status: number, body: unknown = {}, statusText = "") {
   return vi.spyOn(globalThis, "fetch").mockResolvedValue({
