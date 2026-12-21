@@ -5,7 +5,7 @@ import { WlkTabs } from "whelk-ui";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
 import i18n from "@/i18n.ts";
 import { OrganisationPage } from "./index.ts";
-import { OrganisationInformation } from "./organisation_information/";
+import { OrganisationInformation } from "./organisation_information";
 
 function mountPage() {
   return mount(OrganisationPage, {

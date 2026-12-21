@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { mount } from "@vue/test-utils";
 import { SearchOrganisationPage } from "./index.ts";
-import { SearchFilter } from "@/components/search/search_filter/";
-import { SearchOrganisationResults } from "./search_organisation_results/";
+import { SearchFilter } from "@/components/search/search_filter";
+import { SearchOrganisationResults } from "./search_organisation_results";
 
 describe("SearchOrganisationPage", () => {
   test("shows the search filter followed by the results", () => {
