@@ -293,7 +293,8 @@ class ChangeTaskService(ObjectServiceAbstraction):
     # ------------------------------------------------------------------------------------------------------
     # Blocks
     # ------------------------------------------------------------------------------------------------------
-    def _blocks_transitively(self, start_pk: int, target_pk: int) -> bool:
+    @staticmethod
+    def _blocks_transitively(start_pk: int, target_pk: int) -> bool:
         """True when `start_pk` (directly or through others) already waits on `target_pk`"""
         seen = set()
         stack = [start_pk]

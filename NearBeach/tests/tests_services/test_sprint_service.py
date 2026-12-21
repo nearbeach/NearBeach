@@ -13,7 +13,8 @@ from NearBeach.services.sprint.SprintService import SprintService
 class SprintServiceTests(TestCase):
     fixtures = ["NearBeach_basic_setup.json"]
 
-    def request(self, data=None, **query):
+    @staticmethod
+    def request(data=None, **query):
         return SimpleNamespace(
             data=data or {},
             query_params=query,
