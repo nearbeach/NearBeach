@@ -62,10 +62,12 @@ def _assert_no_new_violations(page: Page, key: str):
     violations = results.response["violations"]
     known = KNOWN_ISSUES.get(key, set())
     new = [v for v in violations if v["id"] not in known]
-    assert not new, f"{key}: new a11y violations\n{_format(new)}"
+    if new:
+        raise AssertionError(f"{key}: new a11y violations\n{_format(new)}")
     still_present = {v["id"] for v in violations}
     fixed = known - still_present
-    assert not fixed, f"{key}: fixed, remove from KNOWN_ISSUES: {sorted(fixed)}"
+    if fixed:
+        raise AssertionError(f"{key}: fixed, remove from KNOWN_ISSUES: {sorted(fixed)}")
 
 
 def _wait_for_app(page: Page):
