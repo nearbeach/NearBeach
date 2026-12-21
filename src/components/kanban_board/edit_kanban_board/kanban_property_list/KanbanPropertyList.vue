@@ -68,7 +68,7 @@ const items = computed<KanbanColumnLevelInterface[]>({
 const propertyOptions = computed<SelectOptionInterface[]>(() => {
 	return ["Backlog", "Normal", "Blocked", "Closed"].map((value) => ({
 		label: t(`edit_kanban_board.property_${value.toLowerCase()}`),
-		value: value,
+		value,
 	}));
 });
 
@@ -86,7 +86,7 @@ const heading = computed<string>(() => t(`edit_kanban_board.${props.kind}_headin
 // Define functions
 async function sendRequest(url: string, method: string, body?: object) {
 	return await safeFetch(url, {
-		method: method,
+		method,
 		headers: {
 			"Content-Type": "application/json",
 			"X-CSRFTOKEN": getCsrfToken(),

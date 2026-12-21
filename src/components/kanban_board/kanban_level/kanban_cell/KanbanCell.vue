@@ -108,7 +108,7 @@ async function cardMoved(event: DragAndDropInterface) {
         id: event.object_id,
         kanban_column: kanban_column,
         kanban_level: kanban_level,
-        sort_number: sort_number,
+        sort_number,
     });
 
     // Save it
@@ -123,7 +123,7 @@ async function cardMoved(event: DragAndDropInterface) {
             body: JSON.stringify({
                 kanban_column: kanban_column.id,
                 kanban_level: kanban_level.id,
-                sort_number: sort_number,
+                sort_number,
             }),
         }
     );

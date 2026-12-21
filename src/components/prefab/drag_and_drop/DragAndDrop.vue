@@ -65,9 +65,9 @@ onMounted(() => {
 
 			// Set up the payload
 			const payload: DragAndDropInterface = {
-				destination: destination,
-				same_cell: same_cell,
-				source: source,
+				destination,
+				same_cell,
+				source,
 				object_id: parseInt(item.dataset.id ?? "0"),
 			}
 

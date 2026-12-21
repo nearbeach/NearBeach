@@ -65,7 +65,7 @@ async function createNewLink() {
 			const link: DocumentItemInterface = {
 				description: data.description.toString(),
 				key: data.key.toString(),
-				parent_folder_id: parent_folder_id,
+				parent_folder_id,
 				url_location: data.url_location.toString(),
 				document: null,
 				folder: null,
