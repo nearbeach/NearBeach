@@ -23,7 +23,8 @@ class SprintApiTests(BaseApiClass, APITestCase):
         body = {"title": "New sprint", "project": 1, **DATES, **extra}
         return self.client.post(SPRINT_URL, body, format="json")
 
-    def audit(self, sprint_id):
+    @staticmethod
+    def audit(sprint_id):
         return AuditLog.objects.filter(object_type="sprint", object_id=sprint_id)
 
     def test_create_under_project_and_requirement_is_audited(self):

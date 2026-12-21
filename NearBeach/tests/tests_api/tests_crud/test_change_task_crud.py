@@ -160,7 +160,8 @@ class ChangeTaskCrudTests(ChangeTaskBase, APITestCase):
 
 
 class ChangeTaskAuditTests(ChangeTaskBase, APITestCase):
-    def entries(self, task_id):
+    @staticmethod
+    def entries(task_id):
         return AuditLog.objects.filter(object_type="change_task", object_id=task_id)
 
     def test_create_update_and_delete_are_audited(self):
@@ -196,8 +197,14 @@ class ChangeTaskAuditTests(ChangeTaskBase, APITestCase):
         self.assertEqual([row["action"] for row in response.data["results"]], ["create"])
 
 
+<<<<<<<
 class ChangeTaskStatusTests(ChangeTaskBase, APITestCase):
     def status_of(self, task_id):
+=======
+class ChangeTaskStatusTests(ChangeTaskBase):
+    @staticmethod
+    def status_of(task_id):
+>>>>>>>
         return ChangeTask.objects.get(pk=task_id).status
 
     def move(self, task_id, new_status):

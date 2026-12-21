@@ -115,13 +115,16 @@ class SprintListSerializer(serializers.ModelSerializer):
     parent_id = serializers.SerializerMethodField()
     parent_title = serializers.SerializerMethodField()
 
-    def get_parent_destination(self, obj: Sprint) -> str:
+    @staticmethod
+    def get_parent_destination(obj: Sprint) -> str:
         return "project" if obj.project_id is not None else "requirement"
 
-    def get_parent_id(self, obj: Sprint) -> int | None:
+    @staticmethod
+    def get_parent_id(obj: Sprint) -> int | None:
         return obj.project_id if obj.project_id is not None else obj.requirement_id
 
-    def get_parent_title(self, obj: Sprint) -> str:
+    @staticmethod
+    def get_parent_title(obj: Sprint) -> str:
         parent = obj.project if obj.project_id is not None else obj.requirement
         return str(parent.title) if parent is not None else ""
 

@@ -181,8 +181,7 @@ class PruneAuditCommandTests(SimpleTestCase):
     def test_invalid_explicit_or_configured_retention_never_prunes(self):
         for days in (0, -1):
             for options in ({"days": days}, {}):
-                with self.subTest(days=days, options=options), self.settings(AUDIT_RETENTION_DAYS=days):
-                    with patch.object(AuditService, "prune") as prune:
-                        with self.assertRaisesMessage(CommandError, "--days must be 1 or more"):
-                            call_command("prune_audit", **options)
-                        prune.assert_not_called()
+                with self.subTest(days=days, options=options), self.settings(AUDIT_RETENTION_DAYS=days), patch.object(AuditService, "prune") as prune:
+                    with self.assertRaisesMessage(CommandError, "--days must be 1 or more"):
+                        call_command("prune_audit", **options)
+                    prune.assert_not_called()

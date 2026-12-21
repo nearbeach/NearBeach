@@ -208,9 +208,8 @@ class OAuth2ProviderTests(BaseApiClass, APITestCase):
     # ---------- what is exposed ----------
     def test_application_management_pages_are_not_exposed(self):
         for name in ("list", "register", "detail"):
-            with self.subTest(name):
-                with self.assertRaises(NoReverseMatch):
-                    reverse(f"oauth2_provider:{name}")
+            with self.subTest(name), self.assertRaises(NoReverseMatch):
+                reverse(f"oauth2_provider:{name}")
 
     def test_oauth2_security_scheme_is_in_the_openapi_schema(self):
         self.client.post(

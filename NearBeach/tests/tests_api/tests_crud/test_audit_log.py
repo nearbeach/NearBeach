@@ -217,12 +217,11 @@ class AuditTransactionTests(BaseApiClass, APITestCase):
             for method in ("patch", "delete"):
                 with self.subTest(model=model.__name__, method=method):
                     original = model.objects.get(pk=1)
-                    with patch.object(AuditService, "record", side_effect=RuntimeError("Audit unavailable")):
-                        with self.assertRaisesMessage(RuntimeError, "Audit unavailable"):
-                            if method == "patch":
-                                self.client.patch(url, {field: value}, format="json")
-                            else:
-                                self.client.delete(url)
+                    with patch.object(AuditService, "record", side_effect=RuntimeError("Audit unavailable")), self.assertRaisesMessage(RuntimeError, "Audit unavailable"):
+                        if method == "patch":
+                            self.client.patch(url, {field: value}, format="json")
+                        else:
+                            self.client.delete(url)
                     current = model.objects.get(pk=1)
                     self.assertEqual(getattr(current, field), getattr(original, field))
                     self.assertFalse(current.is_deleted)
@@ -234,8 +233,7 @@ class AuditTransactionTests(BaseApiClass, APITestCase):
         from unittest.mock import patch
 
         count = Project.objects.count()
-        with patch.object(AuditService, "record", side_effect=RuntimeError("Audit unavailable")):
-            with self.assertRaisesMessage(RuntimeError, "Audit unavailable"):
-                self.client.post("/api/v1/project/", {"title": "Audited", "group_list": [1]}, format="json")
+        with patch.object(AuditService, "record", side_effect=RuntimeError("Audit unavailable")), self.assertRaisesMessage(RuntimeError, "Audit unavailable"):
+            self.client.post("/api/v1/project/", {"title": "Audited", "group_list": [1]}, format="json")
         self.assertEqual(Project.objects.count(), count)
         self.assertFalse(AuditLog.objects.exists())

@@ -36,7 +36,8 @@ def body(**changes):
 class ServiceBase:
     fixtures = ["NearBeach_basic_setup.json"]
 
-    def setUp(self):
+    @staticmethod
+    def setUp():
         # The fixture ships scheduled objects of its own - these tests count rows, so start clean
         ScheduledObject.objects.all().delete()
 

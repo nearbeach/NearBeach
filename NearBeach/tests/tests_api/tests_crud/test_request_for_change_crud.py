@@ -142,7 +142,8 @@ class RequestForChangeWorkflowTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 
-    def approvals(self, rfc_id=1):
+    @staticmethod
+    def approvals(rfc_id=1):
         return RequestForChangeGroupApproval.objects.filter(request_for_change_id=rfc_id, is_deleted=False)
 
     def test_submit_creates_an_approval_per_group_and_waits_for_the_leader(self):

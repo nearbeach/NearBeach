@@ -442,9 +442,8 @@ class EraseCustomerTests(GdprTestBase, TestCase):
         self.assertTrue(Customer.objects.filter(pk=self.customer.pk).exists())
 
     def test_a_failure_part_way_undoes_everything(self):
-        with mock.patch(f"{SERVICE}.AuditService.scrub_object", side_effect=RuntimeError("disk on fire")):
-            with self.assertRaises(RuntimeError):
-                self.erase("customer", self.customer.pk, project=[self.objects.project.pk])
+        with mock.patch(f"{SERVICE}.AuditService.scrub_object", side_effect=RuntimeError("disk on fire")), self.assertRaises(RuntimeError):
+            self.erase("customer", self.customer.pk, project=[self.objects.project.pk])
 
         self.assertTrue(Customer.objects.filter(pk=self.customer.pk).exists())
         self.assertIn("Jane Doe", Project.objects.get(pk=self.objects.project.pk).title)
@@ -527,9 +526,8 @@ class EraseOrganisationTests(GdprTestBase, TestCase):
         self.assertEqual(self.audit_rows("organisation", self.organisation.pk).filter(action="erase").count(), 1)
 
     def test_a_failure_part_way_undoes_everything(self):
-        with mock.patch(f"{SERVICE}.AuditService.scrub_object", side_effect=RuntimeError("nope")):
-            with self.assertRaises(RuntimeError):
-                self.erase("organisation", self.organisation.pk)
+        with mock.patch(f"{SERVICE}.AuditService.scrub_object", side_effect=RuntimeError("nope")), self.assertRaises(RuntimeError):
+            self.erase("organisation", self.organisation.pk)
 
         self.assertTrue(Organisation.objects.filter(pk=self.organisation.pk).exists())
         self.assertTrue(Project.objects.filter(pk=self.objects.project.pk).exists())
@@ -649,9 +647,8 @@ class EraseUserTests(GdprTestBase, TestCase):
         self.assertEqual(http_status, status.HTTP_200_OK)
 
     def test_a_failure_part_way_undoes_everything(self):
-        with mock.patch(f"{SERVICE}.AuditService.anonymise_user", side_effect=RuntimeError("nope")):
-            with self.assertRaises(RuntimeError):
-                self.erase("user", self.person.pk)
+        with mock.patch(f"{SERVICE}.AuditService.anonymise_user", side_effect=RuntimeError("nope")), self.assertRaises(RuntimeError):
+            self.erase("user", self.person.pk)
 
         self.assertTrue(User.objects.filter(pk=self.person.pk).exists())
         self.assertEqual(Project.objects.get(pk=self.objects.project.pk).creation_user, self.person)
