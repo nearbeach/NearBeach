@@ -7,6 +7,7 @@ const shortObjectDictionary : { [key: string]: string; } = {
     requirement : "Req",
     requirement_item : "Item",
     project : "Pro",
+    scheduled_object: "Sch",
     task : "Task",
 }
 
