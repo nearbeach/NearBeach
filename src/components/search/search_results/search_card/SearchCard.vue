@@ -37,9 +37,9 @@ const props = defineProps({
     <div class="search-card">
         <ObjectIdTag :id="props.id" :object-type="props.objectType" />
         <div class="object-title">
-            <RouterLink :to="`${props.objectType}/${props.id}`">{{
-                title
-            }}</RouterLink>
+            <RouterLink :to="`/${props.objectType}/${props.id}`">
+	            {{title }}
+            </RouterLink>
         </div>
         <ObjectStatusTag
             :higher-order-status="higherOrderStatus"
