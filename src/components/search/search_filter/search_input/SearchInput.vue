@@ -38,7 +38,7 @@ const model = defineModel({
     svg {
         width: 1.5rem;
         height: 1.5rem;
-        position: fixed;
+        position: absolute;
         transform: translateY(0.75rem) translateX(0.5rem);
         color: var(--text-red);
     }
