@@ -21,9 +21,6 @@ import {useI18n} from "petite-vue-i18n";
 // Define i18n
 const {t} = useI18n();
 
-// Define model
-const model = defineModel<boolean>();
-
 // Define store
 const errorStore = useErrorStore();
 const kanbanCardStore = useKanbanCardStore();
@@ -51,12 +48,12 @@ const kanbanLevelOptions = computed<SelectOptionInterface[]>(() => {
 })
 
 const modalClass = computed(() => {
-	return model.value ? "open" : "";
+	return kanbanCardStore.showNewKanbanCardModal ? "open" : "";
 });
 
 // Define functions
 function closeModal() {
-	model.value = false;
+	kanbanCardStore.showNewKanbanCardModal = false;
 }
 
 async function createCard() {

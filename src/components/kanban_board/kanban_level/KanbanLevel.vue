@@ -130,6 +130,7 @@ onMounted(() => {
     > .cell-row {
         display: flex;
         flex-direction: row;
+	    margin-bottom: 1rem;
     }
 }
 </style>

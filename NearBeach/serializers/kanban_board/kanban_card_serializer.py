@@ -26,21 +26,25 @@ class KanbanCardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer,
         enum=ObjectPriority,
         required=False,
     )
-    project = ProjectSerializer(
-        allow_null=True,
+    project = serializers.PrimaryKeyRelatedField(
+        queryset=Project.objects.filter(is_deleted=False),
         required=False,
+        allow_null=True,
     )
-    requirement = RequirementSerializer(
-        allow_null=True,
+    requirement = serializers.PrimaryKeyRelatedField(
+        queryset=Requirement.objects.filter(is_deleted=False),
         required=False,
+        allow_null=True,
     )
-    requirement_item = RequirementItemSerializer(
-        allow_null=True,
+    requirement_item = serializers.PrimaryKeyRelatedField(
+        queryset=RequirementItem.objects.filter(is_deleted=False),
         required=False,
+        allow_null=True,
     )
-    task = TaskSerializer(
-        allow_null=True,
+    task = serializers.PrimaryKeyRelatedField(
+        queryset=Task.objects.filter(is_deleted=False),
         required=False,
+        allow_null=True,
     )
 
     def create(self, validated_data):

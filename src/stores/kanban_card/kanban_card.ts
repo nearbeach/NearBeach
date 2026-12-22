@@ -21,6 +21,8 @@ export const useKanbanCardStore = defineStore('kanbanCard', {
         showEditModal: false as boolean,
         // Board-wide switch from the Kanban menu - off locks every card in place
         canDragCards: true as boolean,
+        showNewKanbanCardModal: false as boolean,
+        showNewObjectLinkModal: false as boolean,
     }),
     actions: {
         loadCard(card: KanbanCardInterface) {
@@ -54,5 +56,10 @@ export const useKanbanCardStore = defineStore('kanbanCard', {
             this.requirement = null;
             this.requirement_item = null;
         },
-    }
+    },
+    getters: {
+        openNewObjectLink: (state) => {
+           return state.showNewObjectLinkModal;
+       },
+    },
 });

@@ -29,8 +29,6 @@ const permissionStore = usePermissionStore();
 
 // Define refs
 const dropdownModel = ref(false);
-const showNewKanbanCardModal = ref(false);
-const showNewObjectLinkModal = ref(false);
 
 // Define functions
 async function editBoard() {
@@ -57,11 +55,34 @@ function newObjectLink() {
 	// Close the menu
 	dropdownModel.value = false;
 
+	// Set defaults
+	if (!setDefaultLevelAndColumn()) {
+		// Failed to get column or levels - do nothing
+		return;
+	}
+
 	// Bring up modal
-	showNewObjectLinkModal.value = true;
+	kanbanCardStore.showNewObjectLinkModal = true;
 }
 
 function newCard() {
+	// Close the menu
+	dropdownModel.value = false;
+
+	// Set defaults
+	if (!setDefaultLevelAndColumn()) {
+		// Failed to get column or levels - do nothing
+		return;
+	}
+
+	// Reset the kanban card store
+	kanbanCardStore.resetKanbanCard();
+
+	// Apply the defaults
+	kanbanCardStore.showNewKanbanCardModal = true;
+}
+
+function setDefaultLevelAndColumn() {
 	// Get the default kanban column and level
 	const kanban_column: KanbanColumnLevelInterface | undefined = objectStore.kanban_column?.[0];
 	const kanban_level: KanbanColumnLevelInterface | undefined = objectStore.kanban_level?.[0];
@@ -71,23 +92,16 @@ function newCard() {
 		// Show the error
 		errorStore.setError("Kanban Column or Level not found");
 		errorStore.showErrorModal = true;
-		return;
+		return false;
 	}
 
-	// Reset the kanban card store
-	kanbanCardStore.resetKanbanCard();
-
-	// Apply the defaults
+	// Patch
 	kanbanCardStore.$patch({
 		kanban_column: kanban_column.id,
 		kanban_level: kanban_level.id,
 	});
 
-	// Close the menu
-	dropdownModel.value = false;
-
-	// Bring up modal
-	showNewKanbanCardModal.value = true;
+	return true;
 }
 
 // On Mounted get data
@@ -140,15 +154,9 @@ onMounted(async () => {
     </div>
 
 	<teleport to="body">
-		<NewKanbanCard
-			v-model="showNewKanbanCardModal"
-		/>
-		<NewKanbanObjectLink
-			v-model="showNewObjectLinkModal"
-		/>
-		<EditKanbanCard
-			v-model="kanbanCardStore.showEditModal"
-		/>
+		<NewKanbanCard/>
+		<NewKanbanObjectLink/>
+		<EditKanbanCard/>
 	</teleport>
 </template>
 

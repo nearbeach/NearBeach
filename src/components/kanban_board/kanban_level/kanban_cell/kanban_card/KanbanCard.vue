@@ -34,6 +34,30 @@ const LINKED_FIELDS = [
 
 // Define functions
 function editCard() {
+	// Check to see if this card is an object link
+	const location_id = (typeof(props.card.project) === "number" ? props.card.project : 0)
+		+ (typeof(props.card.requirement) === "number" ? props.card.requirement : 0)
+		+ (typeof(props.card.requirement_item) === "number" ? props.card.requirement_item : 0)
+		+ (typeof(props.card.task) === "number" ? props.card.task : 0);
+
+	// If card is an object link, we will navigate to that object
+	console.log("Card: ", props.card.task);
+	if (location_id > 0) {
+		const destination = (typeof(props.card.project) === "number" ? "project" : "")
+			+ (typeof(props.card.requirement) === "number" ? "requirement" : "")
+			+ (typeof(props.card.requirement_item) === "number" ? "requirement_item" : "")
+			+ (typeof(props.card.task) === "number" ? "task" : "");
+
+		const url = destination === "requirement_item"
+			? `/requirement/requirement_item/${location_id}/`
+			: `/${destination}/${location_id}/`;
+
+		window.open(url, "_blank", "no-follow")
+
+		// Nothing else to do :)
+		return;
+	}
+
     kanbanCardStore.loadCard(props.card);
     kanbanCardStore.showEditModal = true;
 }
@@ -71,6 +95,9 @@ function getCardId() {
             <div class="creation-date">
                 {{ t('kanban_card_item.creation_date') }} {{ card.date_created }}
             </div>
+	        <div class="movement-status">
+		        <p v-if="!kanbanCardStore.canDragCards">- Movement Locked</p>
+	        </div>
         </div>
     </div>
 </template>
@@ -140,6 +167,18 @@ function getCardId() {
             font-weight: bold;
             margin-bottom: 0.25rem;
         }
+
+	    > .movement-status {
+		    height: 1rem;
+
+		    > p {
+			    margin: 0;
+				line-height: 1rem;
+				font-size: 1rem;
+				font-weight: lighter;
+
+		    }
+	    }
     }
 }
 </style>

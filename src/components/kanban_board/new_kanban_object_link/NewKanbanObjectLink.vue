@@ -15,6 +15,7 @@ import type {KanbanCardInterface} from "@/utils/interfaces/KanbanCardInterface.t
 import type {ObjectLinkInterface} from "@/utils/interfaces/ObjectLinkInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {useI18n} from "petite-vue-i18n";
+import {useKanbanCardStore} from "@/stores/kanban_card/kanban_card.ts";
 
 // The objects a card can link to - the others are not on the kanban board
 const LINKABLE_TYPES = ["project", "task", "requirement", "requirement_item"];
@@ -22,16 +23,12 @@ const LINKABLE_TYPES = ["project", "task", "requirement", "requirement_item"];
 // Define i18n
 const {t} = useI18n();
 
-// Define model
-const model = defineModel<boolean>();
-
 // Define store
 const errorStore = useErrorStore();
+const kanbanCardStore = useKanbanCardStore();
 const objectStore = useObjectStore();
 
 // Define refs
-const kanbanColumn = ref<number>(0);
-const kanbanLevel = ref<number>(0);
 const objectModel = ref<string>("");
 const potentialObjects = ref<ObjectLinkInterface[]>([]);
 
@@ -51,7 +48,7 @@ const kanbanLevelOptions = computed<SelectOptionInterface[]>(() => {
 });
 
 const modalClass = computed(() => {
-	return model.value ? "open" : "";
+	return kanbanCardStore.showNewObjectLinkModal ? "open" : "";
 });
 
 const objectOptions = computed<SelectOptionInterface[]>(() => {
@@ -77,9 +74,13 @@ const objectOptions = computed<SelectOptionInterface[]>(() => {
 		});
 });
 
+const openNewObjectLink = computed<boolean>(() => {
+	return kanbanCardStore.openNewObjectLink;
+})
+
 // Define functions
 function closeModal() {
-	model.value = false;
+	kanbanCardStore.showNewObjectLinkModal = false;
 }
 
 async function createLink() {
@@ -87,8 +88,8 @@ async function createLink() {
 	const separator = objectModel.value.lastIndexOf("-");
 	const body = {
 		[objectModel.value.slice(0, separator)]: Number(objectModel.value.slice(separator + 1)),
-		kanban_column: kanbanColumn.value,
-		kanban_level: kanbanLevel.value,
+		kanban_column: kanbanCardStore.kanban_column,
+		kanban_level: kanbanCardStore.kanban_level,
 	};
 
 	// Send it to backend
@@ -155,14 +156,12 @@ async function loadPotentialObjects() {
 }
 
 // Each time the modal opens, start fresh with the default location and a current list of objects
-watch(model, async (isOpen) => {
+watch(openNewObjectLink, async (isOpen) => {
 	if (!isOpen) {
 		return;
 	}
 
 	objectModel.value = "";
-	kanbanColumn.value = objectStore.kanban_column?.[0]?.id ?? 0;
-	kanbanLevel.value = objectStore.kanban_level?.[0]?.id ?? 0;
 	await loadPotentialObjects();
 });
 </script>
@@ -183,12 +182,12 @@ watch(model, async (isOpen) => {
 		<div class="location">
 			<WlkSelect
 				:label="t('new_kanban_card.column_label')"
-				v-model="kanbanColumn"
+				v-model="kanbanCardStore.kanban_column"
 				:options="kanbanColumnOptions"
 			/>
 			<WlkSelect
 				:label="t('new_kanban_card.level_label')"
-				v-model="kanbanLevel"
+				v-model="kanbanCardStore.kanban_level"
 				:options="kanbanLevelOptions"
 			/>
 		</div>

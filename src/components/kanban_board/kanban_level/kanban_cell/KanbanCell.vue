@@ -10,6 +10,8 @@ import { useI18n } from 'petite-vue-i18n';
 import { safeFetch } from '@/composables/safeFetch.ts';
 import { getCsrfToken } from '@/composables/getCsrfToken.ts';
 import { useKanbanCardStore } from '@/stores/kanban_card/kanban_card.ts';
+import {WlkButton} from "whelk-ui";
+import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanColumnLevelInterface.ts";
 
 // Define props
 const props = defineProps({
@@ -44,6 +46,10 @@ const getCellCards = computed<KanbanCardInterface[]>(() => {
 });
 
 // Define functions
+function archiveCards() {
+	// ADD CARD
+}
+
 async function cardMoved(event: DragAndDropInterface) {
     // Get variables
     const kanban_column = objectStore.getKanbanColumn(
@@ -142,6 +148,58 @@ async function cardMoved(event: DragAndDropInterface) {
     );
     errorStore.showErrorModal = true;
 }
+
+function newCard() {
+	// Set the column and level
+	if (!setColumnAndLevel()) {
+		// Column or level had an issue - nothing to do
+		return;
+	}
+
+	// Reset the kanban card store
+	kanbanCardStore.resetKanbanCard();
+
+	// Apply the defaults
+	kanbanCardStore.showNewKanbanCardModal = true;
+}
+
+function newObjectLink() {
+	// Set defaults
+	if (!setColumnAndLevel()) {
+		// Failed to get column or levels - do nothing
+		return;
+	}
+
+	// Bring up modal
+	kanbanCardStore.showNewObjectLinkModal = true;
+}
+
+function setColumnAndLevel(): boolean {
+	// Get the current kanban column and level
+	const kanban_column: KanbanColumnLevelInterface | undefined = objectStore.kanban_column?.filter((row) => {
+		return row.id === props.columnId;
+	})?.[0];
+
+	const kanban_level: KanbanColumnLevelInterface | undefined = objectStore.kanban_level?.filter((row) => {
+		return row.id === props.levelId;
+	})?.[0];
+
+	// Escape conditions
+	if (kanban_column === undefined || kanban_level === undefined) {
+		// Show the error
+		errorStore.setError("Kanban Column or Level not found");
+		errorStore.showErrorModal = true;
+		return false;
+	}
+
+	// Patch
+	kanbanCardStore.$patch({
+		kanban_column: kanban_column.id,
+		kanban_level: kanban_level.id,
+	});
+
+	return true;
+}
 </script>
 
 <template>
@@ -163,16 +221,51 @@ async function cardMoved(event: DragAndDropInterface) {
             :index="index"
             :key="card.id"
         />
+
+	    <div class="cell-control">
+		    <WlkButton class="primary"
+		               @click="newCard"
+		    >
+			    {{ t("kanban_card.new") }}
+		    </WlkButton>
+		    <WlkButton class="info"
+		               @click="newObjectLink"
+		    >
+			    {{ t("kanban_card.object_link") }}
+		    </WlkButton>
+		    <WlkButton class="danger"
+		               @click="archiveCards"
+		    >
+			    {{ t("kanban_card.archive") }}
+		    </WlkButton>
+	    </div>
     </DragAndDrop>
 </template>
 
 <style scoped>
 .kanban-cell {
+	display: flex;
+	flex-direction: column;
     min-width: calc(400px + 1.5rem);
     max-width: calc(400px + 1.5rem);
     min-height: 80px;
     height: 100%;
     margin: 0.125rem 2px;
     background-color: white;
+
+	.cell-control {
+		height: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		margin: 0.25rem;
+		opacity: 0;
+	}
+
+	&:hover {
+		.cell-control {
+			opacity: 100;
+		}
+	}
 }
 </style>

@@ -24,9 +24,6 @@ import type { KanbanCardInterface } from '@/utils/interfaces/KanbanCardInterface
 // Define i18n
 const { t } = useI18n();
 
-// Define model
-const model = defineModel<boolean>();
-
 // Define stores
 const errorStore = useErrorStore();
 const kanbanCardStore = useKanbanCardStore();
@@ -77,12 +74,12 @@ const priorityModel = computed<string>({
 });
 
 const modalClass = computed(() => {
-    return model.value ? 'open' : '';
+    return kanbanCardStore.showEditModal ? 'open' : '';
 });
 
 // Define functions
 function closeModal() {
-    model.value = false;
+    kanbanCardStore.showEditModal = false;
 }
 
 async function saveCard() {
