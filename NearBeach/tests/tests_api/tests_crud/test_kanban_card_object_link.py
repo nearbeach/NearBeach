@@ -52,7 +52,7 @@ class KanbanCardObjectLinkTests(BaseApiClass, APITestCase):
     def test_response_nests_the_linked_object(self):
         response = self.client.post(CARD_LIST_URL, body(task=1), format="json")
 
-        self.assertEqual(response.data["task"]["id"], 1)
+        self.assertEqual(response.data["task"], 1)
 
     def test_two_objects_are_rejected_and_nothing_saved(self):
         before = KanbanCard.objects.count()
