@@ -29,8 +29,8 @@ function mountModal() {
   cardStore.title = "A new card";
   cardStore.kanban_column = 2;
   cardStore.kanban_level = 3;
+  cardStore.showNewKanbanCardModal = true;
   return mount(NewKanbanCard, {
-    props: { modelValue: true },
     global: { plugins: [i18n] },
   });
 }
@@ -85,7 +85,7 @@ describe("NewKanbanCard", () => {
       .find((b) => b.text() === "Close")
       ?.trigger("click");
 
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false]);
+    expect(useKanbanCardStore().showNewKanbanCardModal).toBe(false);
   });
 
   test("creating a card posts it, adds it to the board and closes", async () => {
@@ -101,7 +101,7 @@ describe("NewKanbanCard", () => {
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body as string)).toEqual({ title: "A new card", kanban_column: 2, kanban_level: 3 });
     expect(useObjectStore().kanban_card).toHaveLength(1);
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false]);
+    expect(useKanbanCardStore().showNewKanbanCardModal).toBe(false);
   });
 
   test("a 400 shows the validation errors", async () => {

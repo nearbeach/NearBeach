@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { WlkButton, WlkSelect } from "whelk-ui";
 import { useObjectStore } from "@/stores/object/object.ts";
+import { useKanbanCardStore } from "@/stores/kanban_card/kanban_card.ts";
 import { useErrorStore } from "@/stores/error/error.ts";
 import i18n from "@/i18n.ts";
 import { NewKanbanObjectLink } from "./index.ts";
@@ -35,11 +36,14 @@ async function mountOpen(cards: unknown[] = []) {
   objectStore.kanban_level = [{ id: 3, name: "Default" }] as never;
   objectStore.kanban_card = cards as never;
 
+  const cardStore = useKanbanCardStore();
+  cardStore.kanban_column = 1;
+  cardStore.kanban_level = 3;
+
   const wrapper = mount(NewKanbanObjectLink, {
-    props: { modelValue: false },
     global: { plugins: [i18n] },
   });
-  await wrapper.setProps({ modelValue: true });
+  cardStore.showNewObjectLinkModal = true;
   await flushPromises();
   return wrapper;
 }
@@ -107,7 +111,7 @@ describe("NewKanbanObjectLink", () => {
       kanban_level: 3,
     });
     expect(useObjectStore().kanban_card).toHaveLength(1);
-    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([false]);
+    expect(useKanbanCardStore().showNewObjectLinkModal).toBe(false);
   });
 
   test("shows the backend message on a 400", async () => {

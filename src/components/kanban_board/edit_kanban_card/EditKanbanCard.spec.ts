@@ -39,7 +39,8 @@ function mountModal() {
   cardStore.priority = { value: "1", label: "High" } as never;
   cardStore.kanban_column = 1;
   cardStore.kanban_level = 3;
-  return mount(EditKanbanCard, { props: { modelValue: true }, global: { plugins: [i18n] } });
+  cardStore.showEditModal = true;
+  return mount(EditKanbanCard, { global: { plugins: [i18n] } });
 }
 
 function saveButton(wrapper: ReturnType<typeof mountModal>) {
@@ -102,7 +103,7 @@ describe("EditKanbanCard", () => {
       kanban_level: 3,
     });
     expect(useObjectStore().kanban_card[0].title).toBe("Edited title");
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false]);
+    expect(useKanbanCardStore().showEditModal).toBe(false);
   });
 
   test("a 400 keeps the modal open and shows the validation errors", async () => {
@@ -115,7 +116,7 @@ describe("EditKanbanCard", () => {
 
     expect(errorStore.message).toBe("Too short || Bad");
     expect(errorStore.showErrorModal).toBe(true);
-    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(useKanbanCardStore().showEditModal).toBe(true);
   });
 
   test("a 403 closes the modal and shows the forbidden message", async () => {
@@ -127,7 +128,7 @@ describe("EditKanbanCard", () => {
     await flushPromises();
 
     expect(errorStore.message).toBe("You do not have access to the current object");
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false]);
+    expect(useKanbanCardStore().showEditModal).toBe(false);
   });
 
   test("another failure closes the modal and shows the status text", async () => {
@@ -139,6 +140,6 @@ describe("EditKanbanCard", () => {
     await flushPromises();
 
     expect(errorStore.message).toBe("Server error");
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([false]);
+    expect(useKanbanCardStore().showEditModal).toBe(false);
   });
 });

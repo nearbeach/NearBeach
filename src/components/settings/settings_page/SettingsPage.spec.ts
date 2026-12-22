@@ -35,19 +35,21 @@ describe("SettingsPage", () => {
       "/settings/object_status/",
       "/settings/gdpr/",
       "/settings/diagnostic/",
+      "/scheduled_object/",
     ]);
   });
 
   test.each([
-    ["administration_create_user", "/settings/user/"],
-    ["administration_create_group", "/settings/group/"],
-    ["administration_create_permission_set", "/settings/permission_set/"],
-  ] as const)("holding %s shows only that area", (field, link) => {
+    ["administration_create_user", ["/settings/user/"]],
+    ["administration_create_group", ["/settings/group/"]],
+    // The scheduled object card is currently gated on the permission set fields
+    ["administration_create_permission_set", ["/settings/permission_set/", "/scheduled_object/"]],
+  ] as const)("holding %s shows only that area", (field, links) => {
     usePermissionStore().maximumPermissions[field] = 1;
 
     const wrapper = mountPage();
 
-    expect(wrapper.findAllComponents(RouterLinkStub).map((item) => item.props("to"))).toEqual([link]);
+    expect(wrapper.findAllComponents(RouterLinkStub).map((item) => item.props("to"))).toEqual(links);
   });
 
   test("being able to assign people shows the lists they pick from", () => {
@@ -59,6 +61,7 @@ describe("SettingsPage", () => {
       "/settings/user/",
       "/settings/group/",
       "/settings/permission_set/",
+      "/scheduled_object/",
     ]);
   });
 
