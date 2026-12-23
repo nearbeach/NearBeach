@@ -36,6 +36,7 @@ describe("SettingsPage", () => {
       "/settings/gdpr/",
       "/settings/diagnostic/",
       "/scheduled_object/",
+      "/scheduled_object/new/",
     ]);
   });
 
@@ -43,7 +44,7 @@ describe("SettingsPage", () => {
     ["administration_create_user", ["/settings/user/"]],
     ["administration_create_group", ["/settings/group/"]],
     // The scheduled object card is currently gated on the permission set fields
-    ["administration_create_permission_set", ["/settings/permission_set/", "/scheduled_object/"]],
+    ["administration_create_permission_set", ["/settings/permission_set/", "/scheduled_object/","/scheduled_object/new/"]],
   ] as const)("holding %s shows only that area", (field, links) => {
     usePermissionStore().maximumPermissions[field] = 1;
 
@@ -62,6 +63,7 @@ describe("SettingsPage", () => {
       "/settings/group/",
       "/settings/permission_set/",
       "/scheduled_object/",
+      "/scheduled_object/new/",
     ]);
   });
 

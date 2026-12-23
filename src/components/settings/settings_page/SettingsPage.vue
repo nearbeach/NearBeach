@@ -13,7 +13,6 @@ const {t} = useI18n();
 const permissionStore = usePermissionStore();
 const userStore = useUserStore();
 
-// A superuser sees every area, anyone else only those their administration levels reach
 const canView = (fields: string[]): boolean => {
 	return userStore.is_superuser || permissionStore.hasAdministrationLevel(fields, LEVEL_VIEW);
 };
