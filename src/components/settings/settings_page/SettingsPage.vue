@@ -72,10 +72,17 @@ const areas = computed(() => [
 	{
 		key: "scheduled_object",
 		to: "/scheduled_object/",
-		title: t("nav_menu.scheduled_object_title"),
-		description: t("nav_menu.scheduled_object_title"),
+		title: t("settings_page.search_scheduled_objects"),
+		description: t("settings_page.search_scheduled_objects"),
 		isVisible: canView(READ_FIELDS.permission_set),
-	}
+	},
+	{
+		key: "scheduled_object",
+		to: "/scheduled_object/new/",
+		title: t("settings_page.new_scheduled_object"),
+		description: t("settings_page.new_scheduled_object"),
+		isVisible: canView(READ_FIELDS.permission_set),
+	},
 ].filter((area) => area.isVisible));
 </script>
 
