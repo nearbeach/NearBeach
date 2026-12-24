@@ -47,6 +47,24 @@ class KanbanBoardService(ObjectServiceAbstraction):
             )
             AuditService.record_create(request, self.destination, created_kanban_board)
 
+            # Create the default kanban_columns
+            for index, column in enumerate(["Backlog", "Blocked", "In Progress", "Review and QA", "Completed"]):
+                KanbanColumn.objects.create(
+                    name=column,
+                    kanban_board=created_kanban_board,
+                    sort_number=index,
+                    change_user=request.user,
+                    creation_user=request.user,
+                )
+
+            # Create the default kanban_levels
+            for index, level in enumerate(["High", "Medium", "Low"]):
+                KanbanLevel.objects.create(
+                    name=level,
+                    sort_number=index,
+                    kanban_board=created_kanban_board,
+                )
+
         # Re-serialize the created kanban_board so it is in the same shape for the user
         serializer = KanbanBoardSerializer(created_kanban_board, many=False)
 
