@@ -1,4 +1,8 @@
+from urllib.parse import urlsplit
+
+from django.utils.translation import gettext_lazy as _
 from oauth2_provider.models import get_application_model
+from oauth2_provider.settings import oauth2_settings
 from rest_framework import serializers
 
 Application = get_application_model()
@@ -30,6 +34,13 @@ class OAuthApplicationSerializer(serializers.ModelSerializer):
             "redirect_uris",
         ]
         read_only_fields = ["id", "client_id"]
+
+    def validate_redirect_uris(self, value):
+        """The serializer does not run the model's clean(), so the allowed schemes are checked here"""
+        allowed = oauth2_settings.ALLOWED_REDIRECT_URI_SCHEMES
+        if any(urlsplit(uri).scheme not in allowed for uri in value.split()):
+            raise serializers.ValidationError(_("Redirect URIs must start with https://"))
+        return value
 
     def validate(self, attrs):
         """Check the combination of settings, using the same rules as the Django admin"""

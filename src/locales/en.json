@@ -899,7 +899,7 @@
   "profile_oauth.confidential": "Confidential",
   "profile_oauth.public": "Public",
   "profile_oauth.redirect_uris": "Redirect URIs",
-  "profile_oauth.redirect_help": "Separate several addresses with a space.",
+  "profile_oauth.redirect_help": "Separate several addresses with a space. Each must start with https://.",
   "profile_oauth.create": "Create application",
   "nav_setting_menu.profile_title": "My Profile",
   "nav_setting_menu.profile_aria_label": "Go to your profile",

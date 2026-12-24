@@ -229,6 +229,7 @@ OAUTH2_PROVIDER = {
     'REFRESH_TOKEN_EXPIRE_SECONDS': 60 * 60 * 24 * 14,
     'ROTATE_REFRESH_TOKEN': True,
     'PKCE_REQUIRED': True,
+    'ALLOWED_REDIRECT_URI_SCHEMES': ['https'],
 }
 
 # Knox API tokens never expire unless told to - set KNOX_TOKEN_TTL_HOURS to give them a lifetime

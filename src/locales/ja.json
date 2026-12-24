@@ -899,7 +899,7 @@
   "profile_oauth.confidential": "機密",
   "profile_oauth.public": "パブリック",
   "profile_oauth.redirect_uris": "リダイレクトURI",
-  "profile_oauth.redirect_help": "複数のアドレスはスペースで区切ります。",
+  "profile_oauth.redirect_help": "複数のアドレスはスペースで区切ります。各アドレスは https:// で始まる必要があります。",
   "profile_oauth.create": "アプリケーションを作成",
   "nav_setting_menu.profile_title": "マイプロフィール",
   "nav_setting_menu.profile_aria_label": "プロフィールへ移動",

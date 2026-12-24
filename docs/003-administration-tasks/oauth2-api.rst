@@ -85,6 +85,8 @@ Register the application as above but choose **Authorization code** as the grant
 uris** (``https`` only), and set **Client type** to *Public* for apps that cannot keep a secret (mobile and
 single-page apps).
 
+* Redirect URIs must use ``https``, including ``localhost`` ones. ``http`` and custom schemes (``myapp://``) are
+  refused. Applications already registered with such an address have to be updated before they can be used again.
 * PKCE is **required**. The app sends a ``code_challenge`` (method ``S256``) when it starts, and the matching
   ``code_verifier`` when it swaps the code for a token.
 * The person is sent to ``/o/authorize/``. If they are not signed in they are sent to the NearBeach login page first

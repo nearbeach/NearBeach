@@ -71,6 +71,22 @@ class ProfileOAuthApplicationTests(BaseApiClass, APITestCase):
 
         self.assertEqual(response.status_code, 201)
 
+    def test_redirect_uris_must_be_https(self):
+        for uris in ("http://example.com/callback", "https://example.com/cb http://localhost:8000/cb", "myapp://cb"):
+            with self.subTest(uris):
+                response = self._create(redirect_uris=uris)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("redirect_uris", response.data)
+        self.assertFalse(Application.objects.exists())
+
+    def test_update_can_not_change_to_an_http_redirect_uri(self):
+        pk = self._create().data["id"]
+
+        response = self.client.patch(f"{URL}{pk}/", {"redirect_uris": "http://example.com/cb"}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Application.objects.get(pk=pk).redirect_uris, CODE_APP["redirect_uris"])
+
     def test_update_changes_name_and_is_audited(self):
         pk = self._create().data["id"]
 
