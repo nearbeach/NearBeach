@@ -106,7 +106,7 @@ describe("NewRequirementItem", () => {
     expect(url).toBe("/api/v1/requirement/5/requirement_item/");
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body as string)).toEqual({ title: "A new item", status: "2", type: "3" });
-    expect(pushMock).toHaveBeenCalledWith("/requirement_item/77");
+    expect(pushMock).toHaveBeenCalledWith("/requirement/5/requirement_item/77/");
   });
 
   test("a 400 shows the validation errors and stays on the page", async () => {
