@@ -82,6 +82,19 @@ class OAuth2ProviderTests(BaseApiClass, APITestCase):
         self.assertEqual(body["scope"], "read")
         self.assertEqual(body["expires_in"], 3600)
 
+    def test_token_endpoint_does_not_ask_for_a_csrf_token(self):
+        # Real clients have no CSRF cookie. The test client skips CSRF checks unless told to enforce them
+        response = APIClient(enforce_csrf_checks=True).post(
+            TOKEN_URL,
+            {
+                "grant_type": "client_credentials",
+                "client_id": self.application.client_id,
+                "client_secret": self.secret,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+
     def test_wrong_secret_gets_no_token(self):
         response = self._token(secret="not-the-secret")
         self.assertEqual(response.status_code, 401)
