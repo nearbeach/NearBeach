@@ -93,9 +93,36 @@ class PrivateDocumentView(LoginRequiredMixin, View):
 
         profile_picture_permission = document_permission_results.filter(
             Q(
-                customer__isnull=False,
+                is_profile_picture=True,
             )
-            | Q(organisation__isnull=False)
+            & (
+                    Q(customer__isnull=False)
+                    | Q(organisation__isnull=False)
+            )
+        )
+
+        # Non profile picture customer / organisation documents are gated by the
+        # user's global customer / organisation permission, matching the rule the
+        # document list and upload views enforce. Without the relevant permission
+        # the document must not be served.
+        customer_document_permission = (
+            document_permission_results.filter(
+                is_profile_picture=False,
+                customer__isnull=False,
+            ).exists()
+            and user_group_results.filter(
+                permission_set__customer__gte=1,
+            ).exists()
+        )
+
+        organisation_document_permission = (
+            document_permission_results.filter(
+                is_profile_picture=False,
+                organisation__isnull=False,
+            ).exists()
+            and user_group_results.filter(
+                permission_set__organisation__gte=1,
+            ).exists()
         )
 
         new_object_picture = document_permission_results.filter(
@@ -120,6 +147,8 @@ class PrivateDocumentView(LoginRequiredMixin, View):
                 and profile_picture_permission.count() == 0
                 and user_profile_picture.count() == 0
                 and new_object_picture.count() == 0
+                and customer_document_permission is False
+                and organisation_document_permission is False
                 and request.user.is_superuser is False
         ):
             raise Http404
