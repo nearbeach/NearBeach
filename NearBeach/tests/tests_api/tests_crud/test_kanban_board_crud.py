@@ -40,10 +40,15 @@ class KanbanBoardCrudTests(BaseApiClass, APITestCase):
         self.assertEqual(self._audit(board.pk).count(), 1)
         self.assertEqual(self._audit(board.pk)[0].action, "create")
 
+    def test_create_without_a_status_makes_an_open_board(self):
+        response = self.client.post(BOARDS, {"title": "Roadmap", "group_list": [2]}, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(KanbanBoard.objects.get(pk=response.data["id"]).status, "Open")
+
     def test_create_with_bad_input_is_rejected_and_nothing_is_saved(self):
         bad_inputs = {
             "no title": {"status": "Open", "group_list": [2]},
-            "no status": {"title": "Roadmap", "group_list": [2]},
             "unknown status": {"title": "Roadmap", "status": "Nope", "group_list": [2]},
             "unknown group": {"title": "Roadmap", "status": "Open", "group_list": [9999]},
         }

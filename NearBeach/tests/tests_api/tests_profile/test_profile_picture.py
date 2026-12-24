@@ -47,7 +47,7 @@ class ProfilePictureTests(BaseApiClass, APITestCase):
 
         self.assertEqual(response.status_code, 200)
         picture = UserProfilePicture.objects.get(username__username="admin")
-        self.assertEqual(response.data["profile_picture_path"], f"/private/{picture.document.key}")
+        self.assertEqual(response.data["profile_picture_path"], f"/private/{picture.document.key}/")
 
     def test_picture_can_be_downloaded_through_the_private_url(self):
         self.client.post(URL, {"file": png()}, format="multipart")

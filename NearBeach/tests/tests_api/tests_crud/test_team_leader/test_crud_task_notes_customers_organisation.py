@@ -68,7 +68,7 @@ class TaskNoteListTests(TaskNoteBase, APITestCase):
         note = self.client.get(NOTES_URL).data[0]
 
         self.assertEqual(note["profile_picture"], str(document.key))
-        self.assertEqual(note["profile_picture_path"], f"{settings.PRIVATE_MEDIA_URL}{document.key}")
+        self.assertEqual(note["profile_picture_path"], f"{settings.PRIVATE_MEDIA_URL}{document.key}/")
 
     def test_note_rows_without_a_profile_picture_have_no_path(self):
         note = self.client.get(NOTES_URL).data[0]

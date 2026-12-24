@@ -98,7 +98,7 @@ class UserInitialDataTests(BaseApiClass, APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(str(response.data["profile_picture"]), str(picture.key))
-        self.assertEqual(response.data["profile_picture_path"], f"/private/{picture.key}")
+        self.assertEqual(response.data["profile_picture_path"], f"/private/{picture.key}/")
 
     # ---------- permissions ----------
     def test_each_user_gets_their_groups_and_levels(self):

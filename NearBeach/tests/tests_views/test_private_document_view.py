@@ -157,12 +157,19 @@ class PrivateDocumentViewTests(TestCase):
 
     def test_organisation_and_customer_pictures_can_be_seen_by_any_logged_in_user(self):
         for field, pk in (("organisation_id", 1), ("customer_id", 1)):
-            document = self._link_document(**{field: pk})
+            document = self._link_document(**{field: pk}, is_profile_picture=True)
             with self.subTest(field=field):
                 self.assertEqual(self._get(document.key, "no_group").status_code, 302)
                 self.assertEqual(
                     self._get(document.key, "no_group")["Location"], "https://example.org/detached"
                 )
+
+    def test_other_organisation_and_customer_documents_are_hidden_without_permission(self):
+        for field, pk in (("organisation_id", 1), ("customer_id", 1)):
+            document = self._link_document(**{field: pk})
+            with self.subTest(field=field):
+                self.assertEqual(self._get(document.key, "no_group").status_code, 404)
+                self.assertEqual(self._get(document.key, "team_leader").status_code, 302)
 
     def test_a_picture_for_a_new_object_can_be_seen_by_any_logged_in_user(self):
         """Uploaded while the object is still being created - the only thing set is the new_object uuid"""
