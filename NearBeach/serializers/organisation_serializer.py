@@ -27,7 +27,7 @@ class OrganisationSerializer(MetaDataSerializerMixin, serializers.ModelSerialize
 
         private_media_url = getattr(settings, "PRIVATE_MEDIA_URL", "")
 
-        return private_media_url + str(obj.profile_picture_id)
+        return F"{private_media_url}{obj.profile_picture_id}/"
 
     def get_fields(self):
         fields = super().get_fields()

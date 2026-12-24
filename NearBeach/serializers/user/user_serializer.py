@@ -32,7 +32,7 @@ class UserSerializer(serializers.ModelSerializer):
 
         private_media_url = getattr(settings, "PRIVATE_MEDIA_URL", False)
 
-        return F"{private_media_url}{picture_key}"
+        return F"{private_media_url}{picture_key}/"
 
     class Meta:
         model = User
