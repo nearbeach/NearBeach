@@ -1,6 +1,6 @@
 {
 	"name": "tinymce/tinymce",
-	"version": "8.10.1",
+	"version": "8.12.0",
 	"description": "Web based JavaScript HTML WYSIWYG editor control.",
 	"license": [
 		"SEE LICENSE IN license.md"

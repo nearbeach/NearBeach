@@ -1,6 +1,9 @@
 body.tox-dialog__disable-scroll {
   overflow: hidden;
 }
+.tox.tox-tinymce.tox-fullscreen {
+  background-color: var(--tox-private-fullscreen-container-background-color, transparent);
+}
 .tox-fullscreen {
   border: 0;
   height: 100%;
@@ -19,12 +22,9 @@ body.tox-dialog__disable-scroll {
   left: 0;
   position: fixed;
   top: 0;
-  z-index: 1200;
-}
-.tox.tox-tinymce.tox-fullscreen {
-  background-color: transparent;
+  z-index: var(--tox-private-z-index-fullscreen, 1200);
 }
 .tox-fullscreen .tox.tox-tinymce-aux,
 .tox-fullscreen ~ .tox.tox-tinymce-aux {
-  z-index: 1201;
+  z-index: calc(var(--tox-private-z-index-fullscreen, 1200) + 1);
 }
