@@ -17,7 +17,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.13.1
+          python-version: 3.15.3
       - name: Update Pip and Install Required Python Libraries
         run: |
           python3 -m pip install --upgrade pip
@@ -45,7 +45,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.12.1
+          python-version: 3.15.3
       - name: Create __init__.py and PyProject.toml files
         run: |
           python3 -m pip install --upgrade pip
