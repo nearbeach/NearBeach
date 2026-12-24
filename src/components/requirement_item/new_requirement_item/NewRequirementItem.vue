@@ -89,7 +89,7 @@ async function createObject(): Promise<void> {
 			const data: { id: string } = await response.json();
 
 			// Get the ID of the response and redirect the user to the new object
-			await router.push(`/${route.meta.destination}/${data.id}`);
+			await router.push(`/requirement/${props.parentId}/requirement_item/${data.id}/`);
 			break;
 		}
 		case 400: {
