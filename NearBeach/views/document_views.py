@@ -534,7 +534,7 @@ def handle_document_permissions(
     request, upload, file, document_description, destination, location_id, parent_folder=0, is_profile_picture=False,
 ):
     """
-    The function that handles the document permission - i.e. if user has access to the 
+    The function that handles the document permission - i.e. if user has access to the
     document then it'll send it to the user. Otherwise it will send a 404 not found.
     Please note - we don't use permission denied here to hopefully trip people up
     """
@@ -652,7 +652,7 @@ class S3FileHandler(FileHandler):
                 aws_session_token=getattr(local_settings, "AWS_S3_SESSION_TOKEN", None),
                 config=getattr(
                     local_settings,
-                    "AWS_CONFIG", 
+                    "AWS_CONFIG",
                     boto3.session.Config(signature_version='s3v4'),
                 ),
                 verify=getattr(local_settings, "AWS_VERIFY_TLS", True),
@@ -733,7 +733,7 @@ class AzureFileHanlder(FileHandler):
     def upload(self, upload_document, document_results, file):
         # Create the blob client using the private file path name as the name for the blob
         blob_client = self._sevice_client.get_blob_client(
-            container=self._client_name, 
+            container=self._client_name,
             blob=str(document_results.document),
         )
         # Upload the created file

@@ -847,6 +847,375 @@ tiny-math-inline {
   white-space: nowrap;
   z-index: 10002;
 }
+.tox-revisionhistory__annotation--added,
+.tox-revisionhistory__annotation--modified,
+.tox-revisionhistory__annotation--removed {
+  padding-block: calc((1lh - 1.1em) / 2);
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  background-repeat: no-repeat;
+  text-decoration-thickness: max(1px, 0.07em);
+}
+.tox-revisionhistory__annotation--added__highlight {
+  background-position: bottom;
+  background-image: linear-gradient(rgba(120, 171, 70, 0.2) calc(100% - 2px), #78AB46 calc(100% - 2px));
+}
+.tox-revisionhistory__annotation--added__selected {
+  background-image: none;
+  background-color: rgba(120, 171, 70, 0.2);
+  box-shadow: 0 2px 0 0 #006ce7, 0 -2px 0 0 #006ce7;
+}
+.tox-revisionhistory__annotation--modified__highlight {
+  background-position: bottom;
+  background-image: linear-gradient(rgba(0, 108, 231, 0.2) calc(100% - 2px), #006ce7 calc(100% - 2px));
+}
+.tox-revisionhistory__annotation--modified__selected {
+  background-image: none;
+  background-color: rgba(0, 108, 231, 0.2);
+  box-shadow: 0 2px 0 0 #006ce7, 0 -2px 0 0 #006ce7;
+}
+.tox-revisionhistory__annotation--removed__highlight {
+  -webkit-text-decoration: line-through;
+  text-decoration: line-through;
+  background-position: bottom;
+  background-image: linear-gradient(rgba(204, 0, 0, 0.2) calc(100% - 2px), #c00 calc(100% - 2px));
+}
+.tox-revisionhistory__annotation--removed__selected {
+  -webkit-text-decoration: line-through;
+  text-decoration: line-through;
+  background-image: none;
+  background-color: rgba(204, 0, 0, 0.2);
+  box-shadow: 0 2px 0 0 #006ce7, 0 -2px 0 0 #006ce7;
+}
+img.tox-revisionhistory__annotation--added,
+video.tox-revisionhistory__annotation--added,
+iframe.tox-revisionhistory__annotation--added,
+.mce-object.tox-revisionhistory__annotation--added,
+.mce-preview-object.tox-revisionhistory__annotation--added,
+img.tox-revisionhistory__annotation--modified,
+video.tox-revisionhistory__annotation--modified,
+iframe.tox-revisionhistory__annotation--modified,
+.mce-object.tox-revisionhistory__annotation--modified,
+.mce-preview-object.tox-revisionhistory__annotation--modified,
+img.tox-revisionhistory__annotation--removed,
+video.tox-revisionhistory__annotation--removed,
+iframe.tox-revisionhistory__annotation--removed,
+.mce-object.tox-revisionhistory__annotation--removed,
+.mce-preview-object.tox-revisionhistory__annotation--removed {
+  padding-block: 0;
+  vertical-align: top;
+}
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object),
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object),
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) {
+  padding-block: 0;
+}
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object) img,
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object) img,
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) img,
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object) video,
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object) video,
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) video,
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object) iframe,
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object) iframe,
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) iframe,
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-object,
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-object,
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-object,
+.tox-revisionhistory__annotation--added:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-preview-object,
+.tox-revisionhistory__annotation--modified:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-preview-object,
+.tox-revisionhistory__annotation--removed:has(img, video, iframe, .mce-object, .mce-preview-object) .mce-preview-object {
+  vertical-align: top;
+}
+ins.tox-revisionhistory__annotation--added__selected,
+del.tox-revisionhistory__annotation--added__selected {
+  background-color: transparent;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% calc(1lh + 3px);
+  background-image: linear-gradient(#006ce7 3px, rgba(120, 171, 70, 0.2) 3px, rgba(120, 171, 70, 0.2) calc(100% - 3px), #006ce7 calc(100% - 3px));
+}
+ins.tox-revisionhistory__annotation--modified__selected,
+del.tox-revisionhistory__annotation--modified__selected {
+  background-color: transparent;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% calc(1lh + 3px);
+  background-image: linear-gradient(#006ce7 3px, rgba(0, 108, 231, 0.2) 3px, rgba(0, 108, 231, 0.2) calc(100% - 3px), #006ce7 calc(100% - 3px));
+}
+ins.tox-revisionhistory__annotation--removed__selected,
+del.tox-revisionhistory__annotation--removed__selected {
+  background-color: transparent;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% calc(1lh + 3px);
+  background-image: linear-gradient(#006ce7 3px, rgba(204, 0, 0, 0.2) 3px, rgba(204, 0, 0, 0.2) calc(100% - 3px), #006ce7 calc(100% - 3px));
+}
+.tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--added__hidden,
+.tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--modified__hidden,
+.tox-revisionhistory__annotation--removed.tox-revisionhistory__annotation--removed__hidden {
+  display: none;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+}
+*:has(> div > iframe).tox-revisionhistory__annotation--added,
+*:has(> div > iframe).tox-revisionhistory__annotation--modified,
+*:has(> div > iframe).tox-revisionhistory__annotation--removed {
+  padding: 7px;
+  margin: 5px;
+}
+img.tox-revisionhistory__annotation--added__highlight,
+video.tox-revisionhistory__annotation--added__highlight,
+iframe.tox-revisionhistory__annotation--added__highlight {
+  background-color: #e4eeda;
+  background-image: none;
+  border: 2px solid #78AB46;
+  padding: 0;
+  vertical-align: top;
+}
+img.tox-revisionhistory__annotation--added__selected,
+video.tox-revisionhistory__annotation--added__selected,
+iframe.tox-revisionhistory__annotation--added__selected {
+  background-color: #e4eeda;
+  background-image: none;
+  border: 2px solid #78AB46;
+  padding: 0;
+  vertical-align: top;
+  border-color: #e4eeda;
+  outline: 2px solid #006ce7;
+}
+img.tox-revisionhistory__annotation--modified__highlight,
+video.tox-revisionhistory__annotation--modified__highlight,
+iframe.tox-revisionhistory__annotation--modified__highlight {
+  background-color: #cce2fa;
+  background-image: none;
+  border: 2px solid #006ce7;
+  padding: 0;
+  vertical-align: top;
+}
+img.tox-revisionhistory__annotation--modified__selected,
+video.tox-revisionhistory__annotation--modified__selected,
+iframe.tox-revisionhistory__annotation--modified__selected {
+  background-color: #cce2fa;
+  background-image: none;
+  border: 2px solid #006ce7;
+  padding: 0;
+  vertical-align: top;
+  border-color: #cce2fa;
+  outline: 2px solid #006ce7;
+}
+img.tox-revisionhistory__annotation--removed__highlight,
+video.tox-revisionhistory__annotation--removed__highlight,
+iframe.tox-revisionhistory__annotation--removed__highlight {
+  background-color: #f5cccc;
+  background-image: none;
+  border: 2px solid #c00;
+  padding: 0;
+  vertical-align: top;
+}
+img.tox-revisionhistory__annotation--removed__selected,
+video.tox-revisionhistory__annotation--removed__selected,
+iframe.tox-revisionhistory__annotation--removed__selected {
+  background-color: #f5cccc;
+  background-image: none;
+  border: 2px solid #c00;
+  padding: 0;
+  vertical-align: top;
+  border-color: #f5cccc;
+  outline: 2px solid #006ce7;
+}
+.tox-revisionhistory__annotation--removed__highlight img,
+.tox-revisionhistory__annotation--removed__selected img,
+.tox-revisionhistory__annotation--removed__highlight video,
+.tox-revisionhistory__annotation--removed__selected video,
+.tox-revisionhistory__annotation--removed__highlight iframe,
+.tox-revisionhistory__annotation--removed__selected iframe {
+  background-color: #f5cccc;
+  background-image: none;
+  border: 2px solid #c00;
+  padding: 0;
+  vertical-align: top;
+}
+.tox-revisionhistory__annotation--removed__selected img,
+.tox-revisionhistory__annotation--removed__selected video,
+.tox-revisionhistory__annotation--removed__selected iframe {
+  border-color: #f5cccc;
+  outline: 2px solid #006ce7;
+}
+div.tox-revisionhistory__annotation:has(> hr) {
+  background-size: auto;
+  padding: 0.25em;
+}
+div.tox-revisionhistory__annotation--removed__highlight > hr {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+div.tox-revisionhistory__annotation--added__highlight > hr {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+.tox-revisionhistory__deleted-media-overlay {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 11;
+}
+.tox-revisionhistory__deleted-media-wash {
+  fill: #fff;
+  fill-opacity: 0.4;
+}
+.tox-revisionhistory__deleted-media-mark {
+  stroke: #c00;
+}
+.tox-revisionhistory__deleted-media-halo {
+  stroke: #fff;
+}
+.mce-pagebreak.tox-revisionhistory__annotation--added__selected,
+.mce-pagebreak.tox-revisionhistory__annotation--removed__selected,
+.mce-pagebreak.tox-revisionhistory__annotation--modified__selected {
+  border: 1px dashed #aaa;
+  box-shadow: none;
+  background-image: none;
+}
+.mce-pagebreak.tox-revisionhistory__annotation--added__highlight,
+.mce-pagebreak.tox-revisionhistory__annotation--modified__highlight,
+.mce-pagebreak.tox-revisionhistory__annotation--removed__highlight {
+  padding: 0;
+}
+.tox-revisionhistory__diff-focus-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+}
+.tox-revisionhistory__diff-focus-overlay-dim {
+  fill: rgba(34, 47, 62, 0.2);
+}
+.tox-revisionhistory__annotation {
+  display: revert;
+}
+.tox-revisionhistory-preview {
+  display: block;
+}
+.tox-revisionhistory__annotation--added__highlight,
+.tox-revisionhistory__annotation--modified__highlight,
+.tox-revisionhistory__annotation--removed__highlight {
+  cursor: pointer;
+}
+.tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--preview-highlight,
+.tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--preview-highlight {
+  background-position: bottom;
+  background-image: linear-gradient(transparent calc(100% - 2px), #006ce7 calc(100% - 2px));
+}
+img.tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--preview-highlight,
+video.tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--preview-highlight,
+iframe.tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--preview-highlight {
+  background-color: #e4eeda;
+  background-image: none;
+  border: 2px solid #78AB46;
+  padding: 0;
+  vertical-align: top;
+}
+img.tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--preview-highlight,
+video.tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--preview-highlight,
+iframe.tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--preview-highlight {
+  background-color: #cce2fa;
+  background-image: none;
+  border: 2px solid #006ce7;
+  padding: 0;
+  vertical-align: top;
+}
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--added.tox-revisionhistory__annotation--preview-highlight,
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--modified.tox-revisionhistory__annotation--preview-highlight {
+  cursor: pointer;
+}
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected {
+  background-image: none;
+  background-color: rgba(0, 108, 231, 0.2);
+  box-shadow: 0 2px 0 0 #006ce7, 0 -2px 0 0 #006ce7;
+}
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected {
+  display: revert;
+  -webkit-text-decoration: line-through;
+  text-decoration: line-through;
+  background-image: none;
+  background-color: rgba(204, 0, 0, 0.2);
+  box-shadow: 0 2px 0 0 #006ce7, 0 -2px 0 0 #006ce7;
+}
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected img,
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected video,
+body.tox-revisionhistory-preview--selectable .tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected iframe {
+  background-color: #f5cccc;
+  background-image: none;
+  border: 2px solid #c00;
+  padding: 0;
+  vertical-align: top;
+  border-color: #f5cccc;
+  outline: 2px solid #006ce7;
+}
+body.tox-revisionhistory-preview--selectable ins.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+body.tox-revisionhistory-preview--selectable del.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+body.tox-revisionhistory-preview--selectable ins.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected,
+body.tox-revisionhistory-preview--selectable del.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected {
+  background-color: transparent;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% calc(1lh + 3px);
+  background-image: linear-gradient(#006ce7 3px, rgba(0, 108, 231, 0.2) 3px, rgba(0, 108, 231, 0.2) calc(100% - 3px), #006ce7 calc(100% - 3px));
+}
+body.tox-revisionhistory-preview--selectable ins.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected,
+body.tox-revisionhistory-preview--selectable del.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected {
+  background-color: transparent;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% calc(1lh + 3px);
+  background-image: linear-gradient(#c00 3px, rgba(204, 0, 0, 0.2) 3px, rgba(204, 0, 0, 0.2) calc(100% - 3px), #c00 calc(100% - 3px));
+}
+body.tox-revisionhistory-preview--selectable img.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+body.tox-revisionhistory-preview--selectable video.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+body.tox-revisionhistory-preview--selectable iframe.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected {
+  background-color: #e4eeda;
+  background-image: none;
+  border: 2px solid #78AB46;
+  padding: 0;
+  vertical-align: top;
+  border-color: #e4eeda;
+  outline: 2px solid #006ce7;
+}
+body.tox-revisionhistory-preview--selectable img.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected,
+body.tox-revisionhistory-preview--selectable video.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected,
+body.tox-revisionhistory-preview--selectable iframe.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected {
+  background-color: #cce2fa;
+  background-image: none;
+  border: 2px solid #006ce7;
+  padding: 0;
+  vertical-align: top;
+  border-color: #cce2fa;
+  outline: 2px solid #006ce7;
+}
+body.tox-revisionhistory-preview--selectable img.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected,
+body.tox-revisionhistory-preview--selectable video.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected,
+body.tox-revisionhistory-preview--selectable iframe.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected {
+  background-color: #f5cccc;
+  background-image: none;
+  border: 2px solid #c00;
+  padding: 0;
+  vertical-align: top;
+  border-color: #f5cccc;
+  display: inline-block;
+  outline: 2px solid #006ce7;
+}
+.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--added__selected,
+.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--modified__selected,
+.tox-revisionhistory__annotation--preview-highlight.tox-revisionhistory__annotation--removed__selected {
+  background-color: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.tox-revisionhistory {
+  display: contents;
+}
 .tox-rtc-user-selection {
   position: relative;
 }
