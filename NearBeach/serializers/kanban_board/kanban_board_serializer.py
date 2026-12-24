@@ -33,7 +33,7 @@ class KanbanBoardSerializer(MetaDataSerializerMixin, serializers.ModelSerializer
     )
     status = EnumField(
         enum=KanbanBoardStatusChoice,
-        required=True,
+        required=False,
     )
     user_setting = UserSettingSerializer(
         allow_null=True,
