@@ -1,4 +1,5 @@
 import shutil
+import mimetypes
 
 from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
@@ -613,7 +614,27 @@ class LocalFileHandler(FileHandler):
         # Normal setup - find document on server and serve
         # Get the Document path information
         file = self.root / str(document_results.document)
-        return FileResponse(open(file, 'rb'))
+
+        # Only serve known-safe raster images inline on the NearBeach origin.
+        # Everything else is forced to download so that an uploaded HTML or
+        # SVG file cannot execute JavaScript in the viewer's session.
+        content_type, _ = mimetypes.guess_type(str(file))
+        as_attachment = content_type not in {
+            "image/png",
+            "image/jpeg",
+            "image/gif",
+            "image/webp",
+        }
+        response = FileResponse(
+            open(file, 'rb'),
+            as_attachment=as_attachment,
+            filename=document_results.document_description if as_attachment else None,
+        )
+
+        if not as_attachment:
+            response["Content-Type"] = content_type
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
     def upload(self, upload_document, document_results, file):
         """
