@@ -2,7 +2,6 @@
 import { describe, test, expect } from "vitest";
 import {NotFoundPage} from ".";
 import { flushPromises, mount } from "@vue/test-utils";
-import DashboardPage from "@/components/dashboard/dashboard_page/DashboardPage.vue";
 import i18n from "@/i18n.ts";
 
 describe("NotFound", () => {
@@ -27,7 +26,7 @@ describe("NotFound", () => {
 describe("NotFound - A11Y checks", () => {
   test("main title exists on page", async () => {
     // Mount the component
-    const wrapper = mount(DashboardPage,
+    const wrapper = mount(NotFoundPage,
       {
         global: {
           plugins: [i18n],
@@ -49,7 +48,7 @@ describe("NotFound - A11Y checks", () => {
 
   test("main title contains text", async () => {
     // Mount the component
-    const wrapper = mount(DashboardPage, {
+    const wrapper = mount(NotFoundPage, {
       global: {
         plugins: [i18n],
       },

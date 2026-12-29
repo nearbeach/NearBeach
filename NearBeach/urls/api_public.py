@@ -14,6 +14,7 @@ from NearBeach.views.api_v1 import (
     object_status_admin_api_view,
     notification_api_view,
     organisation_api_view,
+    planner_event_api_view,
     project_api_view,
     sprint_api_view,
     public_link_api_view,
@@ -45,6 +46,7 @@ router.register(r'kanban_board', kanban_board_api_view.KanbanBoardViewSet, basen
 router.register(r'notification', notification_api_view.NotificationViewSet, basename='notification')
 router.register(r'organisation/(?P<organisation_id>\d+)/customer', customer_api_view.CustomerViewSet, basename='customer')
 router.register(r'organisation', organisation_api_view.OrganisationViewSet, basename='organisation')
+router.register(r'planner_event', planner_event_api_view.PlannerEventViewSet, basename='planner_event')
 router.register(r'project', project_api_view.ProjectViewSet, basename='project')
 router.register(r'sprint', sprint_api_view.SprintViewSet, basename='sprint')
 router.register(r'public_link', public_link_api_view.PublicLinkViewSet, basename='public_link')

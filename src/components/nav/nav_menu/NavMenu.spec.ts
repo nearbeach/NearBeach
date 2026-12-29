@@ -51,10 +51,10 @@ describe("NavMenu", () => {
     expect(dashboardItem?.find("a").attributes("href")).toBe("/");
   });
 
-  test("only renders the dashboard when the user has no permissions", async () => {
+  test("only renders the dashboard and planner when the user has no permissions", async () => {
     const wrapper = await mountNavMenu();
 
-    expect(getDestinations(wrapper)).toEqual(["dashboard"]);
+    expect(getDestinations(wrapper)).toEqual(["dashboard", "planner"]);
   });
 
   test("renders menu items for the objects the user has permissions for", async () => {
@@ -64,7 +64,7 @@ describe("NavMenu", () => {
 
     const wrapper = await mountNavMenu();
 
-    expect(getDestinations(wrapper)).toEqual(["dashboard", "kanban_board", "project"]);
+    expect(getDestinations(wrapper)).toEqual(["dashboard", "planner", "kanban_board", "project"]);
   });
 
   test("renders create new link only when the user can create the object", async () => {
