@@ -1,15 +1,22 @@
 <script lang="ts" setup>
 import {useNavStore} from '@/stores/nav/nav.ts';
 import {Menu} from '@lucide/vue'
-import {computed} from 'vue';
-import i18n from '@/i18n.ts';
+import {computed, ref} from 'vue';
 import router from '@/router/router.ts';
 import {useUserStore} from '@/stores/user/user.ts';
 import ProfilePicture from '@/components/prefab/profile_picture/ProfilePicture.vue';
+import {WlkDropDown, WlkDropDownItem} from "whelk-ui";
+import {useI18n} from "petite-vue-i18n";
 
-// Stores
+// Define i18n
+const {t} = useI18n();
+
+// Define Stores
 const navStore = useNavStore();
 const userStore = useUserStore();
+
+// Define Refs
+const dropdownModel = ref<boolean>(false);
 
 // Computed
 const toggleMenuText = computed(() => {
@@ -18,11 +25,15 @@ const toggleMenuText = computed(() => {
 		: 'Open Navigation Menu';
 });
 
-const profileLabel = computed(() => i18n.global.t('header.profile_aria_label'));
+// Define Methods
+function logout(): void {
+    window.location.href = "/logout/";
+}
 
-// Methods
-function openProfile(): void {
-	router.push('/profile');
+function navigate(url: string) {
+    router.push(`/${url}/`);
+
+    dropdownModel.value = false;
 }
 
 function openNav(): void {
@@ -40,13 +51,25 @@ function openNav(): void {
 			</button>
 		</div>
 		<div class="nearbeach-logo" aria-hidden="true"></div>
-		<button class="header--profile"
-		        type="button"
-		        :aria-label="profileLabel"
-		        v-on:click="openProfile"
-		>
-			<ProfilePicture :url="userStore.profile_picture_path" :name="userStore.first_name"/>
-		</button>
+        <WlkDropDown v-model="dropdownModel">
+            <template v-slot:button>
+			    <ProfilePicture :url="userStore.profile_picture_path" :name="userStore.first_name"/>
+			    <!-- The drop down has no label prop, so name its button with hidden text -->
+			    <span class="hidden-visually">{{t("header.profile_aria_label")}}</span>
+            </template>
+            <template v-slot:drop-down-items>
+				<WlkDropDownItem v-on:click="navigate('planner')">
+					{{t("header.my_planner")}}
+				</WlkDropDownItem>
+				<WlkDropDownItem v-on:click="navigate('profile')">
+					{{t("header.my_profile")}}
+				</WlkDropDownItem>
+				<WlkDropDownItem v-on:click="logout">
+					{{t("header.logout")}}
+				</WlkDropDownItem>
+            </template>
+
+        </WlkDropDown>
 	</header>
 </template>
 
