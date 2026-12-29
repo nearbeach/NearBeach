@@ -1,8 +1,4 @@
 from NearBeach.models import KanbanLevel, KanbanColumn, Project, Requirement, RequirementItem, Task
-from NearBeach.serializers.project_serializer import ProjectSerializer
-from NearBeach.serializers.requirement_item_serializer import RequirementItemSerializer
-from NearBeach.serializers.requirement_serializer import RequirementSerializer
-from NearBeach.serializers.task_serializer import TaskSerializer
 from rest_framework import serializers
 from NearBeach.serializers.kanban_board.kanban_column_serializer import KanbanColumnSerializer
 from NearBeach.serializers.kanban_board.kanban_level_serializer import KanbanLevelSerializer
