@@ -19,8 +19,10 @@ import { formatApiErrors } from '@/utils/format_api_errors.ts';
 // Define i18n
 const { t } = useI18n();
 
-// Define route and stores
+// Define route
 const route = useRoute();
+
+// Define stores
 const errorStore = useErrorStore();
 
 // Define refs
@@ -33,10 +35,12 @@ const sprint = ref<SprintInterface | null>(null);
 
 // Define computed
 const isFinished = computed(() => sprint.value?.status === 'Finished');
+
 // Editing needs level 2 on the parent - the server checks again, this only hides what would be refused
 const canEdit = computed(
     () => !isFinished.value && (sprint.value?.user_level ?? 0) >= 2
 );
+
 const parentLink = computed(() => {
     if (sprint.value?.project) {
         return {
@@ -52,6 +56,7 @@ const parentLink = computed(() => {
     }
     return null;
 });
+
 const progress = computed(() => {
     if (!sprint.value || sprint.value.total_story_points === 0) {
         return 0;
@@ -64,47 +69,35 @@ const progress = computed(() => {
 });
 
 // Define functions
-function headers(): Record<string, string> {
-    return {
-        'Content-Type': 'application/json',
-        'X-CSRFTOKEN': getCsrfToken(),
-    };
-}
-
-/** Shared handling for the statuses every call can return. True when the call worked */
-async function handle(response: Response, ok: number[]): Promise<boolean> {
-    if (ok.includes(response.status)) {
-        return true;
-    }
+async function loadSprint(): Promise<void> {
+    const response = await safeFetch(
+        `/api/v1/sprint/${route.params.id}/`,
+        {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+        }
+    );
 
     switch (response.status) {
-        case 400: {
-            const data: unknown = await response.json();
-            errorStore.setError(formatApiErrors(data));
-            errorStore.showErrorModal = true;
+        case 200: {
+            sprint.value = await response.json();
             break;
         }
-        case 403:
-            await router.push({ name: 'forbidden' });
+        case 403: {
+            await router.push("/forbidden");
             break;
-        case 404:
+        }
+        case 404: {
             await router.push({ name: 'not-found' });
             break;
+        }
         default:
             errorStore.setError(response.statusText);
-            await router.push({ name: 'server-error' });
-    }
-    return false;
-}
-
-async function loadSprint(): Promise<void> {
-    const response = await safeFetch(`/api/v1/sprint/${route.params.id}/`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-    });
-
-    if (await handle(response, [200])) {
-        sprint.value = await response.json();
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
@@ -112,6 +105,7 @@ function startEditing(): void {
     if (sprint.value === null) {
         return;
     }
+
     editTitle.value = sprint.value.title;
     editStart.value = toDateInput(sprint.value.start_date);
     editEnd.value = toDateInput(sprint.value.end_date);
@@ -119,19 +113,41 @@ function startEditing(): void {
 }
 
 async function saveEdit(): Promise<void> {
-    const response = await safeFetch(`/api/v1/sprint/${route.params.id}/`, {
-        method: 'PATCH',
-        headers: headers(),
-        body: JSON.stringify({
-            title: editTitle.value,
-            start_date: startOfDay(editStart.value),
-            end_date: endOfDay(editEnd.value),
-        }),
-    });
+    // Create body
+    const body = {
+        title: editTitle.value,
+        start_date: startOfDay(editStart.value),
+        end_date: endOfDay(editEnd.value),
+    }
 
-    if (await handle(response, [200])) {
-        isEditing.value = false;
-        await loadSprint();
+    // Send data
+    const response = await safeFetch(
+        `/api/v1/sprint/${route.params.id}/`,
+        {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+            body: JSON.stringify(body),
+        }
+    );
+
+    switch (response.status) {
+        case 200: {
+            sprint.value = await response.json();
+            break;
+        }
+        case 400: {
+            const data: unknown = await response.json();
+            errorStore.setError(formatApiErrors(data));
+            errorStore.showErrorModal = true;
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
@@ -140,12 +156,22 @@ async function changeStatus(action: 'start' | 'finish'): Promise<void> {
         `/api/v1/sprint/${route.params.id}/${action}/`,
         {
             method: 'POST',
-            headers: headers(),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
         }
     );
 
-    if (await handle(response, [200])) {
-        await loadSprint();
+    switch (response.status) {
+        case 200: {
+            await loadSprint();
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
@@ -156,66 +182,122 @@ async function deleteSprint(): Promise<void> {
         return;
     }
 
-    const response = await safeFetch(`/api/v1/sprint/${route.params.id}/`, {
-        method: 'DELETE',
-        headers: headers(),
-    });
+    const response = await safeFetch(
+        `/api/v1/sprint/${route.params.id}/`,
+        {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+        }
+    );
 
-    if (await handle(response, [204])) {
-        await router.push(parentLink.value?.to ?? '/sprint');
+    switch (response.status) {
+        case 200: {
+            await router.push(parentLink.value?.to ?? '/sprint');
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
 async function addMember(objectType: string, objectId: number): Promise<void> {
+    // Define body
+    const body = {
+        object_type: objectType,
+        object_id: [objectId],
+    }
+
+    // Get response
     const response = await safeFetch(
         `/api/v1/sprint/${route.params.id}/member/`,
         {
             method: 'POST',
-            headers: headers(),
-            body: JSON.stringify({
-                object_type: objectType,
-                object_id: [objectId],
-            }),
-        }
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+            body: JSON.stringify(body),
+        },
     );
 
-    if (await handle(response, [201])) {
-        await loadSprint();
+    switch (response.status) {
+        case 200: {
+            await loadSprint();
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
 async function removeMember(member: SprintMemberInterface): Promise<void> {
     const response = await safeFetch(
         `/api/v1/sprint/${route.params.id}/member/${member.sprint_object_assignment_id}/`,
-        { method: 'DELETE', headers: headers() }
+        {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+        },
     );
 
-    if (await handle(response, [204])) {
-        await loadSprint();
+    switch (response.status) {
+        case 200: {
+            await loadSprint();
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
 /** Moving a bar changes the task or project itself - the sprint only holds a link to it */
-async function updateDates(
-    member: SprintMemberInterface,
-    startDate: string,
-    endDate: string
-): Promise<void> {
+async function updateDates(member: SprintMemberInterface, startDate: string, endDate: string): Promise<void> {
+    // Define body
+    const body = {
+        startDate,
+        endDate,
+    }
+
+    // Update
     const response = await safeFetch(
         `/api/v1/${member.object_type}/${member.object_id}/`,
         {
             method: 'PATCH',
-            headers: headers(),
-            body: JSON.stringify({ start_date: startDate, end_date: endDate }),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTOKEN': getCsrfToken(),
+            },
+            body: JSON.stringify(body),
         }
     );
 
-    if (await handle(response, [200])) {
-        await loadSprint();
+    switch (response.status) {
+        case 200: {
+            await loadSprint();
+            break;
+        }
+        default:
+            errorStore.setError(response.statusText);
+            errorStore.showErrorModal = true;
+            break;
     }
 }
 
-onMounted(loadSprint);
+// Define on mounted
+onMounted(async () => {
+    await loadSprint();
+});
 </script>
 
 <template>
@@ -282,7 +364,7 @@ onMounted(loadSprint);
                 </WlkButton>
             </div>
 
-            <form v-if="isEditing" class="edit" v-on:submit.prevent="saveEdit">
+            <div v-if="isEditing" class="edit">
                 <label for="edit-sprint-title">{{
                     t('new_sprint.name')
                 }}</label>
@@ -314,7 +396,7 @@ onMounted(loadSprint);
                 <WlkButton v-on:click="isEditing = false">{{
                     t('sprint_page.cancel')
                 }}</WlkButton>
-            </form>
+            </div>
         </WlkCard>
 
         <WlkCard>

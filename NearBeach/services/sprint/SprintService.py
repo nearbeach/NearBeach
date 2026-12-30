@@ -146,17 +146,32 @@ class SprintService(ObjectServiceAbstraction):
         return SprintDetailSerializer(sprint, context={"request": request, "method": "GET"}).data, status.HTTP_200_OK
 
     def update(self, request: AuthenticatedRequest) -> ServiceResponse:
-        if not Sprint.objects.filter(is_deleted=False, pk=self.location_id).exists():
+        if not Sprint.objects.filter(
+                is_deleted=False,
+                pk=self.location_id
+        ).exists():
             return "Sprint does not exist", status.HTTP_404_NOT_FOUND
 
-        with transaction.atomic():
+        with (transaction.atomic()):
             # Lock first, then snapshot, so the audit records the state actually replaced
-            sprint = Sprint.objects.select_for_update().get(pk=self.location_id)
-            serializer = SprintSerializer(
-                sprint, data=request.data, context={"request": request, "method": "PATCH"}, partial=True
+            sprint = Sprint.objects.select_for_update(
+            ).get(
+                pk=self.location_id
             )
+
+            serializer = SprintSerializer(
+                sprint,
+                data=request.data,
+                context={
+                    "request": request,
+                    "method": "PATCH"
+                },
+                partial=True
+            )
+
             if not serializer.is_valid():
                 return serializer.errors, status.HTTP_400_BAD_REQUEST
+
             before = AuditService.snapshot(sprint)
             serializer.save(change_user=request.user)
             AuditService.record_update(request, self.destination, before, sprint, status_is_a_name=True)
