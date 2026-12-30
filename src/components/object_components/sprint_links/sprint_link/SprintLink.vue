@@ -36,12 +36,10 @@ const renderDates = computed(() => {
 	<WlkCard class="sprint-link">
 		<div class="sprint-description">
 			<div class="sprint-title">
-				<a target="_blank"
-				   rel="noopener noreferrer"
-				   :href="`/sprint/${sprint.id}/`"
+				<RouterLink :to="`/sprint/${sprint.id}/`"
 				>
 					{{ sprint.title }}
-				</a>
+				</RouterLink>
 			</div>
 			<div class="sprint-information">{{sprint.status}} - <span class="dates">{{renderDates}}</span></div>
 		</div>

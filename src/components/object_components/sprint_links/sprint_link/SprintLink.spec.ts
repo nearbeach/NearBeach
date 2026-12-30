@@ -37,7 +37,7 @@ describe("SprintLink", () => {
     await nextTick();
 
     // Check sprint title
-    const sprintTitle = wrapper.find(".sprint-title a");
+    const sprintTitle = wrapper.find(".sprint-title");
     expect(sprintTitle.text()).toBe("Sprint 1");
 
     // Check sprint dates
