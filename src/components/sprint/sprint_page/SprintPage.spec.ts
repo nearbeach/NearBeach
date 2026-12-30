@@ -118,7 +118,7 @@ describe("SprintPage", () => {
 		await flushPromises();
 		expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/task/9/");
 		expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string)).toEqual({
-			start_date: "2030-01-02T00:00:00Z", end_date: "2030-01-08T23:59:59Z",
+			startDate: "2030-01-02T00:00:00Z", endDate: "2030-01-08T23:59:59Z",
 		});
 	});
 

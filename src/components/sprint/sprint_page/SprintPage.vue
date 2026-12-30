@@ -87,7 +87,7 @@ async function loadSprint(): Promise<void> {
             break;
         }
         case 403: {
-            await router.push("/forbidden");
+            await router.push({name: "forbidden"});
             break;
         }
         case 404: {
@@ -194,7 +194,7 @@ async function deleteSprint(): Promise<void> {
     );
 
     switch (response.status) {
-        case 200: {
+        case 204: {
             await router.push(parentLink.value?.to ?? '/sprint');
             break;
         }
