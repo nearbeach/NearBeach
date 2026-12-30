@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
 import {createPinia, setActivePinia} from "pinia";
-import {PlannerPage} from ".";
+import {PlannerPage} from "./index.ts";
 import i18n from "@/i18n.ts";
 import {usePlannerStore} from "@/stores/planner/planner.ts";
 
@@ -48,8 +48,8 @@ describe("PlannerPage", () => {
         const wrapper = mountPage();
         await flushPromises();
 
-        const week = wrapper.findAll("button").find((button) => button.text() === "Week");
-        await week?.trigger("click");
+        const select = wrapper.find("select");
+        await select.setValue('week')
         await flushPromises();
 
         expect(usePlannerStore().mode).toBe("week");
@@ -60,7 +60,7 @@ describe("PlannerPage", () => {
         const wrapper = mountPage();
         await flushPromises();
 
-        await wrapper.find(".planner-calendar--day").trigger("click");
+        await wrapper.find("button.planner-calendar--day").trigger("click");
 
         expect(usePlannerStore().showEventModal).toBe(true);
         expect(usePlannerStore().editingEvent).toBeNull();

@@ -82,7 +82,7 @@ const RequestForChangePage = () => import("@/components/request_for_change/Reque
 const ChangeTaskPage = () => import("@/components/change_task/change_task_page/ChangeTaskPage.vue");
 const NewChangeTask = () => import("@/components/change_task/new_change_task/NewChangeTask.vue");
 const EditKanbanBoardPage = () => import("@/components/kanban_board/edit_kanban_board/EditKanbanBoardPage.vue");
-const PlannerPage = () => import("@/components/planner/planner_page/PlannerPage.vue");
+const PlannerPage = () => import("../components/planner/PlannerPage.vue");
 const KanbanBoardPage = () => import("@/components/kanban_board/KanbanBoardPage.vue");
 const ProfilePage = () => import("@/components/profile/profile_page/ProfilePage.vue");
 const NewScheduledObject = () => import("@/components/scheduled_object/new_scheduled_object/NewScheduledObject.vue");

@@ -1017,6 +1017,7 @@
   "planner_page.week": "Week",
   "planner_page.all_day": "All day",
   "planner_page.book_on_day": "Book time on {day}",
+  "planner_page.book_today": "Book time today",
   "planner_event_modal.new_heading": "Book time",
   "planner_event_modal.edit_heading": "Edit booked time",
   "planner_event_modal.title": "Title",

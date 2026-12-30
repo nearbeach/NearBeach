@@ -1017,6 +1017,7 @@
   "planner_page.week": "週",
   "planner_page.all_day": "終日",
   "planner_page.book_on_day": "{day}に時間を予約",
+  "planner_page.book_today": "今日、予約する",
   "planner_event_modal.new_heading": "時間を予約",
   "planner_event_modal.edit_heading": "予約した時間を編集",
   "planner_event_modal.title": "タイトル",
