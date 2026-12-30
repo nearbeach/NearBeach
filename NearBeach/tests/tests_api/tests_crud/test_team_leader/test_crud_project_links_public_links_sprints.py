@@ -5,13 +5,16 @@ Fixture data for project 2 ("Project - QA Team"):
  - link 42 belongs to project 1 but points back at project 2 (a reverse link)
  - one public link, 5f369dc9-a0bb-416d-9779-92576d0500bb (project 1 has 3d7346c4-05b6-41df-816a-eff814d9bbd0)
  - sprint 2 (project 1 has sprint 1)
+ - project 1, task 1 and requirement 1 are only in the Administration group, so the leader sees those links redacted
 """
 import uuid
 
 from NearBeach.models.project import ListOfProjectStatus, Project
 from NearBeach.models.misc.misc import PublicLink
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
+from NearBeach.models.permission.permission_set import PermissionSet
 from NearBeach.models.sprint.sprint import Sprint
+from NearBeach.models.user import UserGroup
 from NearBeach.tests.tests_api.tests_crud.test_team_leader.test_crud_project import (
     QA_PROJECT_URL,
     TeamLeaderProjectBase,
@@ -71,14 +74,54 @@ class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
             set(row),
             {
                 "object_assignment_id", "object_id", "object_title", "object_status",
-                "object_type", "parent_link", "link_relationship", "reverse_relation",
+                "object_type", "parent_link", "link_relationship", "reverse_relation", "is_restricted",
             },
         )
+        self.assertFalse(row["is_restricted"])
         self.assertEqual(row["object_assignment_id"], 48)
         self.assertEqual(row["object_title"], "Task - QA Team")
         self.assertEqual(row["link_relationship"], "Relate")
         self.assertEqual(row["parent_link"], "project")
         self.assertFalse(row["reverse_relation"])
+
+    def test_links_to_objects_the_user_cannot_read_are_redacted(self):
+        # nearbeach-1661: project 1 and task 1 are only in the Administration group, task 2 is in the leader's group
+        rows = {(r["object_type"], r["object_id"]): r for r in self.client.get(LINK_URL).data}
+
+        for key in (("project", 1), ("task", 1)):
+            with self.subTest(key):
+                self.assertTrue(rows[key]["is_restricted"])
+                self.assertIsNone(rows[key]["object_title"])
+                self.assertIsNone(rows[key]["object_status"])
+                # The link itself stays, so it can be seen and removed
+                self.assertIsNotNone(rows[key]["object_assignment_id"])
+                self.assertIsNotNone(rows[key]["link_relationship"])
+
+        self.assertFalse(rows[("task", 2)]["is_restricted"])
+        self.assertEqual(rows[("task", 2)]["object_title"], "Task - QA Team")
+
+    def test_a_permission_level_of_zero_redacts_the_link_too(self):
+        # Group access alone is not enough - the permission set has to grant read on the linked object's type
+        PermissionSet.objects.filter(pk__in=UserGroup.objects.filter(
+            username=self.leader, is_deleted=False,
+        ).values("permission_set_id")).update(task=0)
+
+        row = find_first(
+            self.client.get(LINK_URL).data,
+            lambda r: r["object_type"] == "task" and r["object_id"] == 2,
+            "link row for task 2",
+        )
+
+        self.assertTrue(row["is_restricted"])
+        self.assertIsNone(row["object_title"])
+
+    def test_creating_a_link_needs_read_permission_on_the_object(self):
+        self._free_the_fixture_link()
+        PermissionSet.objects.filter(pk__in=UserGroup.objects.filter(
+            username=self.leader, is_deleted=False,
+        ).values("permission_set_id")).update(task=0)
+
+        self.assertEqual(self._create("task", 2, "relates").status_code, 403)
 
     def test_a_link_pointing_back_at_the_project_is_a_reverse_link(self):
         row = find_first(
@@ -297,7 +340,7 @@ class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
         self.assertEqual(self.client.post("/api/v1/project/9999/link_list/", body, format="json").status_code, 404)
 
     # ---------- update ----------
-    def _patch(self, link_id, object_type="task", object_id=1, object_relation="blocked_by"):
+    def _patch(self, link_id, object_type="task", object_id=2, object_relation="blocked_by"):
         return self.client.patch(
             f"{LINK_URL}{link_id}/",
             {"object_type": object_type, "object_id": object_id, "object_relation": object_relation},
@@ -305,11 +348,11 @@ class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
         )
 
     def test_updating_a_link(self):
-        response = self._patch(48, "task", 1, "blocked_by")
+        response = self._patch(48, "task", 2, "blocked_by")
 
         self.assertEqual(response.status_code, 200, response.data)
         row = ObjectAssignment.objects.get(pk=48)
-        self.assertEqual(row.task_id, 1)
+        self.assertEqual(row.task_id, 2)
         self.assertEqual(row.link_relationship, "Block")
         self.assertEqual(row.parent_link, "task")
         self.assertEqual(row.change_user, self.leader)
@@ -327,6 +370,22 @@ class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
         self._patch(48)
 
         self.assertEqual(ObjectAssignment.objects.get(pk=47).link_relationship, before)
+
+    def test_a_link_cannot_be_pointed_at_an_object_the_user_cannot_read(self):
+        # nearbeach-1661: task 1 is only in the Administration group
+        before = ObjectAssignment.objects.values().get(pk=48)
+
+        response = self._patch(48, "task", 1, "relates")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(ObjectAssignment.objects.values().get(pk=48), before)
+
+    def test_the_relationship_of_a_restricted_link_can_still_change(self):
+        # Link 47 points at task 1, which the leader can not read
+        response = self._patch(47, "task", 1, "blocked_by")
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(ObjectAssignment.objects.get(pk=47).link_relationship, "Block")
 
     def test_bad_updates_are_rejected_and_change_nothing(self):
         bodies = {

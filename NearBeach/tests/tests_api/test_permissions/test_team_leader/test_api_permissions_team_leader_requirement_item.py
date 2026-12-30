@@ -370,7 +370,7 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/1/requirement_item/1/link_list/9001/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -380,7 +380,7 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/2/requirement_item/2/link_list/9003/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 200,
@@ -390,7 +390,7 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/3/requirement_item/3/link_list/9001/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,
@@ -400,7 +400,7 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/1/requirement_item/1/link_list/9003/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -410,7 +410,7 @@ class ApiTeamLeaderPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/2/requirement_item/2/link_list/9001/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,

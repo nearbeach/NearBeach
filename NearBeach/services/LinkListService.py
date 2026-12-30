@@ -5,7 +5,6 @@ from rest_framework import status
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.project import Project
-from NearBeach.models.user import UserGroup
 from django.db.models import BooleanField, Case, Exists, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.expressions import Combinable
 from django.utils import timezone
@@ -17,14 +16,35 @@ from NearBeach.services.abstraction.object_services_abstraction import (
     ObjectServiceAbstraction,
     ServiceResponse,
 )
+from NearBeach.utils.api.readable_objects import can_read_object, get_readable_object_ids
 from NearBeach.utils.dicts.relation_dict import RELATION_DICT
 
 
-# Child objects have no group of their own - they are reached through their parent
-CHILD_OBJECT_PARENTS = {
-    "change_task": "request_for_change",
-    "requirement_item": "requirement",
-}
+NO_ACCESS_MESSAGE = "User does not have access to object they are linking too"
+
+
+def _redact_unreadable(user: Any, data_results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Blank the title and status of linked objects the user can not read (nearbeach-1661).
+
+    The row stays, so blockers and link counts are still honest and the link can still be removed by someone who
+    can edit the current object; only what is inside the other object is hidden.
+    """
+    ids_by_type: dict[str, set[int]] = {}
+    for row in data_results:
+        ids_by_type.setdefault(str(row["object_type"]), set()).add(int(row["object_id"]))
+
+    readable = {
+        object_type: get_readable_object_ids(user, object_type, ids)
+        for object_type, ids in ids_by_type.items()
+    }
+
+    for row in data_results:
+        restricted = int(row["object_id"]) not in readable[str(row["object_type"])]
+        row["is_restricted"] = restricted
+        if restricted:
+            row["object_title"] = None
+            row["object_status"] = None
+    return data_results
 
 
 def _is_child_side(parent_column: str) -> Case:
@@ -82,6 +102,12 @@ class LinkListService(ObjectServiceAbstraction):
 
         return object_assignment
 
+    def _links_to(self, object_assignment: ObjectAssignment, object_type: str, object_id: int) -> bool:
+        """True when the link row already points at this object (from either side of a same-type link)"""
+        if object_type == self.destination:
+            return object_id in (object_assignment.meta_object, getattr(object_assignment, f"{object_type}_id"))
+        return bool(getattr(object_assignment, f"{object_type}_id") == object_id)
+
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
         serializer = LinkSerializer(data=request.data)
         if not serializer.is_valid():
@@ -97,25 +123,15 @@ class LinkListService(ObjectServiceAbstraction):
 
         # We have the object type
         # We have the object id
-        single_object = self.object_dict[object_type].filter(pk=serializer.validated_data["object_id"]).first()
+        single_object = self.object_dict[object_type].filter(
+            pk=serializer.validated_data["object_id"], is_deleted=False
+        ).first()
         if single_object is None:
             return "Object does not exist", status.HTTP_404_NOT_FOUND
 
-        # Check to make sure the user has access to the object - child objects through their parent
-        access_type = CHILD_OBJECT_PARENTS.get(object_type, object_type)
-        access_object = getattr(single_object, access_type) if access_type != object_type else single_object
-        has_access = ObjectAssignment.objects.filter(
-            is_deleted=False,
-            **{access_type: access_object},
-            group_id__in=UserGroup.objects.filter(
-                is_deleted=False,
-                username=request.user,
-            ).values("group_id"),
-        )
-        condition_1 = not has_access.exists()
-        condition_2 = request.user.is_superuser is False
-        if condition_1 and condition_2:
-            return "User does not have access to object they are linking too", status.HTTP_403_FORBIDDEN
+        # The user has to be able to read the object they link to - child objects through their parent
+        if not can_read_object(request.user, object_type, single_object.pk):
+            return NO_ACCESS_MESSAGE, status.HTTP_403_FORBIDDEN
 
         # Check to make sure we have not got a connection already - different queries depending on if meta
         object_assignment_exists = False
@@ -167,6 +183,7 @@ class LinkListService(ObjectServiceAbstraction):
            "link_relationship": RELATION_DICT[object_relation],
            # We are looking from the destination column, so it is the child unless it is the parent
            "reverse_relation": submit_object_assignment.parent_link != self.destination,
+           "is_restricted": False,
         })
 
         # Now get the new data
@@ -194,7 +211,7 @@ class LinkListService(ObjectServiceAbstraction):
 
         return {}, status.HTTP_204_NO_CONTENT
 
-    def get_list(self, _: AuthenticatedRequest) -> ServiceResponse:
+    def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         object_assignment_results = ObjectAssignment.objects.filter(
             Q(
                 is_deleted=False,
@@ -250,7 +267,7 @@ class LinkListService(ObjectServiceAbstraction):
             ),
         ]
 
-        data_results = []
+        data_results: list[dict[str, Any]] = []
         for data_point in data_point_list:
             # When the destination == non_null_field, we specifically want to check out all meta_objects
             # that equal the location id. We want to make sure;
@@ -322,6 +339,7 @@ class LinkListService(ObjectServiceAbstraction):
                 # **{data_point.non_null_field + "__isnull": False},
                 **{self.destination + "_id": self.parent_id},
                 is_archived=False,
+                is_deleted=False,
             ).annotate(
                 object_assignment_id=Value("0"),
                 object_id=F("id"),
@@ -341,6 +359,9 @@ class LinkListService(ObjectServiceAbstraction):
                 "parent_link",
                 "reverse_relation",
             ))
+
+        # Hide what is inside objects the user can not read
+        data_results = _redact_unreadable(request.user, data_results)
 
         # Return the serialized data
         serializer = LinkSerializer(data_results, many=True)
@@ -384,9 +405,15 @@ class LinkListService(ObjectServiceAbstraction):
             return "Object Type not in system", status.HTTP_400_BAD_REQUEST
 
         # Get single object
-        single_object = self.object_dict[object_type].filter(pk=object_id).first()
+        single_object = self.object_dict[object_type].filter(pk=object_id, is_deleted=False).first()
         if single_object is None:
             return "Object does not exist", status.HTTP_404_NOT_FOUND
+
+        # Pointing the link at a different object needs read access to it, like create. Changing only the
+        # relationship of a link to an object the user can not read is allowed (they can edit this object).
+        if not self._links_to(object_assignment, object_type, single_object.pk) \
+                and not can_read_object(request.user, object_type, single_object.pk):
+            return NO_ACCESS_MESSAGE, status.HTTP_403_FORBIDDEN
 
         link_relationship = RELATION_DICT[object_relation]
         parent_link = self._get_parent_link(serializer)

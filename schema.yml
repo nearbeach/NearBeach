@@ -3107,12 +3107,21 @@ components:
         object_title:
           type: string
           readOnly: true
+          nullable: true
+          description: Null when the user can not read the linked object (see
+            is_restricted)
         object_status:
           type: string
           readOnly: true
+          nullable: true
         object_type:
           type: string
           readOnly: true
+        is_restricted:
+          type: boolean
+          readOnly: true
+          description: True when the user can not read the linked object; its
+            title and status are withheld
         parent_link:
           type: string
           readOnly: true

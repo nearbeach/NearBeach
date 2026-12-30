@@ -147,6 +147,7 @@
   "link_objects.text": "ニアビーチ内の現在のオブジェクトを他のオブジェクトに接続する.",
   "link_objects_table.create": "しばらくお待ちください - オブジェクトリンクを作成しています",
   "link_objects_table.error": "エラー",
+  "link_objects_table.restricted": "このオブジェクトへのアクセス権がありません",
   "login_page.error_final_message": "詐欺師が検出され、自己破壊を開始します",
   "login_page.error_message": "資格情報が失敗しました",
   "login_page.no_group_message": "ユーザーに権限がありません",

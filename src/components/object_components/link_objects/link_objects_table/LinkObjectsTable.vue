@@ -58,7 +58,19 @@ function updateRelationship(data: { index: number, link_relationship: string }) 
 			:key="index"
 			class="link-object"
 		>
-			<div class="link-object-info">
+			<div
+				v-if="relationship.is_restricted"
+				class="link-object-info restricted"
+			>
+				<p>
+					<strong>{{ formatObjectType(relationship) }}</strong>
+				</p>
+				<h4>{{ t("link_objects_table.restricted") }}</h4>
+			</div>
+			<div
+				v-else
+				class="link-object-info"
+			>
 				<p>
 					<strong>{{ formatObjectType(relationship) }}:</strong> {{ relationship.object_status }}
 				</p>
@@ -153,6 +165,11 @@ function updateRelationship(data: { index: number, link_relationship: string }) 
 				margin: 0;
 				font-size: 0.875rem;
 				font-weight: lighter;
+			}
+
+			&.restricted h4 {
+				font-style: italic;
+				font-weight: normal;
 			}
 		}
 

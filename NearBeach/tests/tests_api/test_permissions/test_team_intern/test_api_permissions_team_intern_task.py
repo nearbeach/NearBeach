@@ -481,7 +481,7 @@ class ApiTeamMemberPermissionTests(BaseApiClass, APITestCase):
                 "/api/v1/task/1/link_list/43/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -491,7 +491,7 @@ class ApiTeamMemberPermissionTests(BaseApiClass, APITestCase):
                 "/api/v1/task/2/link_list/48/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 200,
@@ -501,7 +501,7 @@ class ApiTeamMemberPermissionTests(BaseApiClass, APITestCase):
                 "/api/v1/task/3/link_list/43/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,
@@ -511,7 +511,7 @@ class ApiTeamMemberPermissionTests(BaseApiClass, APITestCase):
                 "/api/v1/task/1/link_list/48/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -521,7 +521,7 @@ class ApiTeamMemberPermissionTests(BaseApiClass, APITestCase):
                 "/api/v1/task/2/link_list/43/",
                 {
                     "object_type": "project",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,

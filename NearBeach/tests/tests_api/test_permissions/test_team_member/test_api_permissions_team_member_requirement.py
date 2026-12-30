@@ -491,7 +491,7 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/1/link_list/55/",
                 {
                     "object_type": "task",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -501,7 +501,7 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/2/link_list/56/",
                 {
                     "object_type": "task",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 200,
@@ -511,7 +511,7 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/3/link_list/55/",
                 {
                     "object_type": "task",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,
@@ -521,7 +521,7 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/1/link_list/46/",
                 {
                     "object_type": "task",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 403,
@@ -531,7 +531,7 @@ class ApiTeamMemberPermissionTests(RequirementRelatedFixtures, BaseApiClass, API
                 "/api/v1/requirement/2/link_list/55/",
                 {
                     "object_type": "task",
-                    "object_id": "1",
+                    "object_id": "2",
                     "object_relation": "blocking",
                 },
                 404,

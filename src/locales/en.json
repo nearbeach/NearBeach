@@ -143,6 +143,7 @@
   "kanban_card.title_placeholder": "Enter a title for the card",
   "link_objects_table.create": "Please wait - creating object link",
   "link_objects_table.error": "Error",
+  "link_objects_table.restricted": "You do not have access to this object",
   "link_objects.error_text": "Error with object links",
   "link_objects.loading": "Loading Object Links",
   "link_objects.select_object": "Select object",

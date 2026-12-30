@@ -18,9 +18,11 @@ class LinkSerializer(serializers.Serializer):
     )
     object_title = serializers.CharField(
         read_only=True,
+        allow_null=True,
     )
     object_status = serializers.CharField(
         read_only=True,
+        allow_null=True,
     )
     object_type = serializers.CharField(
         required=True,
@@ -33,4 +35,9 @@ class LinkSerializer(serializers.Serializer):
     )
     reverse_relation = serializers.BooleanField(
         read_only=True,
+    )
+    # True when the user can not read the linked object: its title and status are then null
+    is_restricted = serializers.BooleanField(
+        read_only=True,
+        default=False,
     )

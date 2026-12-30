@@ -69,6 +69,40 @@ describe("LinkObjectsTable", () => {
     });
   });
 
+  test("hides the title and status of a restricted link", async () => {
+    const wrapper = mount(LinkObjectsTable, {
+      props: {
+        objectLinkList: [
+          {
+            object_assignment_id: 47,
+            object_id: 1,
+            object_title: null,
+            object_status: null,
+            object_type: "task",
+            parent_link: "project",
+            link_relationship: "Relate",
+            reverse_relation: false,
+            is_restricted: true,
+          },
+        ],
+      },
+      global: {
+        plugins: [router, i18n],
+      },
+    });
+
+    await flushPromises();
+    await nextTick();
+
+    const info = wrapper.find(".link-object-info");
+    expect(info.classes()).toContain("restricted");
+    expect(info.find("h4").text()).toBe("You do not have access to this object");
+    expect(info.find("p").text()).not.toContain("null");
+    // The link itself can still be removed and its relationship changed
+    expect(wrapper.find(".link-object-delete svg").exists()).toBe(true);
+    expect(wrapper.findComponent(RelationshipLink).exists()).toBe(true);
+  });
+
   test("emits deleteObjectLink event", async () => {
     const objectLinkList = [
       {

@@ -66,9 +66,10 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
             set(row),
             {
                 "object_assignment_id", "object_id", "object_title", "object_status",
-                "object_type", "parent_link", "link_relationship", "reverse_relation",
+                "object_type", "parent_link", "link_relationship", "reverse_relation", "is_restricted",
             },
         )
+        self.assertFalse(row["is_restricted"])
         self.assertEqual(row["object_assignment_id"], 48)
         self.assertEqual(row["object_title"], "Project - QA Team")
         self.assertEqual(row["link_relationship"], "Relate")
@@ -218,7 +219,7 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         self.assertEqual(self.client.post("/api/v1/task/9999/link_list/", body, format="json").status_code, 404)
 
     # ---------- update ----------
-    def _patch(self, link_id, object_type="project", object_id=1, object_relation="blocked_by"):
+    def _patch(self, link_id, object_type="project", object_id=2, object_relation="blocked_by"):
         return self.client.patch(
             f"{LINK_URL}{link_id}/",
             {"object_type": object_type, "object_id": object_id, "object_relation": object_relation},
@@ -226,11 +227,11 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         )
 
     def test_updating_a_link(self):
-        response = self._patch(48, "project", 1, "blocked_by")
+        response = self._patch(48, "project", 2, "blocked_by")
 
         self.assertEqual(response.status_code, 200, response.data)
         row = ObjectAssignment.objects.get(pk=48)
-        self.assertEqual((row.task_id, row.project_id), (2, 1))
+        self.assertEqual((row.task_id, row.project_id), (2, 2))
         self.assertEqual(row.link_relationship, "Block")
         self.assertEqual(row.parent_link, "project")
         self.assertEqual(row.change_user, self.leader)
@@ -248,6 +249,15 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         self._patch(48)
 
         self.assertEqual(ObjectAssignment.objects.get(pk=47).link_relationship, before)
+
+    def test_a_link_cannot_be_pointed_at_an_object_the_user_cannot_read(self):
+        # nearbeach-1661: project 1 is only in the Administration group
+        before = ObjectAssignment.objects.values().get(pk=48)
+
+        response = self._patch(48, "project", 1, "relates")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(ObjectAssignment.objects.values().get(pk=48), before)
 
     def test_bad_updates_are_rejected_and_change_nothing(self):
         bodies = {
