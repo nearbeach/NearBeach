@@ -138,8 +138,6 @@ class PotentialObjectLinksViewSet(viewsets.ViewSet):
 
     def list(self, request, *args, **kwargs):
         """Method used to fetch potential object links"""
-        # query_string = request.query_params.get("q") # TODO - implement search later
-
         # Fetch objects the user has access too
         self.object_assignment_results = ObjectAssignment.objects.filter(
             is_deleted=False,
@@ -150,10 +148,6 @@ class PotentialObjectLinksViewSet(viewsets.ViewSet):
             ).values("group_id"),
         )
 
-        # TODO - pass query string through
-        # TODO - pass exclusion items through
-        # TODO - limit results back
-        # TODO - this the proper way with https://www.django-rest-framework.org/api-guide/filtering/
         # AKA Search Fields
         project_data = self._get_project()
         requirement_data = self._get_requirement()
