@@ -62,7 +62,16 @@ const relationshipList = [
 
 // Define on mounted
 onMounted(() => {
-	switch (props.relationship?.toLowerCase()) {
+	const relationship = props.relationship?.toLowerCase() ?? "";
+
+	// After an edit the row holds the option value itself (e.g. "blocking")
+	if (relationshipList.some((option) => option.value === relationship)) {
+		relationshipModel.value = relationship;
+		return;
+	}
+
+	// From the API: the stored label plus which side of the link this object is on
+	switch (relationship) {
 		case "block":
 			relationshipModel.value = props.reverseRelationship
 				? "blocked_by"
@@ -70,7 +79,7 @@ onMounted(() => {
 			break;
 		case "duplicate":
 			relationshipModel.value = props.reverseRelationship
-				? "duplicate_object"
+				? "has_duplicate"
 				: "duplicate_object";
 			break;
 		case "subobject":

@@ -6,7 +6,7 @@ from NearBeach.models.object_assignment.object_assignment import ObjectAssignmen
 from NearBeach.models.kanban_board.kanban_card import KanbanCard
 from NearBeach.models.project import Project
 from NearBeach.models.user import UserGroup
-from django.db.models import Exists, F, OuterRef, Q, Subquery, Value
+from django.db.models import BooleanField, Case, Exists, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.expressions import Combinable
 from django.utils import timezone
 
@@ -25,6 +25,20 @@ CHILD_OBJECT_PARENTS = {
     "change_task": "request_for_change",
     "requirement_item": "requirement",
 }
+
+
+def _is_child_side(parent_column: str) -> Case:
+    """True when the object we are looking from is the child side of the link.
+
+    `parent_link` names the column holding the parent side (the blocker, the parent object, the
+    original of a duplicate). The frontend reads `reverse_relation` as "this object is the child"
+    and shows "Is Blocked By" / "Is Sub Object Of" / "Has Duplicate", otherwise the parent wording.
+    """
+    return Case(
+        When(parent_link=parent_column, then=Value(False)),
+        default=Value(True),
+        output_field=BooleanField(),
+    )
 
 
 class LinkListService(ObjectServiceAbstraction):
@@ -149,9 +163,10 @@ class LinkListService(ObjectServiceAbstraction):
            "object_title": single_object.title,
            "object_status": single_object.status,
            "object_type": object_type,
-           "parent_link": self._get_parent_link(serializer),
+           "parent_link": submit_object_assignment.parent_link,
            "link_relationship": RELATION_DICT[object_relation],
-           "reverse_relation": False,
+           # We are looking from the destination column, so it is the child unless it is the parent
+           "reverse_relation": submit_object_assignment.parent_link != self.destination,
         })
 
         # Now get the new data
@@ -252,7 +267,8 @@ class LinkListService(ObjectServiceAbstraction):
                     object_title=F(data_point.object_title),
                     object_status=F(data_point.object_status),
                     object_type=Value(data_point.object_type),
-                    reverse_relation=Value(True),
+                    # We are the meta_object here
+                    reverse_relation=_is_child_side("meta_object"),
                 ).values(
                     "object_assignment_id",
                     "object_id",
@@ -287,7 +303,8 @@ class LinkListService(ObjectServiceAbstraction):
                     object_title=title,
                     object_status=object_status,
                     object_type=Value(data_point.object_type),
-                    reverse_relation=Value(False),
+                    # We are in our own column here
+                    reverse_relation=_is_child_side(self.destination),
                 ).values(
                     "object_assignment_id",
                     "object_id",

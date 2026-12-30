@@ -73,7 +73,7 @@ class TaskLinkListTests(TeamLeaderTaskBase, APITestCase):
         self.assertEqual(row["object_title"], "Project - QA Team")
         self.assertEqual(row["link_relationship"], "Relate")
         self.assertEqual(row["parent_link"], "project")  # fixture row 48: the project is the parent
-        self.assertFalse(row["reverse_relation"])
+        self.assertTrue(row["reverse_relation"])  # so the task is the child side
 
     def test_a_link_pointing_back_at_the_task_is_a_reverse_link(self):
         row = find_first(

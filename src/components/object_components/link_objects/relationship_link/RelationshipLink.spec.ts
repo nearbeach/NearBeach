@@ -40,11 +40,15 @@ describe("RelationshipLink", () => {
     ["block", true, "blocked_by"],
     ["Block", true, "blocked_by"],
     ["duplicate", false, "duplicate_object"],
-    ["duplicate", true, "duplicate_object"],
+    ["duplicate", true, "has_duplicate"],
     ["subobject", false, "parent_object_of"],
     ["subobject", true, "sub_object_of"],
     ["relates", false, "relates"],
     ["something else", true, "relates"],
+    // After an edit the row carries the option value itself
+    ["blocking", true, "blocking"],
+    ["blocked_by", false, "blocked_by"],
+    ["has_duplicate", false, "has_duplicate"],
   ])("relationship %s (reverse=%s) selects %s", async (relationship, reverseRelationship, expected) => {
     const wrapper = mountLink({ relationship, reverseRelationship });
     await wrapper.vm.$nextTick();

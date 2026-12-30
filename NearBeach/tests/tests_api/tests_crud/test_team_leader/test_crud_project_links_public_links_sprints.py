@@ -141,6 +141,54 @@ class ProjectLinkListTests(TeamLeaderProjectBase, APITestCase):
                 self.assertEqual((response.data["link_relationship"], response.data["parent_link"]), (label, parent))
                 ObjectAssignment.objects.filter(pk=response.data["object_assignment_id"]).update(is_deleted=True)
 
+    # Which side of the link each object is on: (from this project, from the linked object)
+    # reverse_relation is True on the child side (blocked, sub object, duplicate of the other)
+    # "relates" has no direction, so it is left out
+    SIDES = {
+        "blocking": (False, True),
+        "blocked_by": (True, False),
+        "parent_object_of": (False, True),
+        "sub_object_of": (True, False),
+        "duplicate_object": (False, True),
+        "has_duplicate": (True, False),
+    }
+
+    def _row(self, url, link_id):
+        return find_first(
+            self.client.get(url).data,
+            lambda r: r["object_assignment_id"] == link_id,
+            f"link row {link_id}",
+        )
+
+    def test_both_sides_of_a_link_to_another_type_know_their_side(self):
+        """nearbeach-1602: "Is Currently Blocking" came back as "Is Blocked By" """
+        for relation, (here, there) in self.SIDES.items():
+            with self.subTest(relation):
+                self._free_the_fixture_link()
+                response = self._create("task", 2, relation)
+                self.assertEqual(response.status_code, 201, response.data)
+                link_id = response.data["object_assignment_id"]
+                near = self._row(LINK_URL, link_id)["reverse_relation"]
+                far = self._row("/api/v1/task/2/link_list/", link_id)["reverse_relation"]
+                ObjectAssignment.objects.filter(pk=link_id).update(is_deleted=True)
+
+                self.assertEqual((response.data["reverse_relation"], near, far), (here, here, there))
+
+    def test_both_sides_of_a_link_to_another_project_know_their_side(self):
+        other_project = self.client.post(
+            "/api/v1/project/", {"title": "Other QA project", "group_list": [2]}, format="json"
+        ).data["id"]
+        for relation, (here, there) in self.SIDES.items():
+            with self.subTest(relation):
+                response = self._create("project", other_project, relation)
+                self.assertEqual(response.status_code, 201, response.data)
+                link_id = response.data["object_assignment_id"]
+                near = self._row(LINK_URL, link_id)["reverse_relation"]
+                far = self._row(f"/api/v1/project/{other_project}/link_list/", link_id)["reverse_relation"]
+                ObjectAssignment.objects.filter(pk=link_id).update(is_deleted=True)
+
+                self.assertEqual((response.data["reverse_relation"], near, far), (here, here, there))
+
     def test_a_new_link_appears_in_the_list(self):
         created = self._create("requirement_item", 2).data["object_assignment_id"]
     
