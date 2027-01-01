@@ -17,6 +17,8 @@ class ApiNoLogInPermissionTests(BaseApiClass, APITestCase):
             #########
             self.URLTest("/api/v1/organisation/1/", {}, 403, "GET"),
             self.URLTest("/api/v1/organisation/2/", {}, 403, "GET"),
+            self.URLTest("/api/v1/organisation/1/associated_objects/", {}, 403, "GET"),
+            self.URLTest("/api/v1/organisation/2/associated_objects/", {}, 403, "GET"),
             #########
             # UPDATE
             #########

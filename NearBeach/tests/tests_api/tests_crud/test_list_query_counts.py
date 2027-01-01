@@ -49,6 +49,25 @@ class ListQueryCountTests(BaseApiClass, APITestCase):
 
         self.assertEqual(small, large)
 
+    def test_organisation_associated_objects_query_count_does_not_grow_with_rows(self):
+        url = "/api/v1/organisation/1/associated_objects/"
+        # First request warms the permission cache - later ones skip its queries
+        self._count(url)
+        small, response = self._count(url)
+        rows = response.data["count"]
+        self.assertGreater(rows, 1)
+
+        for project in Project.objects.filter(organisation_id=1, is_deleted=False):
+            project.pk = None
+            project.save()
+            ObjectAssignment.objects.create(group_id=1, project=project, change_user_id=1, creation_user_id=1)
+        # New group access rows reset the permission cache - warm it again before counting
+        self._count(url)
+        large, response = self._count(url)
+
+        self.assertGreater(response.data["count"], rows)
+        self.assertEqual(small, large)
+
     def test_request_for_change_list_query_count_does_not_grow_with_rows(self):
         _, response = self._count("/api/v1/request_for_change/")
         self.assertGreater(len(response.data["results"]), 1)

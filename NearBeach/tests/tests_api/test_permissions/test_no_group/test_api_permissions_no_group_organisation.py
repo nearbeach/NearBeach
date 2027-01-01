@@ -24,6 +24,8 @@ class ApiNoGroupPermissionTests(BaseApiClass, APITestCase):
             #########
             self.URLTest("/api/v1/organisation/1/", {}, 403, "GET"),
             self.URLTest("/api/v1/organisation/2/", {}, 404, "GET"),
+            self.URLTest("/api/v1/organisation/1/associated_objects/", {}, 403, "GET"),
+            self.URLTest("/api/v1/organisation/2/associated_objects/", {}, 404, "GET"),
             #########
             # UPDATE
             #########

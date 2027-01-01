@@ -9,6 +9,7 @@
   "add_relationship.label": "Add Relationship:",
   "add_relationship.parent_object_of": "Is Parent Object Of",
   "add_relationship.relates": "Relates To",
+  "associated_objects.no_objects": "No Associated Objects",
   "audit_component.action_close": "Closed",
   "audit_component.action_create": "Created",
   "audit_component.action_delete": "Deleted",

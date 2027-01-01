@@ -5,6 +5,7 @@ import type {StatusInterface} from "@/utils/interfaces/stores/StatusInterface.ts
 import type {OrganisationInterface} from "@/utils/interfaces/stores/OrganisationInterface.ts";
 import type {KanbanColumnLevelInterface} from "@/utils/interfaces/stores/KanbanColumnLevelInterface.ts";
 import type {KanbanStatusInterface} from "@/utils/interfaces/stores/KanbanStatusInterface.ts";
+import type {ObjectTypeEnums} from "whelk-ui";
 
 export interface ObjectInterface {
 	id: number,
@@ -27,4 +28,5 @@ export interface ObjectInterface {
 	is_loaded: boolean,
 	kanban_column: KanbanColumnLevelInterface[],
 	kanban_level: KanbanColumnLevelInterface[],
+	object_type: ObjectTypeEnums | null,
 }

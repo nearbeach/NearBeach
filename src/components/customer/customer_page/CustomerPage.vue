@@ -5,6 +5,7 @@ import {onMounted} from "vue";
 import {CustomerInformation} from "@/components/customer/customer_page/customer_infomration";
 import {useI18n} from "petite-vue-i18n";
 import {AssociatedObjects} from "@/components/organisation/organisation_page/associated_objects";
+import {useObjectStore} from "@/stores/object/object.ts";
 
 // Define i18n
 const {t} = useI18n()
@@ -15,7 +16,7 @@ const tabList: TabHeaderInterface[] = [
 ]
 
 // Define props
-defineProps({
+const props = defineProps({
     id: {
         type: String,
         required: true,
@@ -28,10 +29,14 @@ defineProps({
 });
 
 // Define stores
+const objectStore = useObjectStore();
 const objectMetaDataStore = useObjectMetaDataStore();
 
 onMounted(() => {
+    // Update the stores
 	objectMetaDataStore.updateObjectStatus("customer");
+    objectStore.parent_id = parseInt(props.parentId);
+    objectStore.id = parseInt(props.id);
 });
 </script>
 
