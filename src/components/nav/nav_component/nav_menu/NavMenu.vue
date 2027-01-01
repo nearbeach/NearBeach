@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import NavMenuItem from '@/components/nav/nav_menu/nav_menu_item/NavMenuItem.vue';
+import NavMenuItem from './nav_menu_item/NavMenuItem.vue';
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import {
 	Building,

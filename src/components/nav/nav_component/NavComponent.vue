@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import NavMenu from '@/components/nav/nav_menu/NavMenu.vue';
-import NavSettingMenu from '@/components/nav/nav_setting_menu/NavSettingMenu.vue';
+import NavMenu from '@/components/nav/nav_component/nav_menu/NavMenu.vue';
+import NavSettingMenu from '@/components/nav/nav_component/nav_menu/nav_setting_menu/NavSettingMenu.vue';
 import {useNavStore} from '@/stores/nav/nav.ts';
 
 // Stores
@@ -9,7 +9,10 @@ const navStore = useNavStore();
 
 <template>
 	<Transition>
-		<nav v-show="navStore.isNavOpen" role="navigation">
+		<nav v-show="navStore.isNavOpen"
+			 class="nav-component"
+			 role="navigation"
+		>
 			<div class="nav-bar--menu">
 				<ul class="nav-bar--menu--list">
 					<NavMenu/>
@@ -25,7 +28,7 @@ const navStore = useNavStore();
 </template>
 
 <style scoped>
-nav {
+.nav-component {
 	background-color: white;
 	width: 100vw;
 	height: calc(100dvh - 60px);
@@ -49,7 +52,7 @@ nav {
 		margin-top: 15px;
 
 		@media (--small-screen) {
-			margin-top: 5px;
+			margin-top: 0;
 		}
 	}
 }

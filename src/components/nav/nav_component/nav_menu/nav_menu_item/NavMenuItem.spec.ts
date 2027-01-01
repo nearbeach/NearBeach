@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { createRouter, createMemoryHistory } from "vue-router";
-import {NavMenuItem} from ".";
+import {NavMenuItem} from "./index.ts";
 import { useNavStore } from "@/stores/nav/nav.ts";
 import {defineComponent, h, nextTick} from "vue";
 

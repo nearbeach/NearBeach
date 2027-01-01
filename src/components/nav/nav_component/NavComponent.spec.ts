@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {NavComponent} from ".";
+import {NavComponent} from "./index.ts";
 
 describe("NavComponent", () => {
   test("mounting component", () => {

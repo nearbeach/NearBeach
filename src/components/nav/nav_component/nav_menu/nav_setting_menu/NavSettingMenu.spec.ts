@@ -3,9 +3,9 @@ import {flushPromises, mount} from "@vue/test-utils";
 import {createPinia, setActivePinia} from "pinia";
 import {createMemoryHistory, createRouter} from "vue-router";
 import {defineComponent, h} from "vue";
-import {NavSettingMenu} from ".";
-import {NavMenuItem} from "@/components/nav/nav_menu/nav_menu_item";
-import {NavMenuLogout} from "@/components/nav/nav_menu/nav_menu_logout";
+import {NavSettingMenu} from "./index.ts";
+import {NavMenuItem} from "@/components/nav/nav_component/nav_menu/nav_menu_item";
+import {NavMenuLogout} from "@/components/nav/user_nav/nav_menu_logout";
 import {usePermissionStore} from "@/stores/permissions/permission.ts";
 import i18n from "@/i18n.ts";
 
@@ -33,21 +33,6 @@ function settingsItem(wrapper: Awaited<ReturnType<typeof mountMenu>>) {
 describe("NavSettingMenu", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
-	});
-
-	test("always offers the logout link", async () => {
-		const wrapper = await mountMenu();
-
-		expect(wrapper.findComponent(NavMenuLogout).exists()).toBe(true);
-	});
-
-	test("always offers the profile link, even without any permission", async () => {
-		const wrapper = await mountMenu();
-		const item = wrapper
-			.findAllComponents(NavMenuItem)
-			.find((link) => link.props("destination") === "profile");
-
-		expect(item?.props()).toMatchObject({routeAddress: "/profile", title: "My Profile"});
 	});
 
 	test("hides the settings link from people without administration permission", async () => {

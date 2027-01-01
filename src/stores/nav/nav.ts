@@ -5,11 +5,17 @@ export const useNavStore = defineStore("nav", {
   state: () => {
     return {
       isNavOpen: false,
+      isUserNavOpen: true,
     };
   },
   actions: {
     toggleNav() {
       this.isNavOpen = !this.isNavOpen;
+      this.isUserNavOpen = false;
+    },
+    toggleUserNav() {
+      this.isUserNavOpen = !this.isUserNavOpen;
+      this.isNavOpen = false;
     },
   },
 });

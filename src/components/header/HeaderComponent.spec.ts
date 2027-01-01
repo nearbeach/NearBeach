@@ -104,34 +104,6 @@ describe("HeaderComponent - toggle Menu", () => {
   });
 });
 
-describe("HeaderComponent - profile drop down", () => {
-  test("shows my planner, my profile and logout", async () => {
-    const wrapper = mountHeader();
-    await flushPromises();
-
-    const items = wrapper.findAllComponents(WlkDropDownItem).map((item) => item.text());
-    expect(items).toEqual(["My Planner", "My Profile", "Logout"]);
-  });
-
-  test("my planner goes to the planner page", async () => {
-    const wrapper = mountHeader();
-    await flushPromises();
-
-    await menuItem(wrapper, "My Planner")?.trigger("click");
-
-    expect(pushMock).toHaveBeenCalledWith("/planner/");
-  });
-
-  test("my profile goes to the profile page", async () => {
-    const wrapper = mountHeader();
-    await flushPromises();
-
-    await menuItem(wrapper, "My Profile")?.trigger("click");
-
-    expect(pushMock).toHaveBeenCalledWith("/profile/");
-  });
-});
-
 describe("HeaderComponent - A11Y", () => {
   test("the menu toggle is a real button with an accessible name", () => {
     // Mount the wrapper
@@ -151,7 +123,7 @@ describe("HeaderComponent - A11Y", () => {
     await flushPromises();
 
     // The name is hidden text inside the button, so it is read even without a profile picture
-    const button = wrapper.find(".wlk-drop-down button");
+    const button = wrapper.find(".header--profile");
     expect(button.exists()).toBe(true);
     expect(button.find(".hidden-visually").text()).toBe("Open your account menu");
 

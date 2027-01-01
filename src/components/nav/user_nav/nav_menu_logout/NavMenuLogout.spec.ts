@@ -1,6 +1,6 @@
 import {describe, expect, test} from "vitest";
 import {mount} from "@vue/test-utils";
-import {NavMenuLogout} from ".";
+import {NavMenuLogout} from "./index.ts";
 import i18n from "@/i18n.ts";
 
 function mountLogout() {

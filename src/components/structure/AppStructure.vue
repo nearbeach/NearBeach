@@ -2,8 +2,9 @@
 import {computed, onMounted} from 'vue';
 import {useNavStore} from "@/stores/nav/nav.ts";
 import SkipLinks from "@/components/skip_links/SkipLinks.vue";
-import NavComponent from "@/components/nav/NavComponent.vue";
+import NavComponent from "../nav/nav_component/NavComponent.vue";
 import HeaderComponent from "@/components/header/HeaderComponent.vue";
+import {UserNav} from "@/components/nav/user_nav";
 
 // Stores
 const navStore = useNavStore();
@@ -25,6 +26,7 @@ const mainClass = computed(() =>
 	<SkipLinks/>
 	<HeaderComponent/>
 	<NavComponent/>
+	<UserNav/>
 	<main id="main" :class="mainClass" aria-labelledby="main-title" role="main">
 		<RouterView v-slot="{ Component }">
 			<transition name="fade" mode="out-in">

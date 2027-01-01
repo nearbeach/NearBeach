@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
-import {NavMenu} from ".";
+import {NavMenu} from "./index.ts";
 import {NavMenuItem} from "./nav_menu_item";
 import { createPinia, setActivePinia } from "pinia";
 import { createRouter, createWebHistory } from "vue-router";

@@ -1,11 +1,9 @@
 <script lang="ts" setup>
 import {useNavStore} from '@/stores/nav/nav.ts';
 import {Menu} from '@lucide/vue'
-import {computed, ref} from 'vue';
-import router from '@/router/router.ts';
+import {computed} from 'vue';
 import {useUserStore} from '@/stores/user/user.ts';
 import ProfilePicture from '@/components/prefab/profile_picture/ProfilePicture.vue';
-import {WlkDropDown, WlkDropDownItem} from "whelk-ui";
 import {useI18n} from "petite-vue-i18n";
 
 // Define i18n
@@ -15,9 +13,6 @@ const {t} = useI18n();
 const navStore = useNavStore();
 const userStore = useUserStore();
 
-// Define Refs
-const dropdownModel = ref<boolean>(false);
-
 // Computed
 const toggleMenuText = computed(() => {
 	return navStore.isNavOpen
@@ -25,19 +20,17 @@ const toggleMenuText = computed(() => {
 		: 'Open Navigation Menu';
 });
 
-// Define Methods
-function logout(): void {
-    window.location.href = "/logout/";
-}
+const profileLabel = computed<string>(() => {
+	return t('header.profile_aria_label');
+})
 
-function navigate(url: string) {
-    router.push(`/${url}/`);
-
-    dropdownModel.value = false;
-}
-
+// Define functions
 function openNav(): void {
 	navStore.toggleNav();
+}
+
+function openUserNav(): void {
+	navStore.toggleUserNav();
 }
 </script>
 
@@ -51,25 +44,14 @@ function openNav(): void {
 			</button>
 		</div>
 		<div class="nearbeach-logo" aria-hidden="true"></div>
-        <WlkDropDown v-model="dropdownModel">
-            <template v-slot:button>
-			    <ProfilePicture :url="userStore.profile_picture_path" :name="userStore.first_name"/>
-			    <!-- The drop down has no label prop, so name its button with hidden text -->
-			    <span class="hidden-visually">{{t("header.profile_aria_label")}}</span>
-            </template>
-            <template v-slot:drop-down-items>
-				<WlkDropDownItem v-on:click="navigate('planner')">
-					{{t("header.my_planner")}}
-				</WlkDropDownItem>
-				<WlkDropDownItem v-on:click="navigate('profile')">
-					{{t("header.my_profile")}}
-				</WlkDropDownItem>
-				<WlkDropDownItem v-on:click="logout">
-					{{t("header.logout")}}
-				</WlkDropDownItem>
-            </template>
-
-        </WlkDropDown>
+		<button class="header--profile"
+			type="button"
+			:aria-label="profileLabel"
+			v-on:click="openUserNav"
+		>
+			<ProfilePicture :url="userStore.profile_picture_path" :name="userStore.first_name"/>
+			<span class="hidden-visually">{{t("header.profile_aria_label")}}</span>
+		</button>
 	</header>
 </template>
 
