@@ -15,6 +15,8 @@ class ApiAdminPermissionTests(BaseApiClass, APITestCase):
             self.URLTest("/api/v1/organisation/", {}, 200, "GET"),
             self.URLTest("/api/v1/organisation/1/", {}, 200, "GET"),
             self.URLTest("/api/v1/organisation/2/", {}, 404, "GET"),
+            self.URLTest("/api/v1/organisation/1/associated_objects/", {}, 200, "GET"),
+            self.URLTest("/api/v1/organisation/2/associated_objects/", {}, 404, "GET"),
             #########
             # UPDATE
             #########

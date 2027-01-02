@@ -9,6 +9,7 @@
   "add_relationship.label": "関係を追加する",
   "add_relationship.parent_object_of": "親オブジェクトです",
   "add_relationship.relates": "関連する",
+  "associated_objects.no_objects": "関連オブジェクトなし",
   "audit_component.action_close": "クローズ",
   "audit_component.action_create": "作成",
   "audit_component.action_delete": "削除",

@@ -290,7 +290,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         )
 
     @destination_permission(min_permission_level=1)
-    def list(self, request, *args, **kwargs) -> Response:
+    def list(self, request: AuthenticatedRequest , *args, **kwargs) -> Response:
         """Method for getting a list of all projects through search"""
         project_service = ProjectService(destination="project", location_id=0)
         project_results = project_service.get_object_list(request)

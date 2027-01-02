@@ -1,5 +1,6 @@
 """Serializers for administering the statuses of projects, tasks, requirements and requirement items"""
 from typing import Any, Dict, cast
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 

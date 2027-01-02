@@ -1,3 +1,5 @@
+from rest_framework.pagination import PageNumberPagination
+
 from NearBeach.api_docs import apply_schema
 from NearBeach.api_docs.api_v1.organisation_docs import ORGANISATION_SCHEMA
 from NearBeach.services.NoteService import NoteService
@@ -13,6 +15,8 @@ from NearBeach.models import Organisation
 from NearBeach.serializers.organisation_serializer import OrganisationSerializer
 from NearBeach.services.abstraction.object_services_abstraction import AuthenticatedRequest
 from NearBeach.services.organisation.OrganisationService import OrganisationService
+from NearBeach.serializers.object_data.generic_object_serializer import GenericObjectSerializer
+from NearBeach.services.AssociatedObjectService import AssociatedObjectService
 
 
 @apply_schema(ORGANISATION_SCHEMA)
@@ -21,6 +25,27 @@ class OrganisationViewSet(viewsets.ModelViewSet):
     queryset = Organisation.objects.filter(is_deleted=False)
     serializer_class = OrganisationSerializer
     http_method_names = ['get', 'post', 'patch', 'delete']
+
+    @object_permission(min_permission_level=1)
+    @action(
+        methods=["GET"],
+        detail=True,
+        url_path="associated_objects",
+        pagination_class=PageNumberPagination,
+    )
+    def associated_objects(self, request, pk, *args, **kwargs) -> Response:
+        associated_object_service = AssociatedObjectService(destination="organisation", location_id=pk, parent_id=0)
+        associated_object_results = associated_object_service.get_object_list(request)
+
+        page = self.paginate_queryset(associated_object_results)
+        if page is not None:
+            serializer = GenericObjectSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        return Response(
+            data={"Issue with pagination of object"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 
     @staticmethod
     @destination_permission(min_permission_level=3)
