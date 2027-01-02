@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from "petite-vue-i18n";
-import {required, WlkButton, WlkModalFooter, WlkTextInput} from "whelk-ui";
+import {required, WlkButton, WlkModalFooter, WlkTextInput, url} from "whelk-ui";
 import {computed, ref} from "vue";
 import {getCsrfToken} from "@/composables/getCsrfToken.ts";
 import {safeFetch} from "@/composables/safeFetch.ts";
@@ -8,6 +8,7 @@ import {useDocumentationStore} from "@/stores/documentation/documentation.ts";
 import type {DocumentItemInterface} from "@/utils/interfaces/documents/DocumentItemInterface.ts";
 import {useErrorStore} from "@/stores/error/error.ts";
 import {getObjectUrl} from "@/composables/getObjectUrl.ts";
+import {failedValidation} from "@/composables/failedValidation.ts";
 
 // Define i18n
 const {t} = useI18n();
@@ -21,15 +22,21 @@ const errorStore = useErrorStore();
 
 // Define refs
 const descriptionModel = ref("");
+const isButtonDisabled = ref(true);
 const newLinkModel = ref("");
 
-// Define computed
-const isCreateDisabled = computed(() => {
-	return newLinkModel.value === "";
-})
+// Define data
+const fieldValidation: Record<string, boolean> = {
+	newLinkModel: false,
+};
 
 // Define function
 async function createNewLink() {
+	if (failedValidation(fieldValidation)) {
+		// Nothing to do
+		return;
+	}
+
 	// Define parent folder id
 	const parent_folder_id = documentationStore.currentFolderId === 0 ? null : documentationStore.currentFolderId;
 
@@ -91,14 +98,25 @@ async function createNewLink() {
 	emit("closeModal");
 }
 
+function updateValidation(field: string, value: boolean): void {
+	// Updated the field
+	fieldValidation[field] = value
+
+	// Define if everything is filled out
+	isButtonDisabled.value = Object.values(fieldValidation).some((value) => {
+		return !value;
+	});
+}
+
 </script>
 
 <template>
 	<WlkTextInput class="compact"
 	              placeholder="https://nearbeach.org/"
 	              :label="t('new_link.url')"
-	              :validationRules="[required(), ]"
+	              :validationRules="[required(), url()]"
 	              v-model="newLinkModel"
+				  v-on:change="(event: { isValid: boolean }) => (updateValidation('newLinkModel', event.isValid))"
 	/>
 	<WlkTextInput class="compact"
 	              :label="t('new_link.description')"
@@ -114,7 +132,7 @@ async function createNewLink() {
 		</WlkButton>
 		<WlkButton
 			class="compact primary"
-			:disabled="isCreateDisabled"
+			:disabled="isButtonDisabled"
 			v-on:click="createNewLink"
 		>
 			{{ t("new_link.create_new_link") }}
