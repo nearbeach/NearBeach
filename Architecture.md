@@ -76,6 +76,8 @@ GDPR: `settings.AUDIT_RETENTION_DAYS` (env var, default 730) + `python3 manage.p
 
 Fixture conventions: `docs/007-misc/fixtures/fixture-object-assignment.rst`.
 
+**Associated objects** (`services/AssociatedObjectService.py`): the projects, tasks and requirements of an organisation the user can reach through their groups, one `UNION ALL` sorted by title and serialized with `GenericObjectSerializer`. `GET /api/v1/organisation/{id}/associated_objects/` lists all of them; `GET /api/v1/organisation/{org}/customer/{id}/associated_objects/` only those with a live customer-link `ObjectAssignment` row for that customer (404 unless the customer is a live one of that organisation, since the decorator only checks the organisation). Frontend: `components/organisation/organisation_page/associated_objects/`, shared by the organisation and customer pages (the customer page sets `objectStore.destination = "customer"`).
+
 ### Scheduled objects
 `ScheduledObject` (schedule: frequency, window, repeat limit) points at an `ObjectTemplate` (`type` + `json`: description, organisation, start/end datetimes, `kanban_card_setup`); group access lives on `ObjectTemplateGroup`, not `ObjectAssignment`, so the viewset uses its own `@scheduled_object_permission` (`decorators/check_user_permissions/`) against `PermissionSet.schedule_object`. API: `/api/v1/scheduled_object/` (`ScheduledObjectService`). Due-date rules are pure functions in `utils/scheduled_object/frequency.py`; `python3 manage.py runscheduler` (`ScheduledObjectRunService`) creates today's Project/Task/KanbanCard objects, run it daily from cron (`updatecrontab` installs the entry). Frontend: `components/scheduled_object/` (shared form, new, detail pages; the list reuses `SearchPage`).
 

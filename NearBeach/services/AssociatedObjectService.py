@@ -4,7 +4,7 @@ from django.db.models import QuerySet, F, Value
 from django.db.models.functions import JSONObject
 
 from NearBeach.services.abstraction.object_services_abstraction import ObjectServiceAbstraction
-from NearBeach.models import ObjectAssignment, UserGroup
+from NearBeach.models import Customer, ObjectAssignment, UserGroup
 from NearBeach.services.abstraction.object_services_abstraction import AuthenticatedRequest, ServiceResponse
 from NearBeach.utils.dicts.object_dict import OBJECT_DICT
 
@@ -63,6 +63,18 @@ class AssociatedObjectService(ObjectServiceAbstraction):
 
     def get_list(self, request: AuthenticatedRequest) -> ServiceResponse:
         raise NotImplementedError  # Method not required in current class
+
+    def customer_exists(self) -> bool:
+        """The customer (location_id) is live and belongs to the organisation (parent_id).
+
+        The permission decorator only checks the organisation in the url, so a customer lookup has to make sure
+        the customer is one of that organisation's before listing anything.
+        """
+        return Customer.objects.filter(
+            pk=self.location_id,
+            organisation_id=self.parent_id,
+            is_deleted=False,
+        ).exists()
 
     def get_object_list(self, request: AuthenticatedRequest) -> QuerySet[Any]:
         object_assignment = ObjectAssignment.objects.filter(

@@ -10,6 +10,8 @@ from rest_framework.test import APIClient
 from NearBeach.models.audit_log import AuditLog
 from NearBeach.models.planner_event import PlannerEvent
 from NearBeach.models.task import Task
+from rest_framework.test import APITestCase
+
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 
 URL = "/api/v1/planner_event/"
@@ -27,7 +29,7 @@ def event_body(**overrides):
     return body
 
 
-class PlannerEventCrudTests(BaseApiClass):
+class PlannerEventCrudTests(BaseApiClass, APITestCase):
     username = "admin"
     password = "Test1234$"
 

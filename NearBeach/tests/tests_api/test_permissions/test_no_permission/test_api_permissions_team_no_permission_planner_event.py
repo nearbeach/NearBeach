@@ -4,10 +4,12 @@ Planner events are private to their owner, so every role can use the endpoint - 
 user can read the object they link the event to. Fixture data: project 1 is admin only, project 2 belongs to
 group 2. This role: neither project readable. Event 999 does not exist.
 """
+from rest_framework.test import APITestCase
+
 from NearBeach.tests.utils.BaseApiClass import BaseApiClass
 
 
-class ApiTeamNoPermissionPlannerEventPermissionTests(BaseApiClass):
+class ApiTeamNoPermissionPlannerEventPermissionTests(BaseApiClass, APITestCase):
     username = "team_no_permissions"
     password = "Test1234$"
 

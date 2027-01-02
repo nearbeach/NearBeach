@@ -5,7 +5,7 @@ export const useNavStore = defineStore("nav", {
   state: () => {
     return {
       isNavOpen: false,
-      isUserNavOpen: true,
+      isUserNavOpen: false,
     };
   },
   actions: {

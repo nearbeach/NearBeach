@@ -35,3 +35,44 @@ describe('Nav - check "toggleNav" action works', () => {
 		expect(nav.isNavOpen).toBe(false);
 	});
 });
+
+describe('Nav - check "toggleUserNav" action works', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	test("the user menu starts closed", () => {
+		const nav = useNavStore();
+
+		expect(nav.isUserNavOpen).toBe(false);
+	});
+
+	test("toggleUserNav opens the user menu and closes the main menu", () => {
+		const nav = useNavStore();
+		nav.isNavOpen = true;
+
+		nav.toggleUserNav();
+
+		expect(nav.isUserNavOpen).toBe(true);
+		expect(nav.isNavOpen).toBe(false);
+	});
+
+	test("toggleUserNav closes an open user menu", () => {
+		const nav = useNavStore();
+		nav.isUserNavOpen = true;
+
+		nav.toggleUserNav();
+
+		expect(nav.isUserNavOpen).toBe(false);
+	});
+
+	test("opening the main menu closes the user menu", () => {
+		const nav = useNavStore();
+		nav.isUserNavOpen = true;
+
+		nav.toggleNav();
+
+		expect(nav.isNavOpen).toBe(true);
+		expect(nav.isUserNavOpen).toBe(false);
+	});
+});

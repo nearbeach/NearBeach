@@ -14,6 +14,9 @@ class ApiTeamInternPermissionTests(BaseApiClass, APITestCase):
             #########
             self.URLTest("/api/v1/organisation/1/customer/", {}, 200, "GET"),
             self.URLTest("/api/v1/organisation/1/customer/1/", {}, 200, "GET"),
+            self.URLTest("/api/v1/organisation/1/customer/1/associated_objects/", {}, 200, "GET"),
+            self.URLTest("/api/v1/organisation/1/customer/99/associated_objects/", {}, 404, "GET"),
+            self.URLTest("/api/v1/organisation/2/customer/1/associated_objects/", {}, 404, "GET"),
             self.URLTest("/api/v1/organisation/1/customer/99/", {}, 404, "GET"),
             self.URLTest("/api/v1/organisation/2/customer/", {}, 404, "GET"),
             #########

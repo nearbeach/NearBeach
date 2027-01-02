@@ -1,4 +1,4 @@
-"""AssociatedObjectService called directly - covers the customer lookup, which has no route yet.
+"""AssociatedObjectService called directly - the object lookups and the customer-belongs-to-organisation check.
 
 Fixture data (NearBeach_basic_setup.json):
  - organisation 1 owns customers 1 and 2, projects 1-2, tasks 1-2 and requirements 1-2
@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from django.contrib.auth.models import User
 from django.test import TestCase
 
+from NearBeach.models.customer import Customer
 from NearBeach.models.object_assignment.object_assignment import ObjectAssignment
 from NearBeach.models.project import Project
 from NearBeach.services.AssociatedObjectService import AssociatedObjectService
@@ -64,6 +65,25 @@ class AssociatedObjectServiceTests(TestCase):
         Project.objects.filter(pk=1).update(is_deleted=True)
 
         self.assertEqual(self._customer_objects(), set())
+
+    def test_customer_exists_only_for_a_live_customer_of_that_organisation(self):
+        cases = {
+            "customer of the organisation": (1, 1, True),
+            "unknown customer": (99, 1, False),
+            "other organisation": (1, 2, False),
+        }
+        for name, (customer_id, organisation_id, expected) in cases.items():
+            with self.subTest(name):
+                service = AssociatedObjectService(
+                    destination="customer", location_id=customer_id, parent_id=organisation_id,
+                )
+                self.assertIs(service.customer_exists(), expected)
+
+    def test_a_deleted_customer_does_not_exist(self):
+        Customer.objects.filter(pk=1).update(is_deleted=True)
+        service = AssociatedObjectService(destination="customer", location_id=1, parent_id=1)
+
+        self.assertFalse(service.customer_exists())
 
     def test_unused_service_methods_are_not_implemented(self):
         service = AssociatedObjectService(destination="organisation", location_id=1)

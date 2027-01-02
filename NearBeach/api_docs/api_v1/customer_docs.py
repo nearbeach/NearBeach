@@ -11,6 +11,7 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, OpenApiType
 from NearBeach.serializers.customer_serializer import (
     CustomerSerializer,
 )
+from NearBeach.serializers.object_data.generic_object_serializer import GenericObjectSerializer
 
 TAGS = ["Customer"]
 
@@ -61,6 +62,16 @@ CUSTOMER_SCHEMA = {
         "is deleted. It must be an object and the saved result is limited to 64KB.",
         request=CustomerSerializer,
         responses=_responses({200: CustomerSerializer}, 400, 403, 404),
+    ),
+    "associated_objects": _doc(
+        "List a customer's associated objects",
+        "Paginated projects, tasks and requirements of the organisation that are linked to this customer "
+        "and that the user can see through their groups, sorted by title. 404 if the customer does not "
+        "belong to the organisation in the url.",
+        responses={
+            **_responses({200: GenericObjectSerializer(many=True)}, 403),
+            404: OpenApiResponse(description="Customer not found, or invalid page number"),
+        },
     ),
     "destroy": _doc(
         "Delete a customer",
