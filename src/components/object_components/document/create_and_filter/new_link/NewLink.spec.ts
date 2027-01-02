@@ -27,6 +27,8 @@ function mockResponse(overrides = {}) {
 async function fillIn(wrapper: ReturnType<typeof mountNewLink>) {
   const inputs = wrapper.findAll("input");
   await inputs[0].setValue("https://nearbeach.org/");
+  // whelk-ui validates on blur/keyup, not on input
+  await inputs[0].trigger("blur");
   await inputs[1].setValue("My link");
 }
 
@@ -48,7 +50,9 @@ describe("NewLink", () => {
 
     expect(create().attributes("disabled")).toBeDefined();
 
-    await wrapper.findAll("input")[0].setValue("https://nearbeach.org/");
+    const urlInput = wrapper.findAll("input")[0];
+    await urlInput.setValue("https://nearbeach.org/");
+    await urlInput.trigger("blur");
 
     expect(create().attributes("disabled")).toBeUndefined();
   });

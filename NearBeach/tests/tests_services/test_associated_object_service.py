@@ -29,7 +29,7 @@ class AssociatedObjectServiceTests(TestCase):
 
     def _customer_objects(self, customer_id=1):
         service = AssociatedObjectService(destination="customer", location_id=customer_id, parent_id=1)
-        return {(row["object_type"], row["object_id"]) for row in service.get_object_list(self.request)}
+        return {(row["object_type"], row["id"]) for row in service.get_object_list(self.request)}
 
     def test_organisation_lookup_returns_every_visible_object(self):
         service = AssociatedObjectService(destination="organisation", location_id=1)
@@ -37,7 +37,7 @@ class AssociatedObjectServiceTests(TestCase):
         results = service.get_object_list(self.request)
 
         self.assertEqual(
-            {(row["object_type"], row["object_id"]) for row in results},
+            {(row["object_type"], row["id"]) for row in results},
             {("project", 1), ("project", 2), ("task", 1), ("task", 2), ("requirement", 1), ("requirement", 2)},
         )
 

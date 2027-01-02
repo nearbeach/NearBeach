@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { WlkTabs } from "whelk-ui";
 import { useObjectMetaDataStore } from "@/stores/object_meta_data/object_meta_data.ts";
+import { useObjectStore } from "@/stores/object/object.ts";
 import i18n from "@/i18n.ts";
 import { CustomerPage } from "./index.ts";
 import { CustomerInformation } from "./customer_infomration";
@@ -37,6 +38,15 @@ describe("CustomerPage", () => {
     const info = wrapper.findComponent(CustomerInformation);
     expect(info.props("customerId")).toBe("5");
     expect(info.props("id")).toBe("9");
+  });
+
+  test("points the object store at this customer so child components load its data", () => {
+    mountPage();
+
+    const objectStore = useObjectStore();
+    expect(objectStore.destination).toBe("customer");
+    expect(objectStore.id).toBe(5);
+    expect(objectStore.parent_id).toBe(9);
   });
 
   test("offers the associated objects tab", () => {

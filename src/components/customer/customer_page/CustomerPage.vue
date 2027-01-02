@@ -35,6 +35,7 @@ const objectMetaDataStore = useObjectMetaDataStore();
 onMounted(() => {
     // Update the stores
 	objectMetaDataStore.updateObjectStatus("customer");
+    objectStore.destination = "customer";
     objectStore.parent_id = parseInt(props.parentId);
     objectStore.id = parseInt(props.id);
 });

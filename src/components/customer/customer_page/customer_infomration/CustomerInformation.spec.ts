@@ -37,7 +37,7 @@ async function mountLoaded() {
   const fetchSpy = mockFetch(200, customer);
   const wrapper = mount(CustomerPage, {
     props: { parentId: "3", id: "9" },
-    global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+    global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub, AssociatedObjects: true } },
   });
   await flushPromises();
   fetchSpy.mockClear();
@@ -61,7 +61,7 @@ describe("CustomerPage", () => {
       const fetchSpy = mockFetch(200, customer);
       const wrapper = mount(CustomerPage, {
         props: { parentId: "3", id: "9" },
-        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub, AssociatedObjects: true } },
       });
       await flushPromises();
 
@@ -86,7 +86,7 @@ describe("CustomerPage", () => {
       mockFetch(404);
       mount(CustomerPage, {
         props: { parentId: "3", id: "9" },
-        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub, AssociatedObjects: true } },
       });
       await flushPromises();
 
@@ -97,7 +97,7 @@ describe("CustomerPage", () => {
       mockFetch(500);
       mount(CustomerPage, {
         props: { parentId: "3", id: "9" },
-        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub } },
+        global: { plugins: [i18n], stubs: { RouterLink: RouterLinkStub, AssociatedObjects: true } },
       });
       await flushPromises();
 
