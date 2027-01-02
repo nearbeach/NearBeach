@@ -5,6 +5,7 @@ import { ProfilePictureUpload } from '@/components/profile/profile_picture';
 import { ProfilePassword } from '@/components/profile/profile_password';
 import { ProfileTwoFactor } from '@/components/profile/profile_two_factor';
 import { ProfileOAuthApplications } from '@/components/profile/profile_oauth_applications';
+import { ProfileCalendarSync } from '@/components/profile/profile_calendar_sync';
 
 const { t } = useI18n();
 </script>
@@ -17,6 +18,7 @@ const { t } = useI18n();
         <ProfilePictureUpload />
         <ProfilePassword />
         <ProfileTwoFactor />
+        <ProfileCalendarSync />
         <ProfileOAuthApplications />
     </div>
 </template>

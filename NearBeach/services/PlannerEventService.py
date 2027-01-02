@@ -4,11 +4,12 @@ from datetime import timezone as dt_timezone
 from typing import Optional
 
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Prefetch, QuerySet
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import status
 
+from NearBeach.models.calendar_sync import PlannerEventSync
 from NearBeach.models.planner_event import PlannerEvent
 from NearBeach.serializers.planner_event_serializer import PlannerEventSerializer
 from NearBeach.services.abstraction.object_services_abstraction import (
@@ -17,6 +18,7 @@ from NearBeach.services.abstraction.object_services_abstraction import (
     ServiceResponse,
 )
 from NearBeach.services.AuditService import AuditService
+from NearBeach.services.calendar_sync.CalendarSyncService import CalendarSyncService
 
 
 class PlannerEventService(ObjectServiceAbstraction):
@@ -31,7 +33,14 @@ class PlannerEventService(ObjectServiceAbstraction):
         return (
             PlannerEvent.objects.filter(is_deleted=False, owner=request.user)
             .select_related("project", "task", "requirement", "requirement_item")
-            .prefetch_related("invitees")
+            .prefetch_related(
+                "invitees",
+                Prefetch(
+                    "calendar_sync",
+                    queryset=PlannerEventSync.objects.filter(is_deleted=False),
+                    to_attr="live_syncs",
+                ),
+            )
         )
 
     def create(self, request: AuthenticatedRequest) -> ServiceResponse:
@@ -50,6 +59,7 @@ class PlannerEventService(ObjectServiceAbstraction):
                 creation_user=request.user,
             )
             AuditService.record_create(request, self.destination, created)
+            CalendarSyncService.event_changed(created.pk)
 
         if created.send_invite:
             # TODO: send the calendar invite (.ics attached, via AsyncEmailService) to created.invitees
@@ -70,6 +80,7 @@ class PlannerEventService(ObjectServiceAbstraction):
                 date_modified=timezone.now(),
             )
             AuditService.record_delete(request, self.destination, self.location_id)
+            CalendarSyncService.event_changed(int(self.location_id))
 
         return {}, status.HTTP_204_NO_CONTENT
 
@@ -126,6 +137,7 @@ class PlannerEventService(ObjectServiceAbstraction):
             before = AuditService.snapshot(locked)
             saved = serializer.save(change_user=request.user)
             AuditService.record_update(request, self.destination, before, saved)
+            CalendarSyncService.event_changed(saved.pk)
 
         if saved.send_invite:
             # TODO: send the calendar invite (.ics attached, via AsyncEmailService) to saved.invitees

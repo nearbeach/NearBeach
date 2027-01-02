@@ -1,3 +1,4 @@
+from django.http import HttpResponseRedirect
 from drf_spectacular.utils import extend_schema
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -5,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from NearBeach.services.profile.CalendarSyncProfileService import CalendarSyncProfileService
 from NearBeach.services.profile.OAuthApplicationService import OAuthApplicationService
 from NearBeach.services.profile.ProfileService import ProfileService
 from NearBeach.services.profile.TwoFactorService import TwoFactorService
@@ -97,3 +99,41 @@ class ProfileOAuthApplicationSecretView(ProfileBaseView):
 
     def post(self, request, pk, *args, **kwargs):
         return self.respond(OAuthApplicationService.regenerate_secret(request, pk))
+
+
+class ProfileCalendarSyncView(ProfileBaseView):
+    def get(self, request, *args, **kwargs):
+        return self.respond(CalendarSyncProfileService.get(request))
+
+    def patch(self, request, *args, **kwargs):
+        return self.respond(CalendarSyncProfileService.update(request))
+
+
+class ProfileCalendarSyncRetryView(ProfileBaseView):
+    throttle_classes = [ProfileSensitiveThrottle]
+
+    def post(self, request, *args, **kwargs):
+        return self.respond(CalendarSyncProfileService.retry(request))
+
+
+class ProfileCalendarSyncProviderView(ProfileBaseView):
+    def delete(self, request, provider: str, *args, **kwargs):
+        return self.respond(CalendarSyncProfileService.disconnect(request, provider))
+
+
+class ProfileCalendarSyncConnectView(ProfileBaseView):
+    """GET profile/calendar_sync/<provider>/connect/ - a browser navigation, so it answers with a redirect"""
+
+    throttle_classes = [ProfileSensitiveThrottle]
+
+    def get(self, request, provider: str, *args, **kwargs):
+        return HttpResponseRedirect(CalendarSyncProfileService.connect_url(request, provider))
+
+
+class ProfileCalendarSyncCallbackView(ProfileBaseView):
+    """Where Google/Microsoft send the browser back to"""
+
+    throttle_classes = [ProfileSensitiveThrottle]
+
+    def get(self, request, provider: str, *args, **kwargs):
+        return HttpResponseRedirect(CalendarSyncProfileService.finish_connect(request, provider))

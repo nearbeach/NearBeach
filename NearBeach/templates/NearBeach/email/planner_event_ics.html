@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ heading }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family: sans-serif; font-size: 16px;">
+    <h1 style="font-weight: lighter;">{{ heading }}</h1>
+    <p><strong>{{ event_title }}</strong></p>
+    <p>{{ event_when }}</p>
+    {% if object_url %}<p><a href="{{ object_url }}">{{ object_url }}</a></p>{% endif %}
+    <p>{{ explanation }}</p>
+</body>
+</html>

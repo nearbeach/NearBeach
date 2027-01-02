@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from NearBeach.models.calendar_sync import PlannerEventSync
 from NearBeach.models.planner_event import PlannerEvent
 from NearBeach.utils.api.get_parent_object import get_parent_object
 from NearBeach.utils.permission_cache import get_object_permission
@@ -25,6 +26,7 @@ class PlannerEventSerializer(serializers.ModelSerializer[PlannerEvent]):
     object_destination = serializers.SerializerMethodField()
     object_id = serializers.SerializerMethodField()
     object_title = serializers.SerializerMethodField()
+    sync_status = serializers.SerializerMethodField()
 
     class Meta:
         model = PlannerEvent
@@ -44,6 +46,7 @@ class PlannerEventSerializer(serializers.ModelSerializer[PlannerEvent]):
             "object_destination",
             "object_id",
             "object_title",
+            "sync_status",
         ]
         read_only_fields = ["id"]
 
@@ -66,6 +69,16 @@ class PlannerEventSerializer(serializers.ModelSerializer[PlannerEvent]):
     def get_object_title(self, instance: PlannerEvent) -> Optional[str]:
         linked = self._linked(instance)
         return str(linked[1].title) if linked else None
+
+    @staticmethod
+    def get_sync_status(instance: PlannerEvent) -> Optional[Dict[str, str]]:
+        """Where the copy in the user's calendar is up to; null when sync is off or it was never queued"""
+        syncs = getattr(instance, "live_syncs", None)
+        if syncs is None:
+            syncs = list(PlannerEventSync.objects.filter(event=instance, is_deleted=False))
+        if not syncs:
+            return None
+        return {"target": str(syncs[0].target), "status": str(syncs[0].status)}
 
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         """End must follow start, exactly one linked object, and the user must be able to read that object"""

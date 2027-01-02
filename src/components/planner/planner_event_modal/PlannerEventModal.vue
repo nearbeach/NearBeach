@@ -42,6 +42,7 @@ const title = ref<string>("");
 
 // Define computed
 const isEdit = computed(() => plannerStore.editingEvent !== null);
+const syncStatus = computed(() => plannerStore.editingEvent?.sync_status?.status ?? null);
 const modalClass = computed(() => plannerStore.showEventModal ? "open" : "");
 
 const isSaveDisabled = computed(() =>
@@ -151,6 +152,14 @@ watch(() => plannerStore.showEventModal, async (isOpen) => {
 			{{ t('planner_event_modal.all_day') }}
 		</label>
 		<WlkTextArea :label="t('planner_event_modal.notes')" v-model="notes"/>
+		<p
+			v-if="syncStatus"
+			class="planner-event-modal--sync"
+			:class="`planner-event-modal--sync-${syncStatus}`"
+			:role="syncStatus === 'failed' ? 'alert' : 'status'"
+		>
+			{{ t(`planner_event_modal.sync_${syncStatus}`) }}
+		</p>
 		<WlkModalFooter>
 			<WlkButton class="danger" @click="closeModal">{{ t('planner_event_modal.close') }}</WlkButton>
 			<WlkButton v-if="isEdit" class="danger" @click="remove">{{ t('planner_event_modal.delete') }}</WlkButton>
@@ -176,6 +185,16 @@ watch(() => plannerStore.showEventModal, async (isOpen) => {
 .planner-event-modal--all-day {
 	display: block;
 	margin: 0.5rem 0;
+}
+
+.planner-event-modal--sync {
+	font-size: 0.9rem;
+	margin: 0.5rem 0 0;
+}
+
+.planner-event-modal--sync-failed {
+	color: var(--text-red);
+	font-weight: bold;
 }
 
 .wlk-modal-footer {

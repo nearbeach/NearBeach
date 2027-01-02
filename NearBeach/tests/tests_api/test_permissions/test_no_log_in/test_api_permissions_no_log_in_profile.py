@@ -15,6 +15,12 @@ class ApiNoLogInProfilePermissionTests(BaseApiClass, APITestCase):
             self.URLTest("/api/v1/profile/two_factor/", {}, 403, "GET"),
             self.URLTest("/api/v1/profile/two_factor/totp_begin/", {}, 403, "POST"),
             self.URLTest("/api/v1/profile/oauth_applications/", {}, 403, "GET"),
+            self.URLTest("/api/v1/profile/calendar_sync/", {}, 403, "GET"),
+            self.URLTest("/api/v1/profile/calendar_sync/", {"method": "off"}, 403, "PATCH"),
+            self.URLTest("/api/v1/profile/calendar_sync/retry/", {}, 403, "POST"),
+            self.URLTest("/api/v1/profile/calendar_sync/google/", {}, 403, "DELETE"),
+            self.URLTest("/api/v1/profile/calendar_sync/google/connect/", {}, 403, "GET"),
+            self.URLTest("/api/v1/profile/calendar_sync/google/callback/", {}, 403, "GET"),
             self.URLTest("/api/v1/profile/oauth_applications/", {}, 403, "POST"),
             self.URLTest("/api/v1/profile/oauth_applications/1/", {}, 403, "DELETE"),
         ]

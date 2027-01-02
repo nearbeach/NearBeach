@@ -187,6 +187,19 @@ SITE_URL = os.environ.get("SITE_URL", "")
 # team confirms the period. Run prune_audit on a schedule (cron) - NearBeach has no task runner.
 AUDIT_RETENTION_DAYS = int(os.environ.get("AUDIT_RETENTION_DAYS", 730))
 
+# My Planner -> the user's own calendar (see Architecture.md > My Planner). A provider is offered in My Profile
+# only when both its client id and secret are set.
+GOOGLE_CALENDAR_CLIENT_ID = os.getenv("GOOGLE_CALENDAR_CLIENT_ID", "")
+GOOGLE_CALENDAR_CLIENT_SECRET = os.getenv("GOOGLE_CALENDAR_CLIENT_SECRET", "")
+MICROSOFT_CALENDAR_CLIENT_ID = os.getenv("MICROSOFT_CALENDAR_CLIENT_ID", "")
+MICROSOFT_CALENDAR_CLIENT_SECRET = os.getenv("MICROSOFT_CALENDAR_CLIENT_SECRET", "")
+MICROSOFT_CALENDAR_TENANT = os.getenv("MICROSOFT_CALENDAR_TENANT", "common")
+# Fernet key for the stored refresh tokens (python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())").
+# Falls back to a key derived from SECRET_KEY, so rotating SECRET_KEY then means users reconnect.
+CALENDAR_TOKEN_KEY = os.getenv("CALENDAR_TOKEN_KEY", "")
+# Push in a background thread after the commit. Tests set this to False to push inline.
+CALENDAR_SYNC_ASYNC = 'test' not in sys.argv
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',

@@ -88,4 +88,27 @@ describe("PlannerEventModal", () => {
 
         expect(store.showEventModal).toBe(false);
     });
+    test("an event that could not reach the user's calendar says so", async () => {
+        const wrapper = mountModal();
+        usePlannerStore().openEventModal({
+            id: 4, title: "Plan", notes: "", all_day: false,
+            start_date: new Date(2026, 11, 14, 9).toISOString(),
+            end_date: new Date(2026, 11, 14, 10).toISOString(),
+            object_destination: "project", object_id: 2, object_title: "Big project",
+            sync_status: {target: "google", status: "failed"},
+        } as PlannerEventInterface);
+        await flushPromises();
+
+        const note = wrapper.find(".planner-event-modal--sync");
+        expect(note.attributes("role")).toBe("alert");
+        expect(note.text()).toContain("Could not be copied to your calendar");
+    });
+
+    test("no sync note is shown when calendar sync is off", async () => {
+        const wrapper = mountModal();
+        usePlannerStore().openEventModal(null);
+        await flushPromises();
+
+        expect(wrapper.find(".planner-event-modal--sync").exists()).toBe(false);
+    });
 });

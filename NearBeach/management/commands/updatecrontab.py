@@ -7,6 +7,12 @@ import logging
 LINE_COMMAND = "python3 {manage_path} runscheduler 2>&1\n"
 LINE_TEMPLATE = "{timestr} {cmd}"
 DEFAULT_TIME_STRING = "0 0 * * *"
+# (command, setting holding its schedule, default schedule)
+CRON_JOBS = (
+    ("runscheduler", "CRONTAB_TIMESTR", DEFAULT_TIME_STRING),
+    # Retries planner events that failed to reach the user's calendar
+    ("runcalendarsync", "CRONTAB_CALENDAR_SYNC_TIMESTR", "*/15 * * * *"),
+)
 ALLOWED_CHARS = set(string.digits + "/*-, ")
 DEFAULT_CRONTAB_PATH = "/etc/crontabs/nearbeach"
 
@@ -135,34 +141,35 @@ class Command(BaseCommand):
             # Missing base dir :O
             raise ValueError("BASE_DIR not set")
 
-        line_command = LINE_COMMAND.format(
-            manage_path=os.path.join(settings.BASE_DIR, "manage.py")
-        )
-
-        timestr = getattr(settings, "CRONTAB_TIMESTR", DEFAULT_TIME_STRING)
-        tab = ContabTime.from_string(timestr)
-        tab.validate()
-
+        manage_path = os.path.join(settings.BASE_DIR, "manage.py")
         with open(
             getattr(settings, "CRONTAB_PATH", DEFAULT_CRONTAB_PATH), "r+"
         ) as crontab:
             lines = crontab.readlines()
 
-            found_index = -1
-            for n, line in enumerate(lines):
-                if line.endswith(line_command):
-                    found_index = n
-                    break
+            for command, setting_name, default_timestr in CRON_JOBS:
+                line_command = f"python3 {manage_path} {command} 2>&1\n"
+                timestr = getattr(settings, setting_name, default_timestr)
+                tab = ContabTime.from_string(timestr)
+                tab.validate()
 
-            write_line = LINE_TEMPLATE.format(
-                timestr=timestr,
-                cmd=line_command,
-            )
+                found_index = -1
+                for n, line in enumerate(lines):
+                    if line.endswith(line_command):
+                        found_index = n
+                        break
 
-            if found_index == -1:
-                lines.append(write_line)
-            else:
-                lines[found_index] = write_line
+                write_line = LINE_TEMPLATE.format(
+                    timestr=timestr,
+                    cmd=line_command,
+                )
+
+                if found_index == -1:
+                    lines.append(write_line)
+                else:
+                    lines[found_index] = write_line
 
             crontab.seek(0)
             crontab.writelines(lines)
+            # A shorter schedule string would otherwise leave the old file's tail behind
+            crontab.truncate()

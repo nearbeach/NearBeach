@@ -14,9 +14,11 @@ export interface PlannerEventInterface {
     object_destination: string | null;
     object_id: number | null;
     object_title: string | null;
+    // Where the copy in the user's own calendar is up to; null when calendar sync is off
+    sync_status?: { target: string; status: "pending" | "synced" | "failed" } | null;
 }
 
 // What the modal sends when booking or changing time
 export type PlannerEventBodyType = Partial<
-    Omit<PlannerEventInterface, "id" | "object_destination" | "object_id" | "object_title">
+    Omit<PlannerEventInterface, "id" | "object_destination" | "object_id" | "object_title" | "sync_status">
 >;

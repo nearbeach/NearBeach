@@ -31,6 +31,12 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 AWS_ACCESS_KEY_ID = None
 AZURE_STORAGE_CONNECTION_STRING = None
 
+# Never push planner events to a real Google/Microsoft calendar from a QA run (only the .ics email path is live)
+GOOGLE_CALENDAR_CLIENT_ID = ""
+GOOGLE_CALENDAR_CLIENT_SECRET = ""
+MICROSOFT_CALENDAR_CLIENT_ID = ""
+MICROSOFT_CALENDAR_CLIENT_SECRET = ""
+
 # Required after `from local.settings import *`, otherwise the login API returns 500
 # ("No default throttle rate set for 'auth_minute'").
 api_settings.reload()
